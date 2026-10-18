@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+  --color-background: #f3f1ea;
+  --color-surface: #fbfaf6;
+  --color-soft: #efede5;
+  --color-text: #141918;
+  --color-muted: #5f6d66;
+  --color-faint: #98a29c;
+  --color-border: rgb(20 25 24 / 10%);
+  --color-control-border: rgb(134 155 143 / 28%);
+  --color-accent: #28614e;
+  --color-accent-soft: #ddeae2;
+  --color-accent-tint: #edf4ef;
+  --color-hover: rgb(255 255 255 / 48%);
+  --color-accent-hover: #1e4f3f;
+  --color-on-accent: #fbfaf6;
+  --color-danger: #b44a3a;
+  --color-mint: #8fd0b2;
+  --color-gold: #b8874b;
+  --radius-panel: 24px;
+  --radius-control: 14px;
+  --font-body: 'HarmonyOS Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: var(--font-body);
+  --font-reading: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
+  --shadow-panel: 0 18px 44px -28px rgb(25 45 40 / 26%);
+  --glass-border: rgb(255 255 255 / 72%);
+  --glass-blur: 38px;
+  --glass-surface: radial-gradient(110% 110% at 8% 0%, rgb(255 255 255 / 62%), transparent 44%), radial-gradient(80% 90% at 100% 100%, rgb(143 208 178 / 14%), transparent 62%), linear-gradient(135deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 10%) 42%, rgb(255 255 255 / 30%) 72%, rgb(255 255 255 / 12%)), rgb(255 255 255 / 10%);
+  --glass-thick: linear-gradient(135deg, rgb(255 255 255 / 78%), rgb(245 249 243 / 82%));
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 96%), inset 0 -1px 0 rgb(255 255 255 / 22%), inset 1px 0 0 rgb(255 190 220 / 16%), inset -1px 0 0 rgb(145 220 255 / 16%), 0 30px 70px -34px rgb(25 45 40 / 32%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-background: #171f1b;
+    --color-surface: #202a24;
+    --color-soft: #2b362f;
+    --color-text: #e5ede7;
+    --color-muted: #adbbb2;
+    --color-faint: #8c9e92;
+    --color-border: rgb(223 237 228 / 12%);
+    --color-control-border: #4b6155;
+    --color-accent: #8fd0b2;
+    --color-accent-soft: #304c3c;
+    --color-accent-tint: #24382d;
+    --color-hover: rgb(255 255 255 / 8%);
+    --color-accent-hover: #b2e4cc;
+    --color-on-accent: #142b20;
+    --color-danger: #ee9b8a;
+    --glass-border: rgb(224 244 232 / 16%);
+    --glass-surface: radial-gradient(110% 110% at 8% 0%, rgb(80 108 91 / 20%), transparent 44%), linear-gradient(135deg, rgb(43 57 49 / 78%), rgb(25 35 29 / 60%));
+    --glass-thick: linear-gradient(135deg, rgb(40 53 45 / 96%), rgb(25 35 29 / 95%));
+    --glass-shadow: inset 0 1px 0 rgb(233 255 243 / 12%), 0 30px 70px -34px rgb(0 0 0 / 65%);
+    --shadow-panel: 0 18px 44px -28px rgb(0 0 0 / 40%);
+  }
+}

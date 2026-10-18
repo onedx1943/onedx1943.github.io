@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import { nextTick, onUnmounted, ref, useId } from 'vue'
+import { Ellipsis } from '@lucide/vue'
+
+defineProps<{ label: string }>()
+const menuId = useId()
+const trigger = ref<HTMLButtonElement | null>(null)
+const menu = ref<HTMLElement | null>(null)
+const open = ref(false)
+const position = ref({ top: '0px', left: '0px' })
+
+function items() { return Array.from(menu.value?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []) }
+function dismiss() { menu.value?.hidePopover() }
+function removeViewportListeners() {
+  window.removeEventListener('scroll', dismiss, true)
+  window.removeEventListener('resize', dismiss)
+}
+onUnmounted(removeViewportListeners)
+function syncOpen() {
+  open.value = menu.value?.matches(':popover-open') ?? false
+  removeViewportListeners()
+  if (!open.value || !trigger.value || !menu.value) return
+  window.addEventListener('scroll', dismiss, true)
+  window.addEventListener('resize', dismiss)
+  const anchor = trigger.value.getBoundingClientRect()
+  const height = menu.value.offsetHeight
+  position.value = {
+    top: `${Math.max(8, anchor.bottom + height + 8 > window.innerHeight ? anchor.top - height - 6 : anchor.bottom + 6)}px`,
+    left: `${Math.max(8, Math.min(anchor.right - menu.value.offsetWidth, window.innerWidth - menu.value.offsetWidth - 8))}px`,
+  }
+}
+async function openWithKeyboard() {
+  menu.value?.showPopover()
+  await nextTick()
+  syncOpen()
+  items()[0]?.focus()
+}
+function select(event: MouseEvent) {
+  if (!(event.target instanceof Element) || !event.target.closest('button:not(:disabled), a[href]')) return
+  menu.value?.hidePopover()
+}
+function navigate(event: KeyboardEvent) {
+  const controls = items()
+  const index = controls.indexOf(document.activeElement as HTMLElement)
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    controls[(index + (event.key === 'ArrowDown' ? 1 : controls.length - 1)) % controls.length]?.focus()
+  } else if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault()
+    controls[event.key === 'Home' ? 0 : controls.length - 1]?.focus()
+  }
+}
+</script>
+
+<template>
+  <div class="app-action-menu">
+    <button ref="trigger" type="button" class="action-menu-trigger" :aria-label="label" :title="label" :aria-expanded="open" :aria-controls="menuId" :popovertarget="menuId" @keydown.down.prevent="openWithKeyboard"><Ellipsis :size="20" aria-hidden="true" /></button>
+    <div :id="menuId" ref="menu" class="action-menu-content" popover="auto" role="group" :aria-label="label" :style="position" @toggle="syncOpen" @click="select" @keydown="navigate"><slot /></div>
+  </div>
+</template>
+
+<style scoped src="./AppActionMenu.css"></style>

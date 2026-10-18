@@ -1,0 +1,39 @@
+.speech-player { position: fixed; z-index: 3; bottom: 18px; left: 30px; right: 30px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; min-height: 76px; padding: 12px 22px; border: 1px solid var(--glass-border); border-radius: 24px; background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
+.speech-player-track { display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 460px; }
+.speech-player-art { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 48px; border-radius: 6px; background: url('../../assets/book-cover-art.png') 0 0 / 400% 100%; color: #24282c; box-shadow: 0 5px 10px rgb(20 35 28 / 10%); }
+.speech-player-art svg { width: 16px; height: 16px; align-self: start; margin-top: 6px; }
+.speech-player-copy { min-width: 0; }
+.speech-player-title, .speech-player-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.speech-player-title { font-size: 14px; font-family: var(--font-reading); font-weight: 600; line-height: 1.5; }
+.speech-player-title:hover { color: var(--color-accent); }
+.speech-player-detail { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+.speech-player-author { flex-shrink: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.speech-player-chapter { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.speech-player-status { margin-top: 4px; color: var(--color-muted); font-size: 10px; line-height: 1.5; }
+.speech-player-copy .speech-player-error { color: var(--color-danger); }
+.speech-player-controls { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.speech-player-controls button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
+.speech-player-controls button:disabled { opacity: .5; }
+.speech-player-controls .speech-player-close { width: 36px; height: 36px; color: var(--color-muted); background: var(--color-hover); }
+.speech-player-controls .speech-player-toggle:not(:disabled):hover { background: var(--color-accent-hover); }
+.speech-player-controls .speech-player-close:not(:disabled):hover { color: var(--color-accent); background: var(--color-accent-soft); }
+.speech-player-tools { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
+.speech-player-progress { display: flex; align-items: center; gap: 5px; color: var(--color-muted); font-size: 11px; white-space: nowrap; }
+.speech-player-progress > i { flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--color-muted); }
+.speech-player-progress > i.is-playing { background: var(--color-accent); }
+.speech-player-settings { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
+.speech-player-settings[aria-expanded='true'] { color: var(--color-accent); }
+.speech-player-settings:hover { background: var(--color-hover); }
+@media (max-width: 900px) { .speech-player-progress { display: none; } }
+@media (max-width: 700px) {
+  .speech-player { bottom: calc(max(var(--mobile-nav-height), env(safe-area-inset-bottom)) + 10px); left: 10px; right: 10px; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; min-height: 72px; padding: 10px 12px; border-radius: 20px; }
+  .speech-player-track { gap: 9px; }
+  .speech-player-art { width: 34px; height: 44px; }
+  .speech-player-title { font-size: 13px; }
+  .speech-player-detail { gap: 4px; font-size: 10px; }
+  .speech-player-controls { gap: 4px; }
+  .speech-player-controls button { width: 40px; height: 40px; }
+  .speech-player-settings { width: 34px; }
+}
+@media (max-width: 380px) { .speech-player-art { display: none; } }
+@media (prefers-reduced-transparency: reduce) { .speech-player { background: var(--color-surface); backdrop-filter: none; } }

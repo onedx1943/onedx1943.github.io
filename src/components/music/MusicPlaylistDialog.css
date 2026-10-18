@@ -1,0 +1,4 @@
+.playlist-form { display: grid; gap: 20px; }
+.playlist-form-hint { margin-top: 7px; color: var(--color-muted); font-size: 12px; line-height: 1.7; }
+.playlist-form-error { color: var(--color-danger); overflow-wrap: anywhere; }
+.playlist-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--color-border); }

@@ -1,0 +1,27 @@
+.recent-music { display: grid; grid-template-columns: minmax(190px, .8fr) minmax(0, 1.6fr) 172px; align-items: center; gap: 32px; min-height: 238px; margin-top: 30px; padding: 26px 30px; border: 1px solid var(--glass-border); border-radius: 28px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); }
+.recent-music-heading { min-width: 0; }
+.recent-music-label { color: var(--color-muted); font-size: 10px; letter-spacing: .12em; }
+.recent-music-heading h2 { margin-top: 9px; font-size: 27px; font-weight: 780; line-height: 1.3; letter-spacing: -.045em; }
+.recent-music-heading a { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--color-accent); font-size: 11px; }
+.recent-music-heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.recent-music-content { min-width: 0; }
+.recent-music-list { margin: 0; padding: 0; list-style: none; }
+.recent-music-list li { min-width: 0; border-top: 1px solid var(--color-border); }
+.recent-music-list li:last-child { border-bottom: 1px solid var(--color-border); }
+.recent-music-track { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 61px; padding: 10px 5px; border: 0; color: var(--color-text); background: transparent; text-align: left; transition: background-color 150ms ease; }
+.recent-music-track:hover { background: var(--color-hover); }
+.recent-music-track.is-current .recent-music-title { color: var(--color-accent); }
+.recent-music-number { flex: 0 0 20px; color: var(--color-faint); font-size: 10px; font-variant-numeric: tabular-nums; }
+.recent-music-track-art { display: none; }
+.recent-music-track-copy { flex: 1; min-width: 0; }
+.recent-music-title { display: block; overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.recent-music-meta { display: block; overflow: hidden; margin-top: 3px; color: var(--color-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.recent-music-control { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border: 1px solid var(--color-control-border); border-radius: 50%; color: var(--color-accent); }
+.recent-music-track:hover .recent-music-control { border-color: var(--color-accent); color: var(--color-on-accent); background: var(--color-accent); }
+.recent-music-cover { width: 172px; height: 172px; border-radius: 18px; box-shadow: 0 24px 40px -22px rgb(11 20 17 / 48%); }
+.recent-music-empty { display: flex; align-items: center; gap: 12px; min-height: 120px; color: var(--color-muted); font-size: 12px; line-height: 1.8; }
+.recent-music-empty > svg { flex-shrink: 0; color: var(--color-accent); }
+.recent-music-error { margin-bottom: 10px; color: var(--color-danger); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .recent-music { grid-template-columns: minmax(160px, .7fr) minmax(0, 1.6fr) 138px; gap: 24px; padding: 24px; } .recent-music-cover { width: 138px; height: 138px; border-radius: 15px; } .recent-music-heading h2 { font-size: 24px; } }
+@media (max-width: 900px) { .recent-music { grid-template-columns: minmax(160px, .7fr) minmax(0, 1.3fr); } .recent-music-cover { display: none; } }
+@media (max-width: 700px) { .recent-music { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; margin-top: 24px; padding: 18px; border-radius: 22px; } .recent-music-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 12px; } .recent-music-label { grid-column: 1 / -1; font-size: 9px; } .recent-music-heading h2 { margin-top: 0; font-size: 20px; } .recent-music-heading a { margin: 0 0 2px; font-size: 10px; } .recent-music-track { gap: 11px; min-height: 66px; padding-inline: 0; } .recent-music-number { display: none; } .recent-music-track-art { display: block; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 8px; } .recent-music-title { font-size: 12px; } .recent-music-meta { font-size: 9px; } .recent-music-empty { min-height: 86px; font-size: 11px; } }

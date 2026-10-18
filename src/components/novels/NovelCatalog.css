@@ -1,0 +1,13 @@
+.novel-catalog { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.catalog-search { position: relative; flex-shrink: 0; margin: 18px 20px 0; }
+.catalog-search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.catalog-count { flex-shrink: 0; margin: 12px 22px 8px; color: var(--color-muted); font-size: 11px; }
+.catalog-chapters { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 12px; scrollbar-width: thin; }
+.catalog-chapter { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; color: var(--color-text); background: transparent; text-align: left; font-size: 13px; line-height: 1.7; }
+.catalog-chapter:not(:disabled):hover { background: var(--color-hover); }
+.catalog-chapter-current, .catalog-chapter-current:not(:disabled):hover { color: var(--color-accent); background: var(--color-accent-soft); box-shadow: inset 0 1px 0 var(--glass-border); font-weight: 600; }
+.catalog-chapter:disabled { opacity: .7; }
+.catalog-chapter-number { min-width: 20px; flex-shrink: 0; color: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.catalog-chapter-title { min-width: 0; flex: 1; overflow-wrap: anywhere; font-family: var(--font-reading); }
+.catalog-current-label { flex-shrink: 0; font-size: 10px; font-weight: 500; }
+.catalog-empty { padding: 18px 10px; color: var(--color-muted); font-size: 13px; }

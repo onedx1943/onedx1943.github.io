@@ -1,0 +1,18 @@
+.novel-listening { position: relative; }
+.novel-listening-toggle { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 10px; border: 0; border-radius: 12px; color: var(--color-muted); background: transparent; font-size: 12px; line-height: 1.4; }
+.novel-listening-toggle:hover, .novel-listening-toggle[aria-expanded='true'] { color: var(--color-accent); background: var(--color-hover); }
+.novel-listening-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.novel-listening-toggle.novel-listening-active { color: var(--color-accent); }
+.novel-listening-toggle.novel-listening-has-error { color: var(--color-danger); }
+.novel-listening-panel { position: absolute; z-index: 4; top: 56px; right: 0; width: 348px; max-width: calc(100vw - 40px); padding: 24px 22px; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
+.novel-listening-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.novel-listening-heading h2 { font-size: 20px; font-weight: 650; letter-spacing: -.03em; }
+.novel-listening-close { width: 34px; min-height: 34px; padding: 5px; border-color: transparent; border-radius: 50%; background: transparent; }
+.novel-listening-description { margin: 16px 0 20px; color: var(--color-muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
+.novel-listening-description.novel-listening-error { color: var(--color-danger); }
+.novel-listening-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.novel-listening-actions .button { min-height: 40px; padding-inline: 14px; font-size: 12px; }
+.novel-listening-settings { border-color: var(--glass-border); background: var(--color-hover); }
+.novel-listening-settings[aria-expanded='true'] { color: var(--color-accent); background: var(--color-accent-soft); }
+@media (max-width: 700px) { .novel-listening-panel { padding: 20px; border-radius: 22px; } }
+@media (prefers-reduced-transparency: reduce) { .novel-listening-panel { background: var(--color-surface); backdrop-filter: none; } }

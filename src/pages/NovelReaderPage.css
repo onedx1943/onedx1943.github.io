@@ -1,0 +1,7 @@
+.reader-loading { padding: 160px 20px; color: var(--color-muted); text-align: center; font-size: 14px; }
+.reader-error { width: min(560px, calc(100% - 40px)); margin: 120px auto 60px; padding: 42px; border: 1px solid var(--glass-border); border-radius: 28px; background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
+.reader-error h1 { font-size: 27px; letter-spacing: -.04em; }
+.reader-error p { margin: 16px 0 24px; color: var(--color-danger); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.reader-error > div { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 480px) { .reader-error { margin-top: 90px; padding: 28px; } .reader-error h1 { font-size: 22px; } }
+@media (prefers-reduced-transparency: reduce) { .reader-error { background: var(--color-surface); backdrop-filter: none; } }

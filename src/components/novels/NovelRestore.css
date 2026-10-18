@@ -1,0 +1,10 @@
+.novel-restore { width: min(560px, calc(100% - 40px)); margin: max(104px, 20vh) auto 60px; padding: 36px; border: 1px solid var(--glass-border); border-radius: 28px; background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); text-align: center; }
+.novel-restore-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; color: var(--color-accent); background: var(--color-accent-soft); }
+.novel-restore h1 { margin-bottom: 20px; font-family: var(--font-display); font-size: 27px; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.novel-restore p { margin-top: 12px; color: var(--color-muted); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.novel-restore .novel-restore-progress { margin-top: 20px; padding: 12px 0; border-block: 1px solid var(--glass-border); color: var(--color-text); font-size: 12px; }
+.novel-restore .novel-restore-error { color: var(--color-danger); }
+.novel-restore-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.novel-restore-actions .button { min-height: 40px; font-size: 12px; }
+@media (max-width: 480px) { .novel-restore { margin-top: 90px; padding: 28px 22px; } .novel-restore h1 { font-size: 23px; } }
+@media (prefers-reduced-transparency: reduce) { .novel-restore { background: var(--color-surface); backdrop-filter: none; } }

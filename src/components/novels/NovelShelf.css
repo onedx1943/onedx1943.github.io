@@ -1,0 +1,20 @@
+.novel-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.novel-card { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 16px 16px 13px; border: 1px solid var(--glass-border); border-radius: 24px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); text-align: center; }
+.novel-open { display: block; width: 100%; min-width: 0; border-radius: 6px; }
+.novel-open > .book-cover { width: 72%; margin: 0 auto; transition: transform 180ms ease; }
+.novel-open:hover > .book-cover { transform: perspective(1200px) rotateY(-9deg) rotateX(3deg) translateY(-4px); }
+.novel-open h2 { margin-top: 13px; overflow: hidden; font-family: var(--font-reading); font-size: 18px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.novel-author { overflow: hidden; margin-top: 2px; color: var(--color-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.novel-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 6px; margin-top: 6px; color: var(--color-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.novel-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--glass-border); color: var(--color-muted); font-size: 10px; }
+.novel-card-bottom span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.novel-remove { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
+.novel-remove:hover { color: var(--color-danger); background: var(--color-hover); }
+.novel-add { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; min-height: 270px; padding: 24px; border: 1px dashed var(--glass-border); border-radius: 24px; color: var(--color-muted); background: var(--glass-surface); box-shadow: var(--shadow-panel); }
+.novel-add > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--color-accent); background: var(--color-accent-soft); }
+.novel-add strong { margin-top: 6px; color: var(--color-text); font-size: 13px; }
+.novel-add small { font-size: 10px; }
+.novel-add:hover { background-color: var(--color-hover); }
+@media (max-width: 1000px) { .novel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .novel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .novel-card { padding: 13px 10px 9px; border-radius: 19px; } .novel-open > .book-cover { width: 88%; } .novel-open h2 { font-size: 16px; } .novel-progress { font-size: 9px; } .novel-add { min-height: 240px; padding: 14px; border-radius: 19px; } }
+@media (pointer: coarse) { .novel-remove { width: 40px; height: 40px; } }

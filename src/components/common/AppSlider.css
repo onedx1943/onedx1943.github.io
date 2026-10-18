@@ -1,0 +1,7 @@
+.app-slider { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; height: 24px; touch-action: none; user-select: none; cursor: pointer; }
+.app-slider-track { position: relative; flex: 1; height: var(--slider-track-height, 4px); overflow: hidden; border-radius: 4px; background: var(--color-border); }
+.app-slider-range { position: absolute; height: 100%; background: var(--slider-color, var(--color-accent)); }
+.app-slider-thumb { display: block; width: var(--slider-thumb-size, 12px); height: var(--slider-thumb-size, 12px); border-radius: 50%; background: var(--slider-color, var(--color-accent)); }
+.app-slider-thumb:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.app-slider[data-disabled] { opacity: .45; cursor: default; }
+@media (pointer: coarse) { .app-slider { height: 32px; } }

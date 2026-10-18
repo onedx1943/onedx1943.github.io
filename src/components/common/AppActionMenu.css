@@ -1,0 +1,7 @@
+.app-action-menu { flex-shrink: 0; }
+.app-action-menu .action-menu-trigger { display: grid; place-items: center; width: 40px; height: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
+.app-action-menu .action-menu-trigger:hover, .app-action-menu .action-menu-trigger[aria-expanded='true'] { color: var(--color-accent); background: var(--color-soft); }
+.action-menu-content { position: fixed; inset: auto; width: 190px; max-height: calc(100dvh - 16px); overflow: auto; margin: 0; padding: 6px; border: 1px solid var(--glass-border); border-radius: 16px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(180%); }
+.action-menu-content :deep(button), .action-menu-content :deep(a) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 40px; padding: 9px 11px; border: 0; border-radius: 5px; color: var(--color-text); background: transparent; text-align: left; white-space: nowrap; font-size: 13px; }
+.action-menu-content :deep(button:not(:disabled):hover), .action-menu-content :deep(a:hover) { background: var(--color-soft); }
+.action-menu-content :deep(button:disabled) { opacity: .45; }

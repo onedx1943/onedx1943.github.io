@@ -1,0 +1,1 @@
+.music-artwork { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-panel); background: var(--color-soft); }

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
+
+# 截图时生成的浏览器配置（含 Edge 锁文件，可随时手动删除）
+.design-profile/
+.screens-profile/
+.reader-profile/

@@ -1,0 +1,64 @@
+.app-dialog {
+  width: min(680px, calc(100% - 40px));
+  max-height: calc(100dvh - 48px);
+  padding: 32px;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: var(--glass-thick);
+  backdrop-filter: blur(44px) saturate(190%);
+  color: var(--color-text);
+  box-shadow: var(--glass-shadow), 0 50px 120px -40px rgb(7 13 11 / 50%);
+}
+
+.app-dialog::backdrop {
+  background: rgb(19 35 27 / 26%);
+  backdrop-filter: blur(9px);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-heading h2 {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -.5px;
+}
+
+.dialog-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-muted);
+  background: var(--color-soft);
+}
+
+.dialog-close:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.dialog-close:disabled {
+  opacity: .5;
+}
+
+@media (max-width: 480px) {
+  .app-dialog {
+    width: calc(100% - 24px);
+    padding: 22px;
+  }
+
+  .dialog-heading h2 {
+    font-size: 21px;
+  }
+}

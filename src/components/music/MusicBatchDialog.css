@@ -1,0 +1,13 @@
+.music-batch-name { margin-bottom: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.music-batch-selection { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.music-batch-selection > span { color: var(--color-muted); font-size: 13px; }
+.music-batch-tracks { display: flex; flex-direction: column; gap: 14px; max-height: min(38vh, 300px); overflow-y: auto; padding: 14px 4px; border-block: 1px solid var(--color-border); }
+.music-batch-track { align-items: flex-start; }
+.music-batch-track :deep(.checkbox-label) { min-width: 0; }
+.music-batch-track-title { display: block; overflow-wrap: anywhere; }
+.music-batch-track-artist { display: block; margin-top: 3px; color: var(--color-muted); font-size: 12px; }
+.music-batch-target { margin-top: 20px; }
+.music-batch-note { margin-top: 10px; color: var(--color-muted); font-size: 12px; line-height: 1.7; }
+.music-batch-error { margin-top: 16px; color: var(--color-danger); overflow-wrap: anywhere; }
+.music-batch-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--color-border); }
+.music-batch-remove { color: var(--color-danger); }

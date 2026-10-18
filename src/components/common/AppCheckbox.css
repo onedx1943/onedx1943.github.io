@@ -1,0 +1,13 @@
+.app-checkbox { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--color-text); cursor: pointer; }
+.checkbox-control { position: relative; display: inline-flex; flex: 0 0 18px; width: 18px; height: 18px; }
+.checkbox-control input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: inherit; outline: none; outline-offset: 0; }
+.checkbox-mark { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--color-control-border); border-radius: 4px; color: var(--color-on-accent); background: var(--color-surface); transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.checkbox-mark svg { opacity: 0; }
+.app-checkbox:where(:not(.is-disabled):hover) .checkbox-mark { border-color: var(--color-muted); }
+.checkbox-control input:checked + .checkbox-mark { border-color: var(--color-accent); background: var(--color-accent); }
+.checkbox-control input:checked + .checkbox-mark svg { opacity: 1; }
+.checkbox-control input:focus-visible { outline: none; outline-offset: 0; }
+.checkbox-control input:focus-visible + .checkbox-mark { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft); }
+.checkbox-label { flex: 1; min-width: 0; font-size: 13px; line-height: 1.6; }
+.app-checkbox.is-invalid .checkbox-mark, .checkbox-control input[aria-invalid='true'] + .checkbox-mark, .checkbox-control input:user-invalid + .checkbox-mark { border-color: var(--color-danger); }
+.app-checkbox.is-disabled { color: var(--color-muted); cursor: not-allowed; opacity: .65; }

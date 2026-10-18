@@ -1,0 +1,25 @@
+.playlist-hero { position: relative; display: flex; align-items: center; gap: 30px; min-height: 244px; padding: 22px 28px 22px 24px; border: 1px solid var(--glass-border); border-radius: 28px; background: radial-gradient(110% 130% at 0% 0%, rgb(255 255 255 / 66%), transparent 55%), linear-gradient(135deg, rgb(255 255 255 / 44%), rgb(255 255 255 / 16%) 46%, rgb(255 255 255 / 32%)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 88%), var(--glass-shadow); backdrop-filter: blur(34px) saturate(190%); }
+.playlist-cover-wrap { position: relative; flex: 0 0 196px; width: 196px; height: 196px; }
+.playlist-cover, .playlist-cache-cover { width: 100%; height: 100%; border-radius: 20px; box-shadow: 0 28px 50px -26px rgb(9 20 17 / 60%), 0 0 0 1px rgb(255 255 255 / 18%); }
+.playlist-cache-cover { display: grid; place-items: center; color: #8fd0b2; background: radial-gradient(120% 100% at 20% 0%, rgb(143 208 178 / 24%), transparent 55%), linear-gradient(145deg, #1d3c32, #0d1714); }
+.playlist-cover-badge { position: absolute; top: 12px; left: 12px; padding: 3px 9px; border-radius: 999px; color: rgb(255 255 255 / 90%); background: rgb(10 16 14 / 44%); backdrop-filter: blur(8px); font-size: 9px; font-weight: 650; letter-spacing: .12em; }
+.playlist-info { min-width: 0; flex: 1; }
+.playlist-kind { color: var(--color-muted); font-size: 10px; font-weight: 700; line-height: 1.5; letter-spacing: .16em; }
+.playlist-count { color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+.playlist-info h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 12px 0 14px; font-size: clamp(32px, 3.8vw, 56px); font-weight: 800; line-height: 1.04; letter-spacing: -.05em; overflow-wrap: anywhere; }
+.playlist-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+.playlist-play { min-height: 42px; padding: 8px 22px; border-radius: 999px; }
+.playlist-secondary { min-height: 42px; padding: 8px 18px; border: 1px solid var(--glass-border); border-radius: 999px; background: rgb(255 255 255 / 20%); color: var(--color-text); font-size: 12px; }
+.playlist-secondary:not(:disabled):hover { background: var(--color-hover); }
+.playlist-secondary:disabled { opacity: .45; }
+.playlist-remove[type='button'] { color: var(--color-danger); }
+@media (max-width: 1150px) { .playlist-hero { gap: 24px; padding: 20px; } .playlist-cover-wrap { flex-basis: 160px; width: 160px; height: 160px; } .playlist-info h2 { font-size: 36px; } .playlist-actions { gap: 6px; margin-top: 18px; } .playlist-secondary { padding-inline: 12px; } }
+@media (max-width: 600px) { .playlist-hero { align-items: flex-start; gap: 16px; min-height: 0; padding: 16px; border-radius: 22px; } .playlist-cover-wrap { flex-basis: 104px; width: 104px; height: 104px; } .playlist-cover, .playlist-cache-cover { border-radius: 14px; } .playlist-cover-badge { top: 7px; left: 7px; padding: 2px 6px; font-size: 7px; } .playlist-kind { font-size: 8px; letter-spacing: .06em; } .playlist-info h2 { font-size: 27px; margin: 8px 0; } .playlist-count { font-size: 10px; } .playlist-actions { gap: 6px; margin-top: 14px; } .playlist-play, .playlist-secondary { min-height: 34px; padding: 6px 10px; font-size: 10px; } .playlist-actions svg { width: 14px; height: 14px; } }
+
+@media (prefers-color-scheme: dark) { .playlist-hero { background: var(--glass-surface); box-shadow: var(--glass-shadow); } .playlist-secondary { background: rgb(255 255 255 / 5%); } }
+
+@supports not (backdrop-filter: blur(1px)) { .playlist-hero { background: var(--color-surface); } }
+@media (prefers-reduced-transparency: reduce) { .playlist-hero { background: var(--color-surface); backdrop-filter: none; } }
+
+@container workspace (max-width: 1150px) { .playlist-hero { gap: 24px; padding: 20px; } .playlist-cover-wrap { flex-basis: 160px; width: 160px; height: 160px; } .playlist-info h2 { font-size: 36px; } .playlist-actions { gap: 6px; margin-top: 18px; } .playlist-secondary { padding-inline: 12px; } }
+@container workspace (max-width: 600px) { .playlist-hero { align-items: flex-start; gap: 16px; min-height: 0; padding: 16px; border-radius: 22px; } .playlist-cover-wrap { flex-basis: 104px; width: 104px; height: 104px; } .playlist-cover, .playlist-cache-cover { border-radius: 14px; } .playlist-cover-badge { top: 7px; left: 7px; padding: 2px 6px; font-size: 7px; } .playlist-kind { font-size: 8px; letter-spacing: .06em; } .playlist-info h2 { font-size: 27px; margin: 8px 0; } .playlist-count { font-size: 10px; } .playlist-actions { gap: 6px; margin-top: 14px; } .playlist-play, .playlist-secondary { min-height: 34px; padding: 6px 10px; font-size: 10px; } .playlist-actions svg { width: 14px; height: 14px; } }

@@ -1,0 +1,15 @@
+.home-music-resume { display: flex; align-items: center; gap: 15px; min-width: 0; min-height: 88px; padding: 14px 18px; border: 1px solid var(--glass-border); border-radius: 22px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); }
+.home-music-art, .home-music-placeholder { flex: 0 0 54px; width: 54px; height: 54px; border-radius: 11px; }
+.home-music-art { box-shadow: 0 8px 20px -10px rgb(11 20 17 / 38%); }
+.home-music-placeholder { display: grid; place-items: center; color: var(--color-accent); background: var(--color-accent-soft); }
+.home-music-copy { flex: 1; min-width: 0; }
+.home-music-label { color: var(--color-muted); font-size: 9px; letter-spacing: .12em; }
+.home-music-copy h2 { overflow: hidden; margin-top: 5px; color: var(--color-text); font-size: 15px; font-weight: 650; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.home-music-meta { overflow: hidden; margin-top: 3px; color: var(--color-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.home-music-error { margin-top: 5px; color: var(--color-danger); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.home-music-play { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; color: var(--color-accent); background: var(--color-accent-tint); transition: color 150ms ease, background-color 150ms ease; }
+.home-music-play:hover:not(:disabled) { color: var(--color-on-accent); background: var(--color-accent); }
+.home-music-play:disabled { opacity: .45; }
+.home-music-open { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; color: var(--color-accent); font-size: 10px; }
+.home-music-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) { .home-music-resume { gap: 11px; min-height: 78px; padding: 12px 14px; border-radius: 20px; } .home-music-art, .home-music-placeholder { flex-basis: 46px; width: 46px; height: 46px; border-radius: 9px; } .home-music-copy h2 { margin-top: 4px; font-size: 13px; } .home-music-label { font-size: 8px; } .home-music-meta { font-size: 9px; } .home-music-play { flex-basis: 34px; width: 34px; height: 34px; } .home-music-open { font-size: 9px; } }

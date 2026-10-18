@@ -1,0 +1,23 @@
+.recent-reading { margin-top: 18px; }
+.recent-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.recent-heading p { margin-bottom: 8px; color: var(--color-muted); font-size: 10px; letter-spacing: .12em; }
+.recent-heading h2 { font-size: 27px; font-weight: 780; letter-spacing: -.045em; }
+.recent-heading a { display: inline-flex; align-items: center; gap: 8px; color: var(--color-muted); font-size: 11px; white-space: nowrap; }
+.recent-heading a:hover { color: var(--color-accent); }
+.recent-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.recent-books li { min-width: 0; }
+.recent-book { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 15px; min-width: 0; padding: 14px; border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); transition: transform 180ms ease; }
+.recent-book:hover { transform: translateY(-3px); }
+.recent-book :deep(.book-cover) { padding: 8px; }
+.recent-book :deep(.book-cover strong) { font-size: 9px; right: 7px; bottom: 8px; left: 9px; }
+.recent-book-copy { min-width: 0; }
+.recent-book-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-reading); font-size: 17px; font-weight: 600; }
+.recent-book-author { display: block; overflow: hidden; margin-top: 2px; color: var(--color-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.recent-book-chapter { display: block; margin-top: 7px; overflow: hidden; color: var(--color-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.recent-book .reading-progress { margin-top: 8px; }
+.recent-book-progress { display: block; margin-top: 5px; color: var(--color-muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.recent-message { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 140px; margin-top: 18px; padding: 24px; border: 1px solid var(--glass-border); border-radius: 22px; color: var(--color-muted); background: var(--glass-surface); }
+.recent-message p { font-size: 13px; overflow-wrap: anywhere; }
+.recent-error { flex-wrap: wrap; color: var(--color-danger); }
+@media (max-width: 900px) { .recent-books { grid-template-columns: 1fr; } .recent-book { grid-template-columns: 64px minmax(0, 1fr); } }
+@media (max-width: 700px) { .recent-reading { margin-top: 0; } .recent-heading p { display: none; } .recent-heading h2 { font-size: 18px; } .recent-heading a { font-size: 10px; } .recent-book { padding: 12px; border-radius: 18px; grid-template-columns: 54px minmax(0, 1fr); } .recent-book-title { font-size: 16px; } .recent-books { gap: 10px; } }
