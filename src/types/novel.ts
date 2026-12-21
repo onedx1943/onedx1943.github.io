@@ -18,6 +18,10 @@ export interface NovelBook {
   chapterIndex: number
   chapterCount: number
   chapterTitle: string
+  /** -1 表示标题，其余为未排版正文中的 UTF-16 偏移。 */
+  offset?: number
+  offsetContext?: string
+  listening?: boolean
 }
 
 export interface StoredNovel {

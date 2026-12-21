@@ -175,11 +175,18 @@ export function restoreNovelContents(book: NovelBook, chapters: NovelChapter[], 
         fail(new Error(`下载的文件只有 ${chapters.length} 章，无法恢复原第 ${current.chapterIndex + 1} 章。已保留原阅读进度，请确认原文件包含该章节后重试。`))
         return
       }
+      const chapter = chapters[current.chapterIndex]!
+      const offset = current.offset ?? -1
+      const samePosition = current.chapterTitle === chapter.title && offset >= 0 && offset < chapter.content.length
+        && current.offsetContext === positionContext(chapter.content, offset)
       const updated: NovelBook = {
         ...current,
         coverUrl,
         chapterCount: chapters.length,
-        chapterTitle: chapters[current.chapterIndex]!.title,
+        chapterTitle: chapter.title,
+        offset: samePosition ? offset : -1,
+        offsetContext: samePosition ? current.offsetContext : undefined,
+        listening: samePosition && current.listening,
       }
       books.put(updated)
       transaction.objectStore('contents').put({ id: book.id, chapters } satisfies NovelContentRecord)
@@ -211,21 +218,39 @@ export async function clearNovelContents(): Promise<void> {
   window.dispatchEvent(new Event(NOVEL_CONTENTS_CLEARED_EVENT))
 }
 
-export function updateNovelProgress(id: string, chapterIndex: number, chapterTitle: string, options?: { importedAt: number; signal?: AbortSignal }): Promise<NovelBook> {
-  return transact(['books'], 'readwrite', (transaction, setResult, fail) => {
-    const signal = options?.signal
-    if (signal?.aborted) {
-      fail(new Error('已取消进度保存。'))
+function positionContext(content: string, offset: number) {
+  return content.slice(Math.max(0, offset - 12), offset + 12)
+}
+
+// 阅读器与播放器共用一条写入通道，后到的位置优先，包括还在等待打开数据库的写入。
+const progressWrites = new Map<string, AbortController>()
+
+export function updateNovelProgress(id: string, chapterIndex: number, chapterTitle: string, options?: {
+  importedAt: number
+  signal?: AbortSignal
+  offset?: number
+  listening?: boolean
+  content?: string
+}): Promise<NovelBook> {
+  const controller = new AbortController()
+  const { signal } = controller
+  const abort = () => controller.abort()
+  if (options?.signal?.aborted) return Promise.reject(options.signal.reason)
+  options?.signal?.addEventListener('abort', abort, { once: true })
+  progressWrites.get(id)?.abort()
+  progressWrites.set(id, controller)
+  return transact<NovelBook>(['books'], 'readwrite', (transaction, setResult, fail) => {
+    if (signal.aborted) {
+      fail(signal.reason)
       return
     }
     const cancel = () => {
-      // 提交已结束但完成事件尚未送达时，无需再次中止事务。
-      try { transaction.abort() } catch (error) {
+      try { fail(signal.reason) } catch (error) {
         if (!(error instanceof DOMException) || error.name !== 'InvalidStateError') throw error
       }
     }
-    const cleanup = () => signal?.removeEventListener('abort', cancel)
-    signal?.addEventListener('abort', cancel, { once: true })
+    const cleanup = () => signal.removeEventListener('abort', cancel)
+    signal.addEventListener('abort', cancel, { once: true })
     transaction.addEventListener('complete', cleanup, { once: true })
     transaction.addEventListener('abort', cleanup, { once: true })
     const books = transaction.objectStore('books')
@@ -244,15 +269,23 @@ export function updateNovelProgress(id: string, chapterIndex: number, chapterTit
         fail(new Error('章节不存在，请重新打开书籍。'))
         return
       }
+      const offset = options?.offset ?? -1
       const updated: NovelBook = {
         ...book,
         chapterIndex,
         chapterTitle,
+        offset,
+        listening: options?.listening,
+        offsetContext: book.source.kind === 'github' && offset >= 0 && options?.content
+          ? positionContext(options.content, offset) : undefined,
         lastReadAt: Date.now(),
       }
       books.put(updated)
       setResult(updated)
     }
+  }).finally(() => {
+    options?.signal?.removeEventListener('abort', abort)
+    if (progressWrites.get(id) === controller) progressWrites.delete(id)
   })
 }
 

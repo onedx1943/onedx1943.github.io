@@ -1,4 +1,4 @@
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { getNovel, NOVEL_CONTENTS_CLEARED_EVENT, updateNovelProgress } from '../services/novelStorage'
 import type { StoredNovel } from '../types/novel'
 import { useSpeechPlayer } from './useSpeechPlayer'
@@ -10,7 +10,10 @@ export function useNovelReader(bookId: () => string) {
   const error = ref('')
   const saving = ref(false)
   const saveError = ref('')
+  const following = ref(true)
+  const listening = computed(() => !!novel.value && player.book.value?.id === novel.value.book.id)
   let request = 0
+  let write = 0
 
   async function load() {
     const current = ++request
@@ -18,6 +21,7 @@ export function useNovelReader(bookId: () => string) {
     error.value = ''
     saveError.value = ''
     saving.value = false
+    following.value = true
     novel.value = null
     try {
       const id = bookId()
@@ -29,7 +33,7 @@ export function useNovelReader(bookId: () => string) {
         return
       }
       novel.value = result
-      if (result.chapters.length && !player.currentNovel(id)) await saveProgress(current)
+      if (result.chapters.length && !listening.value) await saveProgress()
     } catch (cause) {
       if (current === request) error.value = cause instanceof Error ? cause.message : '打开书籍失败，请重试。'
     } finally {
@@ -37,32 +41,52 @@ export function useNovelReader(bookId: () => string) {
     }
   }
 
-  async function saveProgress(current = request) {
+  async function saveProgress() {
     const value = novel.value
-    if (!value || !value.chapters.length || saving.value) return
+    if (!value || !value.chapters.length || listening.value) return
+    const { book } = value
+    const chapter = value.chapters[book.chapterIndex]!
+    const current = ++write
     saving.value = true
     saveError.value = ''
     try {
-      const updated = await updateNovelProgress(value.book.id, value.book.chapterIndex, value.chapters[value.book.chapterIndex]!.title, { importedAt: value.book.importedAt })
-      if (current === request) value.book = updated
+      await updateNovelProgress(book.id, book.chapterIndex, chapter.title, {
+        importedAt: book.importedAt, offset: book.offset, listening: book.listening, content: chapter.content,
+      })
     } catch (cause) {
-      if (current === request) saveError.value = cause instanceof Error ? cause.message : '阅读进度未保存，请重试。'
+      if (current === write && value === novel.value && !(cause instanceof DOMException && cause.name === 'AbortError')) {
+        saveError.value = cause instanceof Error ? cause.message : '阅读进度未保存，请重试。'
+      }
     } finally {
-      if (current === request) saving.value = false
+      if (current === write && value === novel.value) saving.value = false
     }
   }
 
-  function selectChapter(index: number) {
+  function move(index: number, offset = -1) {
     const value = novel.value
-    if (!value || saving.value || index === value.book.chapterIndex || index < 0 || index >= value.chapters.length) return
-    player.clear()
-    value.book = { ...value.book, chapterIndex: index, chapterTitle: value.chapters[index]!.title }
-    void saveProgress()
+    const chapter = value?.chapters[index]
+    if (!value || !chapter) return
+    // 听书和暂停时翻阅其他内容，仅移动视图，续读位置仍属于播放器。
+    if (listening.value) following.value = false
+    if (value.book.chapterIndex === index && value.book.offset === offset) return
+    value.book = { ...value.book, chapterIndex: index, chapterTitle: chapter.title, offset, listening: false }
+    if (!listening.value) void saveProgress()
+  }
+
+  function follow() {
+    following.value = true
+    if (novel.value && player.book.value?.id === novel.value.book.id) novel.value.book = { ...player.book.value }
   }
 
   watch(bookId, load, { immediate: true })
-  watch(player.book, (book) => {
-    if (book && novel.value?.book.id === book.id) novel.value.book = { ...book }
+  watch(player.book, (book, previous) => {
+    if (!novel.value) return
+    if (!book && previous?.id === novel.value.book.id) {
+      novel.value.book = { ...previous }
+      following.value = true
+    } else if (book?.id === novel.value.book.id && following.value) {
+      novel.value.book = { ...book }
+    }
   })
   function onContentsCleared() {
     if (novel.value?.book.source.kind !== 'local') void load()
@@ -72,5 +96,5 @@ export function useNovelReader(bookId: () => string) {
     request += 1
     window.removeEventListener(NOVEL_CONTENTS_CLEARED_EVENT, onContentsCleared)
   })
-  return { novel, loading, error, saving, saveError, load, selectChapter, retrySave: () => saveProgress() }
+  return { novel, loading, error, saving, saveError, load, move, following, follow, retrySave: saveProgress }
 }

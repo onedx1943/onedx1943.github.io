@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppSidebar from './AppSidebar.vue'
 import SpeechPlayer from '../player/SpeechPlayer.vue'
@@ -45,15 +45,6 @@ onUnmounted(() => { panelMedia.removeEventListener('change', updatePanelLayout);
 watch(() => route.fullPath, () => { closePanel(); closeNowPlaying(false); if (route.name !== 'novel-reader') exitReadingMode() })
 watch(music.track, track => { if (!track) closeNowPlaying() })
 watch(expanded, value => { if (value) exitReadingMode() })
-watch(immersive, async () => {
-  if (route.name !== 'novel-reader' || nowPlayingVisible.value) return
-  const anchor = mainContent.value?.querySelector<HTMLElement>('.reader-body') ?? mainContent.value
-  if (!anchor) return
-  const previousTop = anchor.getBoundingClientRect().top
-  await nextTick()
-  if (!anchor.isConnected || route.name !== 'novel-reader' || nowPlayingVisible.value) return
-  window.scrollBy({ top: anchor.getBoundingClientRect().top - previousTop, behavior: 'instant' })
-})
 player.initialize()
 music.initialize()
 useMusicLibrary().initialize()

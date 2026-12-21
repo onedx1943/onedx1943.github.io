@@ -58,7 +58,7 @@ function save() {
     <form class="listening-form" @submit.prevent="save">
       <div class="listening-form-body">
         <p v-if="!supported" class="listening-availability" role="status">
-          当前浏览器不支持语音朗读，请使用支持此功能的 PC 浏览器。
+          当前浏览器不支持语音朗读，请改用支持此功能的浏览器。
         </p>
         <p v-else-if="!voices.length" class="listening-availability" role="status">
           暂未检测到本机中文语音。请检查系统是否已安装中文语音，以及浏览器是否可用。

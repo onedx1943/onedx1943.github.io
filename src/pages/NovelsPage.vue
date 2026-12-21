@@ -11,6 +11,9 @@ import type { NovelBook } from '../types/novel'
 import { useSpeechPlayer } from '../composables/useSpeechPlayer'
 
 const { books, loading, error, refresh } = useNovelShelf()
+const emptyDescription = 'standalone' in navigator && navigator.standalone
+  ? '主屏幕应用不会自动带入 Safari 的书架和进度。请重新导入本地 TXT 或联网下载，再从目录找回原章节。'
+  : '导入本地 TXT，或从公开 GitHub 仓库添加书籍。'
 const importOpen = ref(false)
 const importing = ref(false)
 const removing = ref<NovelBook | null>(null)
@@ -53,7 +56,7 @@ async function confirmRemove() {
   <div v-if="error" class="shelf-error" role="alert"><p>{{ error }}</p><button type="button" class="button button-secondary" @click="refresh">重试</button></div>
   <p v-else-if="loading" class="shelf-loading" role="status">正在读取书架…</p>
   <NovelShelf v-else-if="books.length" :books="books" @remove="askRemove" @import="importOpen = true" />
-  <section v-else class="bookshelf-empty"><EmptyState :icon="BookOpen" title="你的书架，留给下一段故事" description="导入本地 TXT，或从公开 GitHub 仓库添加书籍。"><button type="button" class="button button-primary" @click="importOpen = true">导入第一本书</button></EmptyState></section>
+  <section v-else class="bookshelf-empty"><EmptyState :icon="BookOpen" title="你的书架，留给下一段故事" :description="emptyDescription"><button type="button" class="button button-primary" @click="importOpen = true">导入第一本书</button></EmptyState></section>
 
   <AppDialog :open="importOpen" title="导入书籍" :busy="importing" @close="importOpen = false">
     <NovelImport v-if="importOpen" @busy="importing = $event" @imported="imported" />

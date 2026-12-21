@@ -5,15 +5,15 @@ import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import type { StoredNovel } from '../../types/novel'
 
-const props = defineProps<{ novel: StoredNovel; disabled?: boolean }>()
-const emit = defineEmits<{ start: [] }>()
+const props = defineProps<{ novel: StoredNovel; disabled?: boolean; detached?: boolean }>()
+const emit = defineEmits<{ start: []; return: []; fromHere: [] }>()
 const { state, book, segmentIndex, segmentCount, error, availabilityError, supported, toggle } = useSpeechPlayer()
 const { activePanel, togglePanel } = usePlayerPanel()
 const descriptionId = useId()
 const panelId = useId()
 const panelOpen = ref(false)
 const toggleButton = ref<HTMLButtonElement | null>(null)
-const active = computed(() => book.value?.id === props.novel.book.id && book.value.chapterIndex === props.novel.book.chapterIndex)
+const active = computed(() => book.value?.id === props.novel.book.id)
 const playing = computed(() => active.value && state.value === 'playing')
 const actionLabel = computed(() => {
   if (!active.value || state.value === 'idle') return '开始听书'
@@ -29,10 +29,10 @@ const description = computed(() => {
   if (message.value) return message.value
   if (active.value && (state.value === 'playing' || state.value === 'paused')) {
     const segment = segmentCount.value > 0 ? ` · 片段 ${Math.min(segmentIndex.value + 1, segmentCount.value)} / ${segmentCount.value}` : ''
-    return `${playing.value ? '正在朗读' : '已暂停'}${segment}`
+    return `${playing.value ? '正在朗读' : '已暂停'} · ${book.value!.chapterTitle}${segment}`
   }
   if (active.value && state.value === 'ended') return '本书已朗读完毕。'
-  return '从本章标题开始，自动续读后续章节。'
+  return '从当前阅读位置开始，自动续读后续章节。'
 })
 
 function closePanel() {
@@ -87,6 +87,10 @@ function handleAction() {
       </div>
       <p :id="descriptionId" class="novel-listening-description" :class="{ 'novel-listening-error': message }" role="status">{{ description }}</p>
       <div class="novel-listening-actions">
+        <template v-if="active && detached">
+          <button class="button button-secondary" type="button" @click="emit('return'); closePanel()">回到朗读处</button>
+          <button class="button button-secondary" type="button" :disabled="disabled || !!availabilityError" @click="emit('fromHere'); closePanel()">从这里听</button>
+        </template>
         <button
           class="button button-primary"
           type="button"

@@ -8,6 +8,7 @@ import { DEFAULT_NOVEL_API, downloadGithubNovel, downloadGithubNovelCover, loadG
 import type { GithubNovelDirectory, GithubNovelEntry } from '../../services/githubNovels'
 import { decodeNovelText, parseNovelText } from '../../services/novelParser'
 import { getNovelCacheRevision, saveNovel } from '../../services/novelStorage'
+import { useOffline } from '../../composables/useOffline'
 
 interface ImportResult {
   id: string
@@ -17,6 +18,7 @@ interface ImportResult {
 }
 
 const emit = defineEmits<{ imported: [id: string]; busy: [value: boolean] }>()
+const offline = useOffline()
 const mode = ref<'local' | 'github'>('local')
 const busy = ref(false)
 const activity = ref('')
@@ -195,6 +197,7 @@ function fileSize(bytes: number): string {
     </form>
 
     <div v-else class="github-import">
+      <p v-if="offline" class="import-note" role="status">当前处于离线状态。请联网后加载 GitHub 目录或下载书籍，也可以切换到本地 TXT 导入。</p>
       <form @submit.prevent="loadDirectory(sourceInput)">
         <label class="field-label" for="novel-github-source">公开仓库目录地址</label>
         <div class="source-input-row">

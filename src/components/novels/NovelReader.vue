@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, ChevronLeft, ChevronRight, Minimize, X } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import type { NovelBook, NovelChapter } from '../../types/novel'
+import ReaderPages from './ReaderPages.vue'
+import ReaderText from './ReaderText.vue'
+import MobileReaderMenu from './MobileReaderMenu.vue'
+import NovelListening from './NovelListening.vue'
+import { useReaderScroll } from '../../composables/useReaderScroll'
+import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
+import { chapterStarts } from '../../services/readerLayout'
+import { getReadingFont } from '../../services/readingSettings'
 import NovelCatalog from './NovelCatalog.vue'
 import NovelReaderToolbar from './NovelReaderToolbar.vue'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
@@ -13,118 +21,242 @@ import { usePlayerPanel } from '../../composables/usePlayerPanel'
 const props = defineProps<{
   book: NovelBook
   chapters: NovelChapter[]
+  following: boolean
+  restoredAtStart: boolean
   saving: boolean
   saveError: string
 }>()
 
 const emit = defineEmits<{
-  selectChapter: [index: number]
+  move: [index: number, offset: number]
+  follow: []
+  dismissRestore: []
   retrySave: []
 }>()
 
 const currentChapter = computed(() => props.chapters[props.book.chapterIndex])
 const bookInfo = computed(() => getNovelDisplayInfo(props.book.title))
-const progress = computed(() => props.chapters.length ? Math.round((props.book.chapterIndex / props.chapters.length) * 100) : 0)
 const { settings, initialize } = useReadingSettings()
 const { immersive, toggle: toggleImmersive, exit: exitImmersive } = useReadingMode()
 const { activePanel, togglePanel } = usePlayerPanel()
 initialize()
+
+const media = window.matchMedia('(max-width: 600px)')
+const mobile = ref(media.matches)
+const paged = computed(() => mobile.value && settings.value.mode === 'paged')
+const menuOpen = ref(false)
+const pages = ref<InstanceType<typeof ReaderPages> | null>(null)
+const page = ref(1)
+const pageCount = ref(1)
+const player = useSpeechPlayer()
+const listening = computed(() => player.book.value?.id === props.book.id)
+const tracking = computed(() => listening.value && props.following)
+const highlight = computed(() => listening.value && player.range.value?.chapterIndex === props.book.chapterIndex ? player.range.value : null)
+const displayOffset = computed(() => (tracking.value ? highlight.value?.cursor : null) ?? props.book.offset ?? -1)
+const starts = computed(() => chapterStarts(props.chapters))
+const progress = computed(() => {
+  const total = starts.value[props.chapters.length]
+  const read = starts.value[props.book.chapterIndex] + Math.max(0, props.book.offset ?? -1)
+  return total ? Math.round(read / total * 1000) / 10 : 0
+})
+const prose = ref<HTMLElement | null>(null)
+function move(index: number, offset: number) { emit('move', index, offset) }
+const scroll = useReaderScroll(prose, () => props.book.chapterIndex, displayOffset, tracking, move)
+const notice = ref('')
+let noticeTimer: number | undefined
+function notify(message: string) {
+  notice.value = message
+  window.clearTimeout(noticeTimer)
+  noticeTimer = window.setTimeout(() => { notice.value = '' }, message.length > 16 ? 4500 : 1800)
+}
+watch(player.error, message => {
+  if (message && mobile.value && listening.value && !menuOpen.value) notify(message)
+})
+function openMenu() {
+  notice.value = ''
+  scroll.record()
+  menuOpen.value = true
+}
+function onProseClick(event: MouseEvent) {
+  if (!mobile.value || !window.getSelection()?.isCollapsed || (event.target instanceof Element && event.target.closest('button'))) return
+  const ratio = event.clientX / window.innerWidth
+  if (ratio >= .3 && ratio <= .7) openMenu()
+}
+
+function startListening(exact = false, selected?: number) {
+  player.start({ book: props.book, chapters: props.chapters }, selected ?? props.book.offset, exact)
+  follow()
+}
+function follow() {
+  menuOpen.value = false
+  emit('follow')
+}
+const selectedOffset = ref<number>()
+function updateSelection() {
+  selectedOffset.value = undefined
+  const selection = window.getSelection()
+  if (!selection?.rangeCount || selection.isCollapsed) return
+  const range = selection.getRangeAt(0)
+  const paragraph = range.startContainer.parentElement?.closest<HTMLElement>('.novel-reader p[data-offset]')
+  if (!paragraph) return
+  const before = document.createRange()
+  before.selectNodeContents(paragraph)
+  before.setEnd(range.startContainer, range.startOffset)
+  selectedOffset.value = Number(paragraph.dataset.offset) + before.toString().length
+}
+function readSelection() {
+  if (player.availabilityError.value) { notify(player.availabilityError.value); return }
+  startListening(true, selectedOffset.value)
+  window.getSelection()?.removeAllRanges()
+}
+
 const readerStyle = computed(() => ({
-  '--reader-font': settings.value.font_family === 'Noto Serif SC' ? 'var(--font-reading)' : `${settings.value.font_family}, sans-serif`,
+  '--reader-font': getReadingFont(settings.value.font_family),
+  '--reader-leading': settings.value.line_height,
+  '--reader-spacing': `${settings.value.paragraph_spacing}em`,
+  '--reader-tracking': `${settings.value.letter_spacing}em`,
+  '--reader-margin': `${settings.value.page_margin}px`,
   '--reader-size': settings.value.font_size,
   '--reader-background': settings.value.bg_color,
   '--reader-color': settings.value.color,
 }))
-const chapterHeading = ref<HTMLElement | null>(null)
 const catalogDialog = ref<HTMLDialogElement | null>(null)
-const mobileCatalog = ref<InstanceType<typeof NovelCatalog> | null>(null)
-const mobileCatalogOpen = ref(false)
+const catalog = ref<InstanceType<typeof NovelCatalog> | null>(null)
+const catalogOpen = ref(false)
 
 async function openCatalog() {
-  if (mobileCatalogOpen.value) { closeCatalog(); return }
-  mobileCatalogOpen.value = true
+  if (catalogOpen.value) { closeCatalog(); return }
+  catalogOpen.value = true
   await nextTick()
-  if (!mobileCatalogOpen.value || immersive.value) return
+  if (!catalogOpen.value || immersive.value) return
   catalogDialog.value?.show()
-  await mobileCatalog.value?.scrollToCurrent()
+  await catalog.value?.scrollToCurrent()
 }
 
 function closeCatalog() {
   catalogDialog.value?.close()
-  mobileCatalogOpen.value = false
+  catalogOpen.value = false
 }
 
+function syncLayout() {
+  mobile.value = media.matches
+  menuOpen.value = false
+  closeCatalog()
+  if (mobile.value && !immersive.value) toggleImmersive()
+  else if (!mobile.value) exitImmersive()
+}
+// 浏览器工具栏跟随阅读纸色，离开阅读页后交还站点的日夜主题。
+watch(() => settings.value.bg_color, (color, _, onCleanup) => {
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+  const initial = Array.from(metas, meta => meta.content)
+  metas.forEach(meta => { meta.content = color })
+  onCleanup(() => metas.forEach((meta, index) => { meta.content = initial[index] }))
+}, { immediate: true })
 watch(immersive, value => { if (value) closeCatalog() })
-watch(() => props.book.id, closeCatalog)
-onBeforeUnmount(closeCatalog)
+watch([immersive, settings, mobile], () => scroll.align(), { flush: 'post' })
 
 function selectChapter(index: number) {
-  if (props.saving || index < 0 || index >= props.chapters.length) return
+  if (!props.chapters[index]) return
   closeCatalog()
-  if (index === props.book.chapterIndex) return
-  emit('selectChapter', index)
+  menuOpen.value = false
+  move(index, -1)
+  void nextTick(() => scroll.align())
 }
 
-watch(() => props.book.chapterIndex, async () => {
-  await nextTick()
-  chapterHeading.value?.scrollIntoView({ block: 'start' })
-})
-
 function onReadingKey(event: KeyboardEvent) {
-  if (event.key === 'Escape' && mobileCatalogOpen.value && !event.defaultPrevented) {
+  if (event.key === 'Escape' && catalogOpen.value && !event.defaultPrevented) {
     if (document.querySelector('dialog:modal, [popover]:popover-open, [data-app-select-content]')) return
     event.preventDefault()
     closeCatalog()
     return
   }
-  if (!immersive.value || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || activePanel.value) return
+  if (!window.getSelection()?.isCollapsed || !immersive.value || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || activePanel.value) return
   if (document.querySelector('dialog[open], [popover]:popover-open, [data-app-select-content]')) return
   const target = event.target
   if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [role="combobox"]')) return
-  if (event.key === 'Escape') { event.preventDefault(); exitImmersive() }
+  if (event.key === 'Escape' && !mobile.value) { event.preventDefault(); exitImmersive() }
   else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
-    selectChapter(props.book.chapterIndex + (event.key === 'ArrowLeft' ? -1 : 1))
+    const step = event.key === 'ArrowLeft' ? -1 : 1
+    if (paged.value) void pages.value?.turn(step)
+    else selectChapter(props.book.chapterIndex + step)
   }
 }
-onMounted(() => document.addEventListener('keydown', onReadingKey))
-onUnmounted(() => document.removeEventListener('keydown', onReadingKey))
+onMounted(() => {
+  syncLayout()
+  media.addEventListener('change', syncLayout)
+  document.addEventListener('keydown', onReadingKey)
+  document.addEventListener('selectionchange', updateSelection)
+})
+onBeforeUnmount(() => {
+  closeCatalog()
+  window.clearTimeout(noticeTimer)
+  media.removeEventListener('change', syncLayout)
+  document.removeEventListener('keydown', onReadingKey)
+  document.removeEventListener('selectionchange', updateSelection)
+  exitImmersive()
+})
 </script>
 
 <template>
-  <div class="novel-reader" :class="{ 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b', 'is-paper': settings.bg_color === '#fbf8f0' }" :style="readerStyle">
-    <header class="reader-heading">
+  <div class="novel-reader" :class="{ 'is-mobile': mobile, 'is-paged': paged, 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b', 'is-paper': settings.bg_color === '#fbf8f0' }" :style="readerStyle">
+    <header v-if="!mobile" class="reader-heading">
       <RouterLink class="reader-back" :to="{ name: 'novels' }" aria-label="返回书架"><ArrowLeft :size="18" aria-hidden="true" /><span>我的书架</span></RouterLink>
       <div class="reader-book-title">
         <h1>{{ bookInfo.title }}</h1>
         <p v-if="bookInfo.author" class="reader-author">{{ bookInfo.author }} 著</p>
       </div>
-      <div class="reader-top-progress" :aria-label="`章节进度 ${progress}%`">
+      <div class="reader-top-progress" :aria-label="`全书进度 ${progress}%`">
         <span><i :style="{ width: `${progress}%` }" /></span><small>{{ progress }}%</small>
       </div>
     </header>
-    <div v-show="!immersive" class="reader-tools">
+    <div v-if="!mobile && !immersive" class="reader-tools">
       <NovelReaderToolbar
-        :chapter-index="book.chapterIndex" :chapter-count="chapters.length" :saving="saving"
-        :immersive="immersive" :catalog-open="mobileCatalogOpen" :settings-open="activePanel === 'reading-settings'"
+        :chapter-index="book.chapterIndex" :chapter-count="chapters.length"
+        :immersive="immersive" :catalog-open="catalogOpen" :settings-open="activePanel === 'reading-settings'"
         @catalog="openCatalog" @settings="togglePanel('reading-settings')"
         @toggle-immersive="toggleImmersive" @select-chapter="selectChapter"
-      ><template #listening><slot name="listening" /></template></NovelReaderToolbar>
+      >
+        <template #listening>
+          <NovelListening :novel="{ book, chapters }" :detached="!following" @start="startListening()"
+            @from-here="startListening(true)" @return="follow" />
+        </template>
+      </NovelReaderToolbar>
     </div>
 
-    <button v-if="immersive" class="reader-focus-exit" type="button" @click="exitImmersive"><Minimize :size="16" aria-hidden="true" />退出专注<span>Esc</span></button>
+    <button v-if="!mobile && immersive" class="reader-focus-exit" type="button" @click="exitImmersive"><Minimize :size="16" aria-hidden="true" />退出专注<span>Esc</span></button>
 
-    <div class="reader-layout">
-      <article class="reader-paper" aria-labelledby="reader-chapter-heading">
+    <template v-if="mobile">
+      <button type="button" class="mobile-running-head" aria-label="打开阅读菜单" @click="openMenu">
+        <span>{{ bookInfo.title }}</span>
+        <span v-if="paged ? page > 1 : displayOffset >= 0">{{ currentChapter.title }}</span>
+      </button>
+      <footer class="mobile-running-foot">
+        <span>{{ progress }}%</span>
+        <span class="mobile-progress"><i :style="{ width: `${progress}%` }" /></span>
+        <span v-if="paged" aria-label="章内页码">{{ page }} / {{ pageCount }}</span>
+        <span v-else>第 {{ book.chapterIndex + 1 }} / {{ chapters.length }} 章</span>
+      </footer>
+      <MobileReaderMenu v-if="menuOpen" :book="book" :chapters="chapters" :progress="progress" :following="following"
+        :listening="listening" :paused="player.state.value === 'paused'"
+        @close="menuOpen = false" @select-chapter="selectChapter" @listen="startListening()" @toggle-speech="player.toggle()"
+        @stop-speech="player.clear()" @follow="follow" @listen-here="startListening(true)"
+        @listening-settings="menuOpen = false; togglePanel('listening-settings')" />
+    </template>
+    <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :index="book.chapterIndex" :offset="displayOffset"
+      :settings="settings" :highlight="highlight" @move="move" @menu="openMenu"
+      @pages="(n, count) => { page = n; pageCount = count }" @notice="notify" />
+    <div v-else class="reader-layout">
+      <article class="reader-paper" :aria-label="currentChapter.title" @click="onProseClick">
         <div class="reader-prose">
-          <div class="reader-chapter-label">第 {{ book.chapterIndex + 1 }} / {{ chapters.length }} 章</div>
-          <h2 id="reader-chapter-heading" ref="chapterHeading">{{ currentChapter?.title }}</h2>
-          <div class="reader-body">{{ currentChapter?.content }}</div>
+          <div ref="prose">
+            <ReaderText :chapter="currentChapter" :highlight="highlight" />
+          </div>
           <nav class="reader-chapter-actions" aria-label="切换章节">
             <button
               class="button"
               type="button"
-              :disabled="saving || book.chapterIndex <= 0"
+              :disabled="book.chapterIndex <= 0"
               @click="selectChapter(book.chapterIndex - 1)"
             >
               <ChevronLeft :size="17" aria-hidden="true" />上一章
@@ -133,13 +265,13 @@ onUnmounted(() => document.removeEventListener('keydown', onReadingKey))
             <button
               class="button"
               type="button"
-              :disabled="saving || book.chapterIndex >= chapters.length - 1"
+              :disabled="book.chapterIndex >= chapters.length - 1"
               @click="selectChapter(book.chapterIndex + 1)"
             >
               下一章<ChevronRight :size="17" aria-hidden="true" />
             </button>
           </nav>
-          <div class="reader-save-status" :class="{ 'reader-save-error': saveError }" role="status" aria-live="polite">
+          <div v-if="!mobile && !listening" class="reader-save-status" :class="{ 'reader-save-error': saveError }" role="status" aria-live="polite">
             <i v-if="!saving && !saveError" aria-hidden="true" />
             <p>{{ saveError || (saving ? '正在保存阅读进度…' : '阅读进度已保存') }}</p>
             <button v-if="saveError" class="button" type="button" :disabled="saving" @click="emit('retrySave')">重新保存</button>
@@ -148,13 +280,21 @@ onUnmounted(() => document.removeEventListener('keydown', onReadingKey))
       </article>
     </div>
 
+    <div v-if="restoredAtStart || (mobile && !listening && saveError) || notice || selectedOffset !== undefined" class="reader-feedback" role="status">
+      <template v-if="restoredAtStart">正文已更改，已回到本章开头。<button type="button" @click="emit('dismissRestore')">知道了</button></template>
+      <template v-else-if="mobile && !listening && saveError">{{ saveError }}<button type="button" :disabled="saving" @click="emit('retrySave')">重试</button></template>
+      <template v-else-if="notice">{{ notice }}</template>
+      <button v-else type="button" @pointerdown.prevent @click="readSelection">从选中处听</button>
+    </div>
+
     <dialog
+      v-if="!mobile"
       ref="catalogDialog"
       id="reader-catalog"
       class="reader-catalog-dialog"
       aria-modal="false"
       aria-labelledby="reader-mobile-catalog-heading"
-      @close="mobileCatalogOpen = false"
+      @close="catalogOpen = false"
     >
       <div class="reader-dialog-heading">
         <div><p>CONTENTS</p><h2 id="reader-mobile-catalog-heading">章节目录</h2></div>
@@ -163,11 +303,10 @@ onUnmounted(() => document.removeEventListener('keydown', onReadingKey))
         </button>
       </div>
       <NovelCatalog
-        v-if="mobileCatalogOpen"
-        ref="mobileCatalog"
+        v-if="catalogOpen"
+        ref="catalog"
         :chapters="chapters"
         :current-index="book.chapterIndex"
-        :disabled="saving"
         @select="selectChapter"
       />
       <div class="reader-catalog-footer"><span>第 {{ book.chapterIndex + 1 }} / {{ chapters.length }} 章</span><span>{{ progress }}%</span></div>

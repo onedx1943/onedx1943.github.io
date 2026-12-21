@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, List, Maximize, Minimize } from '@lucide/vue
 defineProps<{
   chapterIndex: number
   chapterCount: number
-  saving: boolean
   immersive: boolean
   catalogOpen: boolean
   settingsOpen: boolean
@@ -38,8 +37,8 @@ const emit = defineEmits<{
         <slot name="listening" />
       </div>
       <div class="reader-toolbar-chapters" role="group" aria-label="切换章节">
-        <button class="reader-toolbar-item" type="button" aria-label="上一章" title="上一章" :disabled="saving || chapterIndex <= 0 || chapterCount === 0" @click="emit('selectChapter', chapterIndex - 1)"><ChevronLeft :size="18" aria-hidden="true" /><span>上一章</span></button>
-        <button class="reader-toolbar-item" type="button" aria-label="下一章" title="下一章" :disabled="saving || chapterIndex >= chapterCount - 1" @click="emit('selectChapter', chapterIndex + 1)"><ChevronRight :size="18" aria-hidden="true" /><span>下一章</span></button>
+        <button class="reader-toolbar-item" type="button" aria-label="上一章" title="上一章" :disabled="chapterIndex <= 0 || chapterCount === 0" @click="emit('selectChapter', chapterIndex - 1)"><ChevronLeft :size="18" aria-hidden="true" /><span>上一章</span></button>
+        <button class="reader-toolbar-item" type="button" aria-label="下一章" title="下一章" :disabled="chapterIndex >= chapterCount - 1" @click="emit('selectChapter', chapterIndex + 1)"><ChevronRight :size="18" aria-hidden="true" /><span>下一章</span></button>
       </div>
     </div>
   </aside>
