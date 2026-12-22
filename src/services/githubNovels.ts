@@ -21,7 +21,7 @@ export async function loadGithubNovelDirectory(input: string, signal: AbortSigna
   const location = parseContentsUrl(input)
   await requirePublicRepository(location, signal)
   const apiUrl = contentsUrl(location)
-  const data = await githubRequest(apiUrl, 'application/vnd.github+json', signal, true, readJson)
+  const data = await githubRequest(apiUrl, 'application/vnd.github+json', signal, readJson)
   if (!Array.isArray(data)) throw new Error('这个地址指向文件，请输入其所在目录的 Contents API 地址。')
 
   const entries: GithubNovelEntry[] = []
@@ -57,7 +57,7 @@ export async function downloadGithubNovel(apiUrl: string, signal: AbortSignal): 
   if (!/\.txt$/i.test(location.path.at(-1) ?? '')) throw new Error('仅支持导入 TXT 文件。')
   await requirePublicRepository(location, signal)
   // 原始正文仍通过 GitHub API 获取，不把 Token 交给 download_url 或重定向目标。
-  return githubRequest(contentsUrl(location), 'application/vnd.github.raw+json', signal, true, (response) => response.arrayBuffer())
+  return githubRequest(contentsUrl(location), 'application/vnd.github.raw+json', signal, (response) => response.arrayBuffer())
 }
 
 export async function downloadGithubNovelCover(apiUrl: string, signal: AbortSignal): Promise<string | undefined> {
@@ -66,8 +66,7 @@ export async function downloadGithubNovelCover(apiUrl: string, signal: AbortSign
     const fileName = location.path.at(-1)
     if (!fileName || !/\.txt$/i.test(fileName)) return undefined
     const coverUrl = contentsUrl({ ...location, path: [...location.path.slice(0, -1), fileName.replace(/\.txt$/i, '.jpg')] })
-    // 封面沿用同目录同名 JPG；无凭据请求且禁止重定向，失败不影响正文导入。
-    const buffer = await githubRequest(coverUrl, 'application/vnd.github.raw+json', signal, false, (response) => response.arrayBuffer())
+    const buffer = await githubRequest(coverUrl, 'application/vnd.github.raw+json', signal, (response) => response.arrayBuffer())
     return await new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = () => resolve(reader.result as string)

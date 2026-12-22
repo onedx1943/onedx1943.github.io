@@ -25,7 +25,7 @@ async function loadTree(input: string, extension: RegExp, signal: AbortSignal, s
 
   while (pending.length) {
     const location = pending.shift()!
-    const data = await githubRequest(contentsUrl(location), 'application/vnd.github+json', signal, true, readJson)
+    const data = await githubRequest(contentsUrl(location), 'application/vnd.github+json', signal, readJson)
     if (!Array.isArray(data)) throw new Error('请输入目录的 Contents API 地址，不能使用单个文件的地址。')
     // Contents API 超过 1,000 项时不能保证完整，保留原歌单而不是写入不完整的快照。
     if (data.length >= 1000) throw new Error('目录包含至少 1,000 项，无法确认已完整读取。请改用更小的子目录。')
@@ -119,5 +119,5 @@ export async function loadLyricText(entry: GithubLyric, signal: AbortSignal): Pr
   const location = parseContentsUrl(entry.apiUrl)
   if (!/\.lrc$/i.test(location.path.at(-1) ?? '')) throw new Error('仅支持 LRC 歌词文件。')
   await requirePublicRepository(location, signal)
-  return githubRequest(contentsUrl(location), 'application/vnd.github.raw+json', signal, true, (response) => response.text())
+  return githubRequest(contentsUrl(location), 'application/vnd.github.raw+json', signal, (response) => response.text())
 }

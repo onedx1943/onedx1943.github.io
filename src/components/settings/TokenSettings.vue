@@ -64,7 +64,7 @@ function clearToken() {
       <div class="token-heading-icon"><KeyRound :size="19" aria-hidden="true" /></div>
       <div class="token-heading-copy">
         <h2 id="token-heading">GitHub Token</h2>
-        <p>用于从 GitHub 导入书籍与同步歌单。</p>
+        <p>配置后，检查公开仓库、读取书籍及封面、同步歌单、下载音频和歌词都会使用 Token。</p>
       </div>
       <span class="token-status" :class="{ 'token-status-set': tokenStatus === 'set' }">
         {{ tokenStatus === 'set' ? '已设置' : tokenStatus === 'empty' ? '未设置' : '状态未知' }}

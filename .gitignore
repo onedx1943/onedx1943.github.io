@@ -11,3 +11,6 @@ npm-debug.log*
 .design-profile/
 .screens-profile/
 .reader-profile/
+design/
+screenshots/
+*.log
