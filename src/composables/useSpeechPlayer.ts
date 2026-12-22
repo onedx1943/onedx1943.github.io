@@ -119,7 +119,7 @@ function suspend() {
   if (useTiny.value) {
     if (state.value === 'playing') {
       preparing.value = false
-      tiny.pause()
+      tiny.pause(toggle)
       setListeningActivity(null)
       state.value = 'paused'
     }
@@ -137,7 +137,8 @@ function checkPlayback() {
   refreshVoices()
   // 部分手机切回前台时已丢失朗读任务，也不再补发 error 或 end。
   if (state.value !== 'playing') return
-  if (useTiny.value ? tiny.interrupted() : synthesis?.paused || (!synthesis?.speaking && !synthesis?.pending)) suspend()
+  if (useTiny.value) tiny.checkPlayback()
+  else if (synthesis?.paused || (!synthesis?.speaking && !synthesis?.pending)) suspend()
 }
 
 function stop() {
@@ -244,21 +245,25 @@ function speakSegment() {
   const { start, end, text } = segment
   const { chapterIndex } = book.value
   if (useTiny.value) {
-    void tiny.play(text, settings.value, {
-      preparing: () => { preparing.value = true },
+    tiny.play(segments, segmentIndex.value, settings.value, {
+      preparing: waiting => {
+        setListeningActivity(null)
+        preparing.value = waiting
+      },
       allowed: () => {
-        checkTimer()
+        if (deadline && Date.now() >= deadline) checkTimer()
         return state.value === 'playing'
       },
-      started: () => {
+      started: index => {
         preparing.value = false
-        locateSegment(segment)
+        segmentIndex.value = index
+        locateSegment(segments[index])
         setListeningActivity(book.value)
       },
-      ended: finishSegment,
+      ended: finishChapter,
       interrupted: suspend,
       failed: fail,
-    }, segments[segmentIndex.value + 1]?.text)
+    }, chapters[chapterIndex + 1]?.title.trim())
     return
   }
   if (!synthesis) return
@@ -309,7 +314,8 @@ function speakSegment() {
 }
 
 function finishChapter() {
-  if (!book.value) return
+  if (!book.value || state.value !== 'playing') return
+  setListeningActivity(null)
   preparing.value = false
   if (book.value.chapterIndex + 1 >= chapters.length) {
     tiny.stop()
@@ -374,6 +380,18 @@ function toggle() {
   speakSegment()
 }
 
+function changeChapter(direction: -1 | 1) {
+  const current = book.value
+  if (!current || (state.value !== 'playing' && state.value !== 'paused')) return
+  const chapterIndex = current.chapterIndex + direction
+  if (!chapters[chapterIndex]) return
+  cancelCurrent()
+  book.value = { ...current, chapterIndex, chapterTitle: chapters[chapterIndex].title, offset: -1 }
+  prepareChapter()
+  if (state.value === 'playing') speakSegment()
+  else if (segments.length) locateSegment(segments[segmentIndex.value])
+}
+
 function saveSettings(value: ListeningSettings) {
   if (isTinyVoice(value.voiceURI)) {
     if (pack.problem.value) return { ok: false as const, error: pack.problem.value }
@@ -402,7 +420,7 @@ const player = {
   state: readonly(state), book: readonly(book), range: readonly(range), segmentIndex: readonly(segmentIndex), segmentCount: readonly(segmentCount),
   sleepTimer: readonly(sleepTimer), remainingSeconds: readonly(remainingSeconds), setSleepTimer,
   error: readonly(error), availabilityError, preparing: readonly(preparing),
-  initialize, dispose, start, toggle, stop, clear, clearBook, currentNovel, saveSettings,
+  initialize, dispose, start, toggle, stop, clear, clearBook, currentNovel, saveSettings, changeChapter,
 }
 
 export function useSpeechPlayer() { return player }

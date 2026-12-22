@@ -1,4 +1,4 @@
-// 在独立线程完成分词和单线程推理，主线程只接收当前和下一句的 PCM。
+// 在独立线程完成分词、单线程推理和 WAV 所需的 PCM 量化。
 let session
 async function initialize(root, cacheName) {
   const cache = await caches.open(cacheName)
@@ -77,11 +77,10 @@ async function synthesize(model, data, tokens) {
   let peak = 0
   for (const sample of samples) peak = Math.max(peak, Math.abs(sample))
   if (!peak || !Number.isFinite(peak)) throw new Error('合成结果为空')
-  if (peak > .98) {
-    const gain = .98 / peak
-    for (let i = 0; i < samples.length; i++) samples[i] *= gain
-  }
-  return samples
+  const gain = Math.min(1, .98 / peak) * 32767
+  const pcm = new Int16Array(samples.length)
+  for (let i = 0; i < samples.length; i++) pcm[i] = Math.round(samples[i] * gain)
+  return pcm
 }
 
 self.onmessage = async ({ data }) => {
@@ -99,7 +98,7 @@ self.onmessage = async ({ data }) => {
       self.postMessage(null)
       return
     }
-    const samples = parts.length === 1 ? parts[0] : new Float32Array(parts.reduce((n, p) => n + p.length, 0))
+    const samples = parts.length === 1 ? parts[0] : new Int16Array(parts.reduce((n, p) => n + p.length, 0))
     if (parts.length > 1) {
       let offset = 0
       for (const part of parts) {

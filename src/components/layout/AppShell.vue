@@ -7,6 +7,7 @@ import MusicPlayer from '../player/MusicPlayer.vue'
 import PlayerPanel from '../player/PlayerPanel.vue'
 import MusicNowPlaying from '../music/MusicNowPlaying.vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
+import { useSpeechMediaSession } from '../../composables/useSpeechMediaSession'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useMusicLibrary } from '../../composables/useMusicLibrary'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
@@ -47,6 +48,7 @@ watch(music.track, track => { if (!track) closeNowPlaying() })
 watch(expanded, value => { if (value) exitReadingMode() })
 player.initialize()
 music.initialize()
+useSpeechMediaSession()
 useMusicLibrary().initialize()
 onUnmounted(player.dispose)
 onUnmounted(music.dispose)

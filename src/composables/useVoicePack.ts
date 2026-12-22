@@ -11,7 +11,7 @@ const files = [
   ['model_fp16.onnx', 'CffKiJj+WnkR4GW2KM/FVOJUKSEMim1leY6QK30GgiA='],
 ] as const
 
-const supported = typeof AudioContext !== 'undefined' && typeof Worker !== 'undefined' &&
+const supported = typeof Audio !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Worker !== 'undefined' &&
   typeof WebAssembly !== 'undefined' && typeof BigInt64Array !== 'undefined' && 'caches' in window
 const state = ref<'empty' | 'checking' | 'loading' | 'ready' | 'removing'>('empty')
 const count = ref(0)

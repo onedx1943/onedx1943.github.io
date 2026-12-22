@@ -38,7 +38,7 @@ function listen() {
   stopActivePreview = stopPreview
   sample.value = 'loading'
   previewError.value = ''
-  void preview.play('南站的钟响了三声，雨停了。', { ...props.draft }, {
+  preview.play([{ text: '南站的钟响了三声，雨停了。' }], 0, { ...props.draft }, {
     allowed: () => !reading.value && state.value === 'ready' && sample.value !== 'idle',
     started: () => { sample.value = 'playing' },
     ended: stopPreview,
