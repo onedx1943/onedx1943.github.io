@@ -32,6 +32,10 @@
 .is-dark.is-immersive .reader-paper { box-shadow: none; }
 .reader-catalog-dialog { position: fixed; z-index: 9; top: 94px; right: auto; bottom: calc(var(--player-dock-height) + 28px); left: 30px; width: min(392px, calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: calc(100dvh - var(--player-dock-height) - 122px); margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
 .reader-catalog-dialog[open] { display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: no-preference) {
+  .reader-catalog-dialog[open] { animation: show-catalog 220ms cubic-bezier(.22, .66, .3, 1); }
+  @keyframes show-catalog { from { transform: translateX(-24px); opacity: 0; } }
+}
 .reader-dialog-heading { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 22px 16px; border-bottom: 1px solid var(--glass-border); }
 .reader-dialog-heading p { margin-bottom: 6px; color: var(--color-muted); font-size: 9px; letter-spacing: .16em; }
 .reader-dialog-heading > div { min-width: 0; }

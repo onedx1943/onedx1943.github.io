@@ -5,4 +5,4 @@
 .search-results button { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; color: var(--color-text); background: transparent; text-align: left; font: 14px/1.7 var(--font-reading); overflow-wrap: anywhere; }
 .search-results button:not(:disabled):hover { background: var(--color-hover); }
 .search-results mark { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 600; }
-.search-results .search-more { margin-top: 6px; color: var(--color-accent); font: 600 13px/1.5 var(--font-body); text-align: center; }
+.search-results .search-tail { height: 1px; }

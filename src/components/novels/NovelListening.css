@@ -6,6 +6,10 @@
 .novel-listening-toggle.novel-listening-has-error { color: var(--color-danger); }
 .novel-listening-panel { position: absolute; z-index: 4; top: 56px; right: 0; width: 348px; max-width: calc(100vw - 40px); padding: 24px 22px; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
 .novel-listening-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .novel-listening-panel { animation: show-listening 180ms ease-out; }
+  @keyframes show-listening { from { transform: translateY(-10px); opacity: 0; } }
+}
 .novel-listening-heading h2 { font-size: 20px; font-weight: 650; letter-spacing: -.03em; }
 .novel-listening-close { width: 34px; min-height: 34px; padding: 5px; border-color: transparent; border-radius: 50%; background: transparent; }
 .novel-listening-description { margin: 16px 0 20px; color: var(--color-muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }

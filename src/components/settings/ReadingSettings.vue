@@ -3,7 +3,7 @@ import { computed, ref, useId } from 'vue'
 import { Check } from '@lucide/vue'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
-import { getReadingFont, READING_FONT_OPTIONS, READING_FONT_SIZE_OPTIONS, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
+import { getReadingFont, READING_ANIMATIONS, READING_FONT_OPTIONS, READING_FONT_SIZE_OPTIONS, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
 import AppSlider from '../common/AppSlider.vue'
 
 const props = defineProps<{ compact?: boolean }>()
@@ -16,9 +16,9 @@ const sizeIndex = computed(() => fontSizes.findIndex(option => option.value === 
 const fontLabel = computed(() => READING_FONT_OPTIONS.find(option => option.value === settings.value.font_family)?.label)
 const tabs = ['排版', '间距', '翻页'] as const
 const activeTab = ref<typeof tabs[number]>('排版')
-const spacingOptions = computed(() => !props.compact || activeTab.value === '间距' ? READING_SPACING : READING_SPACING.slice(0, 1))
+const panels = computed(() => props.compact ? tabs : tabs.slice(0, 1))
+const lineSpacing = READING_SPACING.slice(0, 1)
 const modes = { paged: '左右翻页', scroll: '上下滚动' }
-const animations = { cover: '覆盖', slide: '平移', none: '无动画' }
 const previewStyle = computed(() => ({
   backgroundColor: settings.value.bg_color,
   color: settings.value.color,
@@ -40,14 +40,14 @@ initialize()
       </div>
       <button class="reading-done" type="button" @click="emit('done')">完成</button>
     </header>
-    <div class="reading-settings-body">
+    <div v-for="tab in panels" :key="tab" class="reading-settings-body" :inert="tab !== activeTab">
       <div v-if="!compact" class="reading-settings-preview" :style="previewStyle">
         <span>预览</span>
         <p>夜把海面压成一张深色的纸。</p>
         <p>灯塔在远处亮着。</p>
         <small>{{ settings.font_size }} · {{ fontLabel }}</small>
       </div>
-      <div v-if="activeTab === '排版'" class="reading-settings-typography">
+      <div v-if="tab === '排版'" class="reading-settings-typography">
         <div v-if="compact" class="reading-setting-row">
           <span>字号</span>
           <div class="reading-option-group" role="group" aria-label="字号">
@@ -68,7 +68,7 @@ initialize()
           <div class="reading-size-range"><span>{{ fontSizes[0]?.value }}</span><span>{{ fontSizes[fontSizes.length - 1]?.value }}</span></div>
         </div>
       </div>
-      <fieldset v-if="activeTab === '排版'" class="reading-settings-themes">
+      <fieldset v-if="tab === '排版'" class="reading-settings-themes">
         <legend class="field-label">{{ compact ? '纸色' : '配色' }}</legend>
         <div class="reading-theme-options">
           <button v-for="theme in READING_THEMES" :key="theme.value" class="reading-theme" :class="{ 'is-selected': settings.bg_color === theme.bg_color }" type="button" :aria-label="theme.label" :aria-pressed="settings.bg_color === theme.bg_color" @click="update({ bg_color: theme.bg_color, color: theme.color })">
@@ -84,8 +84,8 @@ initialize()
           </button>
         </div>
       </fieldset>
-      <template v-if="activeTab !== '翻页'">
-        <div v-for="item in spacingOptions" :key="item.key" class="reading-setting-row">
+      <template v-if="tab !== '翻页'">
+        <div v-for="item in compact && tab === '排版' ? lineSpacing : READING_SPACING" :key="item.key" class="reading-setting-row">
           <span>{{ item.label }}</span>
           <div class="reading-option-group" role="group" :aria-label="item.label">
             <button v-for="(value, index) in item.values" :key="value" type="button" :aria-pressed="settings[item.key] === value" @click="update({ [item.key]: value })">{{ ['紧凑', '适中', '宽松'][index] }}</button>
@@ -102,7 +102,7 @@ initialize()
         <div v-if="settings.mode === 'paged'" class="reading-setting-row">
           <span>动画</span>
           <div class="reading-option-group" role="group" aria-label="翻页动画">
-            <button v-for="(label, animation) in animations" :key="animation" type="button" :aria-pressed="settings.animation === animation" @click="update({ animation })">{{ label }}</button>
+            <button v-for="(label, animation) in READING_ANIMATIONS" :key="animation" type="button" :aria-pressed="settings.animation === animation" @click="update({ animation })">{{ label }}</button>
           </div>
         </div>
         <p v-if="settings.mode === 'paged'" class="reading-motion-hint">已跟随系统关闭动画。</p>

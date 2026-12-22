@@ -8,6 +8,7 @@ const emit = defineEmits<{ jump: [index: number, offset: number, end: number] }>
 const input = ref('')
 const query = computed(() => input.value.trim())
 const list = ref<HTMLElement | null>(null)
+const tail = ref<HTMLElement | null>(null)
 const searching = ref(false)
 const more = shallowRef<() => void>()
 const matches = shallowRef<Match[]>([])
@@ -32,7 +33,6 @@ function* findMatches(chapters: NovelChapter[], word: string) {
 
 watch([query, () => props.chapters], ([word, chapters], _, onCleanup) => {
   matches.value = []
-  more.value = undefined
   if (list.value) list.value.scrollTop = 0
   searching.value = !!word
   if (!word) return
@@ -58,8 +58,21 @@ watch([query, () => props.chapters], ([word, chapters], _, onCleanup) => {
     if (searching.value) timer = window.setTimeout(scan)
   }
   let timer = window.setTimeout(scan, 150)
-  onCleanup(() => window.clearTimeout(timer))
+  onCleanup(() => {
+    window.clearTimeout(timer)
+    more.value = undefined
+  })
 })
+
+// 每批渲染后重新观察末尾，列表尚未填满时也能自动续查。
+watch(more, (load, _, onCleanup) => {
+  if (!load || !list.value || !tail.value) return
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && more.value === load) load()
+  }, { root: list.value, rootMargin: '0px 0px 180px' })
+  observer.observe(tail.value)
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
 
 function finishInput(event: KeyboardEvent) {
   if (!event.isComposing && event.target instanceof HTMLInputElement) event.target.blur()
@@ -70,21 +83,19 @@ function finishInput(event: KeyboardEvent) {
   <div class="reader-search">
     <AppInput v-model="input" type="search" aria-label="搜索全书正文" placeholder="搜索全书正文" autocomplete="off"
       enterkeyhint="search" @keydown.enter="finishInput" />
-    <p role="status">
+    <p v-if="query && !matches.length" role="status">
       <template v-if="searching">正在查找…</template>
-      <template v-else-if="!query">在本机搜索，共 {{ chapters.length }} 章</template>
-      <template v-else-if="more">显示前 {{ matches.length }} 处匹配</template>
-      <template v-else>{{ matches.length ? `找到 ${matches.length} 处匹配` : '没有找到匹配的正文' }}</template>
+      <template v-else>没有找到匹配的正文</template>
     </p>
   </div>
-  <nav ref="list" class="search-results" aria-label="全文搜索结果">
+  <nav ref="list" class="search-results" aria-label="全文搜索结果" :aria-busy="searching">
     <template v-for="(hit, i) in matches" :key="`${hit.index}-${hit.offset}`">
       <h4 v-if="hit.index !== matches[i - 1]?.index">{{ chapters[hit.index].title }}</h4>
       <button type="button" :disabled="disabled" @click="emit('jump', hit.index, hit.offset, hit.end)">
         {{ hit.before }}<mark>{{ query }}</mark>{{ hit.after }}
       </button>
     </template>
-    <button v-if="more" type="button" class="search-more" @click="more">查看更多结果</button>
+    <div v-if="more" ref="tail" class="search-tail" aria-hidden="true" />
   </nav>
 </template>
 

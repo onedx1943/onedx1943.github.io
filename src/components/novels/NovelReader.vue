@@ -204,7 +204,6 @@ watch([immersive, settings, mobile], () => scroll.align(), { flush: 'post' })
 function selectChapter(index: number, offset = -1, end?: number) {
   if (!props.chapters[index]) return
   closeCatalog()
-  menuOpen.value = false
   move(index, offset)
   if (end !== undefined) match.value = { start: offset, end }
   void nextTick(() => scroll.align())

@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { firstOffset, textRect, type TextSpan } from '../../services/readerLayout'
 import { columnCount, useBookPagination } from '../../composables/useBookPagination'
+import { usePageCurl } from '../../composables/usePageCurl'
 import type { NovelBook, NovelChapter } from '../../types/novel'
 import type { ReadingSettings } from '../../services/readingSettings'
 import ReaderText from './ReaderText.vue'
@@ -27,15 +28,21 @@ const adjacent = shallowRef<Page>()
 const distance = ref(0)
 const direction = ref(1)
 const settling = ref(false)
+const curl = usePageCurl()
 const { batch, update, label } = useBookPagination(probes, () => !!drag || settling.value)
 const pageLabel = computed(() => current.value && label(current.value.index, current.value.number))
 const sheets = computed(() => {
   if (!current.value) return []
-  return adjacent.value && animation.value !== 'none' ? [current.value, adjacent.value] : [current.value]
+  if (!adjacent.value || animation.value === 'none') return [current.value]
+  return animation.value === 'curl' ? [current.value, adjacent.value, current.value] : [current.value, adjacent.value]
 })
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const reduceMotion = ref(reduced.matches)
-function syncMotion() { reduceMotion.value = reduced.matches }
+function syncMotion() {
+  if (settling.value) finish()
+  else if (drag?.moved) { drag = null; reset() }
+  reduceMotion.value = reduced.matches
+}
 const animation = computed(() => reduceMotion.value ? 'none' : props.settings.animation)
 const measuring = computed(() => {
   const index = props.book.chapterIndex
@@ -74,6 +81,7 @@ let timer: number | undefined
 let commit = false
 function reset() {
   window.clearTimeout(timer)
+  curl.reset()
   commit = false
   settling.value = false
   adjacent.value = undefined
@@ -87,7 +95,7 @@ function finish() {
     emit('move', next.index, next.start)
   } else if (current.value && (props.offset < current.value.start || props.offset >= current.value.end)) layout()
 }
-function prepare(step: number) {
+function prepare(step: number, y: number) {
   const page = current.value
   if (!page) return
   direction.value = step
@@ -95,6 +103,7 @@ function prepare(step: number) {
   if (number < 0) adjacent.value = measure(page.index - 1, Infinity)
   else if (number === page.count) adjacent.value = measure(page.index + 1, 0)
   else adjacent.value = measure(page.index, number)
+  if (adjacent.value && animation.value === 'curl' && viewport.value) curl.start(viewport.value, step, y)
 }
 function settle(advance: boolean) {
   if (!adjacent.value) {
@@ -105,19 +114,22 @@ function settle(advance: boolean) {
   commit = advance
   if (animation.value === 'none') { finish(); return }
   settling.value = true
+  if (animation.value === 'curl') { curl.settle(advance, finish); return }
   distance.value = advance ? -direction.value * 100 : 0
   timer = window.setTimeout(finish, 225)
 }
-async function turn(step: number) {
+async function turn(step: number, y = window.innerHeight * .72) {
   if (settling.value) { finish(); await nextTick() }
-  prepare(step)
-  if (adjacent.value && animation.value !== 'none') {
+  prepare(step, y)
+  if (adjacent.value && (animation.value === 'cover' || animation.value === 'slide')) {
     await nextTick()
     viewport.value?.getBoundingClientRect()
   }
   settle(true)
 }
-function transform(incoming: boolean) {
+function sheetStyle(index: number) {
+  if (curl.styles.value) return curl.styles.value[index]
+  const incoming = index === 1
   const forward = direction.value === 1
   const below = incoming === forward
   const fixed = animation.value === 'cover' && below
@@ -126,7 +138,7 @@ function transform(incoming: boolean) {
 }
 
 let drag: { id: number; x: number; y: number; time: number; moved: boolean } | null = null
-let tap: number | undefined
+let tap: { x: number; y: number } | undefined
 function press(event: PointerEvent) {
   tap = undefined
   const edges = getComputedStyle(viewport.value!)
@@ -136,10 +148,10 @@ function press(event: PointerEvent) {
     cancel()
     return
   }
-  if (settling.value) finish()
+  // 在 pointerdown 替换书页会让 WebKit 取消本次触摸，等确定点按或滑动后再收尾。
   drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, moved: false }
 }
-function swipe(event: PointerEvent) {
+async function swipe(event: PointerEvent) {
   if (!drag || drag.id !== event.pointerId || !viewport.value) return
   const dx = event.clientX - drag.x
   const dy = event.clientY - drag.y
@@ -148,9 +160,16 @@ function swipe(event: PointerEvent) {
     if (Math.abs(dx) < Math.abs(dy) * 1.25 || event.timeStamp - drag.time > 400 || !window.getSelection()?.isCollapsed) { cancel(); return }
     drag.moved = true
     viewport.value.setPointerCapture(event.pointerId)
-    prepare(dx < 0 ? 1 : -1)
+    if (settling.value) {
+      finish()
+      await nextTick()
+      if (drag?.id !== event.pointerId || !viewport.value) return
+    }
+    prepare(dx < 0 ? 1 : -1, drag.y)
   }
-  if (animation.value !== 'none' && adjacent.value) {
+  if (!adjacent.value) return
+  if (animation.value === 'curl') curl.drag(dx, dy)
+  else if (animation.value !== 'none') {
     distance.value = -direction.value * Math.min(100, Math.max(0, -direction.value * dx / viewport.value.clientWidth * 100))
   }
 }
@@ -163,14 +182,16 @@ function release(event: PointerEvent) {
   if (moved) {
     settle(-direction.value * dx > viewport.value.clientWidth * .22 || (-direction.value * dx > 32 && elapsed < 280))
   } else if (elapsed < 400 && Math.abs(dx) < 10 && window.getSelection()?.isCollapsed) {
-    tap = x / window.innerWidth
+    tap = { x: x / window.innerWidth, y: event.clientY }
   }
 }
 // 触屏的 click 晚于 pointerup，等 click 再打开弹窗，避免同一次轻点落在遮罩上。
 function click() {
   if (tap === undefined) return
-  if (tap >= .3 && tap <= .7) emit('menu')
-  else void turn(tap < .3 ? -1 : 1)
+  if (tap.x >= .3 && tap.x <= .7) {
+    if (settling.value) finish()
+    emit('menu')
+  } else void turn(tap.x < .3 ? -1 : 1, tap.y)
   tap = undefined
 }
 function cancel() {
@@ -192,25 +213,28 @@ onBeforeUnmount(() => {
   document.fonts.removeEventListener('loadingdone', onFontsLoaded)
   reset()
 })
-watch([() => props.book.chapterIndex, () => props.settings.font_family, () => props.settings.font_size,
+watch([() => props.settings.font_family, () => props.settings.font_size,
   () => props.settings.line_height, () => props.settings.paragraph_spacing, () => props.settings.letter_spacing,
   () => props.settings.page_margin], () => layout(), { flush: 'post' })
-watch(() => props.offset, offset => {
+watch([() => props.book.chapterIndex, () => props.offset], ([index, offset]) => {
   const page = current.value
+  // 翻页跨章时目标页已经量好，重复排版会清掉刚开始的下一次手势。
+  if (!page || page.index !== index) { layout(); return }
   if (drag?.moved || settling.value) return
-  if (!page || offset < page.start || offset >= page.end) layout()
+  if (offset < page.start || offset >= page.end) layout()
 }, { flush: 'post' })
 defineExpose({ turn, current, pageLabel })
 </script>
 
 <template>
-  <div ref="viewport" class="reader-pages" :class="{ settling, dragging: adjacent && !settling }"
+  <div ref="viewport" class="reader-pages" :class="{ settling, dragging: adjacent && !settling, curling: !!curl.styles.value }"
     @click="click" @pointerdown="press" @pointermove="swipe" @pointerup="release" @pointercancel="cancel" @contextmenu="cancel">
     <div ref="probes" class="reader-measure" aria-hidden="true" inert>
       <ReaderText v-for="i in measuring" :key="i" :chapter="chapters[i]" :data-chapter="i" />
       <ReaderText v-for="i in batch" :key="'count' + i" :chapter="chapters[i]" :data-count="i" />
     </div>
-    <div v-for="(page, i) in sheets" :key="i" class="sheet" :style="transform(i > 0)" :aria-hidden="i > 0" :inert="i > 0">
+    <div v-for="(page, i) in sheets" :key="i" class="sheet" :class="{ 'sheet-under': i === 1, 'sheet-back': i === 2 }"
+      :style="sheetStyle(i)" :aria-hidden="i > 0" :inert="i > 0">
       <div class="sheet-heading">{{ chapters[page.index].title }}</div>
       <ReaderText :chapter="chapters[page.index]" :start="page.start" :end="page.end" :highlight="i ? null : highlight" />
       <div class="sheet-number" aria-label="全书页码">{{ label(page.index, page.number) }}</div>

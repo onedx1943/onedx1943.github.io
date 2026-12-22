@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Headphones, List, Moon, Music2, Pause, Play, RotateCcw, Search, SlidersHorizontal, Sun, X } from '@lucide/vue'
+import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Headphones, List, Moon, Music2, Pause, Play, RotateCcw, SlidersHorizontal, Sun, X } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
@@ -32,7 +32,7 @@ const emit = defineEmits<{
   listeningSettings: []
 }>()
 const dialog = ref<HTMLDialogElement | null>(null)
-const pane = ref<'menu' | 'catalog' | 'bookmarks' | 'search' | 'settings'>('menu')
+const pane = ref<'menu' | 'catalog' | 'bookmarks' | 'settings'>('menu')
 const attempted = ref(false)
 const { settings, error: settingsError, toggleNight } = useReadingSettings()
 const { track, state: musicState, toggle: toggleMusic } = useMusicPlayer()
@@ -69,6 +69,11 @@ function openListeningSettings() {
   emit('listeningSettings')
 }
 
+function jump(index: number, start: number, end?: number) {
+  emit('selectChapter', index, start, end)
+  emit('close')
+}
+
 onMounted(() => dialog.value?.showModal())
 onBeforeUnmount(() => dialog.value?.close())
 </script>
@@ -81,14 +86,14 @@ onBeforeUnmount(() => dialog.value?.close())
       <button type="button" aria-label="听书设置" aria-controls="player-panel" @click="openListeningSettings"><SlidersHorizontal :size="21" aria-hidden="true" /></button>
     </header>
     <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="emit('close')" />
-    <div class="reader-sheet">
-      <section v-if="pane === 'catalog' || pane === 'bookmarks' || pane === 'search'" class="reader-menu-catalog" aria-label="书内导航">
+    <div :key="pane" class="reader-sheet" :class="{ 'is-settings': pane === 'settings' }">
+      <section v-if="pane === 'catalog' || pane === 'bookmarks'" class="reader-menu-catalog" aria-label="书内导航">
         <div class="catalog-heading">
           <h3>{{ chapters[book.chapterIndex].title }}</h3>
           <button type="button" @click="show('menu')">返回</button>
         </div>
         <ReaderNavigation :book="book" :chapters="chapters" :index="book.chapterIndex" :offset="offset" :initial-tab="pane"
-          @jump="(index, start, end) => emit('selectChapter', index, start, end)" />
+          @jump="jump" />
       </section>
       <ReadingSettings v-else-if="pane === 'settings'" compact @done="emit('close')" />
       <div v-else class="reader-menu-tools">
@@ -123,7 +128,6 @@ onBeforeUnmount(() => dialog.value?.close())
         <div class="menu-actions">
           <button type="button" data-open="catalog" @click="show('catalog')"><List aria-hidden="true" />目录</button>
           <button type="button" data-open="bookmarks" @click="show('bookmarks')"><Bookmark aria-hidden="true" />书签</button>
-          <button type="button" data-open="search" @click="show('search')"><Search aria-hidden="true" />搜索</button>
           <button type="button" data-open="settings" @click="show('settings')"><span class="menu-type" aria-hidden="true">Aa</span>排版</button>
           <button type="button" :aria-pressed="night" @click="toggleNight().ok && emit('close')">
             <Sun v-if="night" aria-hidden="true" /><Moon v-else aria-hidden="true" />

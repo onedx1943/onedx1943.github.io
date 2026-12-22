@@ -5,7 +5,7 @@ export interface ReadingSettings {
   color: string
   day_bg: string
   mode: 'paged' | 'scroll'
-  animation: 'cover' | 'slide' | 'none'
+  animation: keyof typeof READING_ANIMATIONS
   line_height: number
   paragraph_spacing: number
   letter_spacing: number
@@ -26,6 +26,7 @@ export const DEFAULT_READING_SETTINGS: ReadingSettings = {
   letter_spacing: 0.02,
   page_margin: 22,
 }
+export const READING_ANIMATIONS = { curl: '仿真', cover: '覆盖', slide: '平移', none: '无动画' }
 export const READING_FONT_OPTIONS = [
   { value: 'Noto Serif SC', label: '思源宋体', family: 'var(--font-reading)' },
   { value: 'SimSun', label: '宋体', family: 'SimSun, "Songti SC", STSong, var(--font-reading)' },
@@ -75,6 +76,10 @@ export const READING_SPACING = [
 type LoadResult = { ok: true; value: ReadingSettings } | { ok: false; error: string }
 type SaveResult = { ok: true } | { ok: false; error: string }
 
+function isReadingAnimation(value: unknown): value is ReadingSettings['animation'] {
+  return typeof value === 'string' && Object.hasOwn(READING_ANIMATIONS, value)
+}
+
 function hasValidTypography(value: unknown): value is Pick<ReadingSettings, 'font_size' | 'font_family'> {
   if (typeof value !== 'object' || value === null) return false
   const settings = value as Partial<ReadingSettings>
@@ -88,7 +93,7 @@ export function isReadingSettings(value: unknown): value is ReadingSettings {
   return READING_THEMES.some(theme => theme.bg_color === settings.bg_color && theme.color === settings.color)
     && READING_THEMES.some(theme => theme.bg_color === settings.day_bg && theme.value !== 'dark')
     && (settings.mode === 'paged' || settings.mode === 'scroll')
-    && (settings.animation === 'cover' || settings.animation === 'slide' || settings.animation === 'none')
+    && isReadingAnimation(settings.animation)
     && READING_SPACING.every(({ key, values }) => values.some(item => item === settings[key]))
 }
 
@@ -116,7 +121,7 @@ export function loadReadingSettings(): LoadResult {
         if (day) settings.day_bg = day.bg_color
       }
       if (saved.mode === 'scroll') settings.mode = saved.mode
-      if (saved.animation === 'slide' || saved.animation === 'none') settings.animation = saved.animation
+      if (isReadingAnimation(saved.animation)) settings.animation = saved.animation
       for (const { key, values } of READING_SPACING) {
         const selected = values.find(item => item === saved[key])
         if (selected !== undefined) settings[key] = selected

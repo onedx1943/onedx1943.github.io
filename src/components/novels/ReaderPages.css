@@ -9,4 +9,17 @@
 @media (max-height: 420px) { .reader-pages :deep(.chapter-start h2) { -webkit-line-clamp: 1; } }
 .sheet + .sheet, .dragging .sheet, .settling .sheet { box-shadow: 0 0 15px rgb(25 38 29 / 14%); }
 .dragging { user-select: none; -webkit-user-select: none; }
-.settling .sheet { transition: transform 220ms cubic-bezier(.22, .66, .3, 1); }
+.settling:not(.curling) .sheet { transition: transform 220ms cubic-bezier(.22, .66, .3, 1); }
+.curling .sheet { box-shadow: none; pointer-events: none; }
+.curling .sheet-back { transform-origin: 0 0; box-shadow: 0 0 18px rgb(25 17 9 / 24%); }
+.sheet-back > * { opacity: .085; }
+.curling .sheet-under::after, .sheet-back::after {
+  content: ''; position: absolute; left: 0; top: -100%; height: 300%; width: min(18vw, 78px);
+  /* 折线两侧各压过一个像素，避免斜向裁切的抗锯齿边缘透出底页。 */
+  transform: var(--fold) translateX(-1px); transform-origin: left center; opacity: var(--shade); pointer-events: none;
+  background: linear-gradient(to right, rgb(18 12 5 / 32%), rgb(18 12 5 / 12%) 26%, transparent);
+}
+.sheet-back::after {
+  width: min(36vw, 164px);
+  background: linear-gradient(to right, rgb(16 12 8 / 23%), rgb(35 25 16 / 9%) 5%, rgb(255 255 255 / 20%) 24%, rgb(65 45 25 / 5%) 72%, transparent);
+}

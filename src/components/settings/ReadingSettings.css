@@ -42,7 +42,8 @@
 .reading-option-group button[aria-pressed='true'], .is-compact .reading-font-options button[aria-pressed='true'] { color: var(--color-accent); font-weight: 600; }
 .reading-option-group button[aria-pressed='true']::before, .is-compact .reading-font-options button[aria-pressed='true']::before { box-shadow: inset 0 0 0 1px currentColor; background: var(--color-accent-soft); }
 .reading-option-group button:disabled { opacity: .4; }
-.reading-settings.is-compact { height: auto; padding-inline: clamp(14px, 5vw, 24px); }
+/* 三个面板共享一行，按最高内容撑开。达到上限后，各面板独立滚动。 */
+.reading-settings.is-compact { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: auto; max-height: 70vh; max-height: 70dvh; padding-inline: clamp(14px, 5vw, 24px); }
 .reading-settings-heading, .reading-settings-heading > div { display: flex; align-items: center; gap: 12px; }
 .reading-settings-heading { justify-content: space-between; min-height: 52px; }
 .reading-settings-heading button { min-height: 44px; min-width: 44px; padding: 0; color: var(--color-muted); background: none; border: 0; }
@@ -50,14 +51,15 @@
 .reading-settings-heading button[aria-pressed='true'] { position: relative; color: var(--color-text); font-weight: 650; }
 .reading-settings-heading button[aria-pressed='true']::after { position: absolute; content: ''; inset: auto calc(50% - 8px) 4px; height: 2px; border-radius: 4px; background: var(--color-accent); }
 .is-compact .reading-settings-body, .is-compact .reading-settings-typography { gap: 4px; }
-.is-compact .reading-settings-body { padding: 4px 0 8px; }
+.is-compact .reading-settings-body { grid-area: 2 / 1; padding: 4px 0 8px; }
+.is-compact .reading-settings-body[inert] { visibility: hidden; }
 .is-compact .field-label { display: flex; float: left; align-items: center; width: 44px; height: 44px; margin: 0; font-size: 13px; font-weight: 400; color: var(--color-muted); }
 .is-compact .reading-font-options { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .is-compact .reading-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .is-compact .reading-theme { align-content: center; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .is-compact .reading-theme-preview { place-content: center; min-height: 34px; padding: 0; border: 1px solid rgb(125 135 128 / 32%); border-radius: 10px; }
 .is-compact .is-selected .reading-theme-preview { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
-.is-compact .reading-settings-footer { flex-shrink: 0; justify-content: center; padding: 0; border-color: var(--color-border); }
+.is-compact .reading-settings-footer { grid-row: 3; justify-content: center; padding: 0; border-color: var(--color-border); }
 .is-compact .reading-settings-reset { min-height: 44px; padding-inline: 12px; }
 .is-compact .reading-settings-error { margin: 0 0 10px; text-align: center; }
 .is-compact button:not(:disabled):active { opacity: .55; }
