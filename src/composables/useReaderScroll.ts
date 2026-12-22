@@ -14,7 +14,7 @@ export function useReaderScroll(
   let reported: number | undefined
 
   function inset() {
-    const header = document.querySelector('.mobile-running-head, .reader-heading')
+    const header = document.querySelector('.mobile-running-head, .reader-tools:not([inert]) .reader-heading')
     const safe = prose.value && parseFloat(getComputedStyle(prose.value).getPropertyValue('--safe-top'))
     return Math.max(header?.getBoundingClientRect().bottom ?? 0, safe || 0) + 8
   }

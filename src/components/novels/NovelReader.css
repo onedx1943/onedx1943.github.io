@@ -23,7 +23,10 @@
 .reader-focus-exit:hover { background: var(--color-hover); }
 .reader-focus-exit span { margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--color-border); font-size: 10px; }
 .is-immersive { padding-top: 34px; }
-.is-immersive .reader-heading { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .reader-bars-enter-active, .reader-bars-leave-active { position: relative; z-index: 6; transition: opacity 170ms ease; }
+  .reader-bars-enter-from, .reader-bars-leave-to { opacity: 0; }
+}
 .is-immersive .reader-paper { width: 690px; background: transparent; box-shadow: none; }
 .is-immersive .reader-chapter-actions, .is-immersive .reader-save-status { opacity: .55; }
 .is-paper .reader-paper { background: radial-gradient(120% 100% at 0% 0%, rgb(255 255 255 / 55%), transparent 46%), linear-gradient(160deg, #fbf8f0, #f7f2e7); }
@@ -33,8 +36,9 @@
 .reader-catalog-dialog { position: fixed; z-index: 9; top: 94px; right: auto; bottom: calc(var(--player-dock-height) + 28px); left: 30px; width: min(392px, calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: calc(100dvh - var(--player-dock-height) - 122px); margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
 .reader-catalog-dialog[open] { display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: no-preference) {
-  .reader-catalog-dialog[open] { animation: show-catalog 220ms cubic-bezier(.22, .66, .3, 1); }
-  @keyframes show-catalog { from { transform: translateX(-24px); opacity: 0; } }
+  .reader-catalog-enter-active { transition: transform 220ms cubic-bezier(.22, .66, .3, 1), opacity 180ms ease; }
+  .reader-catalog-leave-active { transition: transform 170ms ease-in, opacity 170ms ease-in; }
+  .reader-catalog-enter-from, .reader-catalog-leave-to { transform: translateX(-24px); opacity: 0; }
 }
 .reader-dialog-heading { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 22px 16px; border-bottom: 1px solid var(--glass-border); }
 .reader-dialog-heading p { margin-bottom: 6px; color: var(--color-muted); font-size: 9px; letter-spacing: .16em; }

@@ -81,38 +81,40 @@ function handleAction() {
       <Headphones v-else :size="21" aria-hidden="true" />
       <span>听书</span>
     </button>
-    <div v-show="panelOpen" :id="panelId" class="novel-listening-panel">
-      <div class="novel-listening-heading">
-        <h2>听书</h2>
-        <button class="button novel-listening-close" type="button" aria-label="关闭听书控制" @click="closePanel">
-          <X :size="18" aria-hidden="true" />
-        </button>
+    <Transition name="listening" @after-leave="emit('panelChange')">
+      <div v-show="panelOpen" :id="panelId" class="novel-listening-panel" :inert="!panelOpen">
+        <div class="novel-listening-heading">
+          <h2>听书</h2>
+          <button class="button novel-listening-close" type="button" aria-label="关闭听书控制" @click="closePanel">
+            <X :size="18" aria-hidden="true" />
+          </button>
+        </div>
+        <SleepTimer v-if="active" />
+        <p :id="descriptionId" class="novel-listening-description" :class="{ 'novel-listening-error': message }" role="status">{{ description }}</p>
+        <div class="novel-listening-actions">
+          <template v-if="active && detached">
+            <button class="button button-secondary" type="button" @click="emit('return'); closePanel()">回到朗读处</button>
+            <button class="button button-secondary" type="button" :disabled="disabled || !!availabilityError" @click="emit('fromHere'); closePanel()">从这里听</button>
+          </template>
+          <button
+            class="button button-primary"
+            type="button"
+            :aria-label="actionLabel"
+            :aria-describedby="descriptionId"
+            :disabled="actionDisabled"
+            @click="handleAction"
+          >
+            <Pause v-if="playing" :size="16" aria-hidden="true" />
+            <RotateCcw v-else-if="active && (state === 'ended' || state === 'error')" :size="16" aria-hidden="true" />
+            <Play v-else :size="16" aria-hidden="true" />
+            {{ actionLabel }}
+          </button>
+          <button class="button novel-listening-settings" type="button" aria-label="打开听书设置" :aria-expanded="activePanel === 'listening-settings'" aria-controls="player-panel" @click="openSettings">
+            <Settings2 :size="16" aria-hidden="true" />听书设置
+          </button>
+        </div>
       </div>
-      <SleepTimer v-if="active" />
-      <p :id="descriptionId" class="novel-listening-description" :class="{ 'novel-listening-error': message }" role="status">{{ description }}</p>
-      <div class="novel-listening-actions">
-        <template v-if="active && detached">
-          <button class="button button-secondary" type="button" @click="emit('return'); closePanel()">回到朗读处</button>
-          <button class="button button-secondary" type="button" :disabled="disabled || !!availabilityError" @click="emit('fromHere'); closePanel()">从这里听</button>
-        </template>
-        <button
-          class="button button-primary"
-          type="button"
-          :aria-label="actionLabel"
-          :aria-describedby="descriptionId"
-          :disabled="actionDisabled"
-          @click="handleAction"
-        >
-          <Pause v-if="playing" :size="16" aria-hidden="true" />
-          <RotateCcw v-else-if="active && (state === 'ended' || state === 'error')" :size="16" aria-hidden="true" />
-          <Play v-else :size="16" aria-hidden="true" />
-          {{ actionLabel }}
-        </button>
-        <button class="button novel-listening-settings" type="button" aria-label="打开听书设置" :aria-expanded="activePanel === 'listening-settings'" aria-controls="player-panel" @click="openSettings">
-          <Settings2 :size="16" aria-hidden="true" />听书设置
-        </button>
-      </div>
-    </div>
+    </Transition>
   </section>
 </template>
 

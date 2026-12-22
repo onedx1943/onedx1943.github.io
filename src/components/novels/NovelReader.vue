@@ -110,7 +110,6 @@ function startListening(exact = false, selected?: number) {
   follow()
 }
 function follow() {
-  menuOpen.value = false
   match.value = null
   emit('follow')
 }
@@ -147,9 +146,10 @@ const readerStyle = computed(() => ({
 const catalogDialog = ref<HTMLDialogElement | null>(null)
 const catalog = ref<InstanceType<typeof ReaderNavigation> | null>(null)
 const catalogOpen = ref(false)
+const catalogMounted = ref(false)
 const { visible: nowPlaying } = useNowPlaying()
 const { track } = useMusicPlayer()
-const covered = computed(() => menuOpen.value || catalogOpen.value || !!activePanel.value || nowPlaying.value)
+const covered = computed(() => menuOpen.value || catalogMounted.value || !!activePanel.value || nowPlaying.value)
 const finalChapter = computed(() => {
   const last = props.chapters.length - 1
   if (!paged.value) {
@@ -172,6 +172,7 @@ watch([listening, track, immersive, notice, selectedOffset, () => props.restored
 
 async function openCatalog() {
   if (catalogOpen.value) { closeCatalog(); return }
+  catalogMounted.value = true
   catalogOpen.value = true
   await nextTick()
   if (!catalogOpen.value || immersive.value) return
@@ -180,14 +181,19 @@ async function openCatalog() {
 }
 
 function closeCatalog() {
-  catalogDialog.value?.close()
   catalogOpen.value = false
+}
+
+function finishCatalogClose() {
+  catalogDialog.value?.close()
+  catalogMounted.value = false
 }
 
 function syncLayout() {
   mobile.value = media.matches
   menuOpen.value = false
   closeCatalog()
+  if (mobile.value) finishCatalogClose()
   if (mobile.value && !immersive.value) toggleImmersive()
   else if (!mobile.value) exitImmersive()
 }
@@ -235,7 +241,7 @@ onMounted(() => {
   document.addEventListener('selectionchange', updateSelection)
 })
 onBeforeUnmount(() => {
-  closeCatalog()
+  finishCatalogClose()
   window.clearTimeout(noticeTimer)
   media.removeEventListener('change', syncLayout)
   document.removeEventListener('keydown', onReadingKey)
@@ -246,29 +252,31 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="novel-reader" :class="{ 'is-mobile': mobile, 'is-paged': paged, 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b', 'is-paper': settings.bg_color === '#fbf8f0' }" :style="readerStyle">
-    <header v-if="!mobile" class="reader-heading">
-      <RouterLink class="reader-back" :to="{ name: 'novels' }" aria-label="返回书架"><ArrowLeft :size="18" aria-hidden="true" /><span>我的书架</span></RouterLink>
-      <div class="reader-book-title">
-        <h1>{{ bookInfo.title }}</h1>
-        <p v-if="bookInfo.author" class="reader-author">{{ bookInfo.author }} 著</p>
+    <Transition v-if="!mobile" name="reader-bars" @before-leave="el => el.setAttribute('inert', '')" @after-leave="checkEnd">
+      <div v-if="!immersive" class="reader-tools">
+        <header class="reader-heading">
+          <RouterLink class="reader-back" :to="{ name: 'novels' }" aria-label="返回书架"><ArrowLeft :size="18" aria-hidden="true" /><span>我的书架</span></RouterLink>
+          <div class="reader-book-title">
+            <h1>{{ bookInfo.title }}</h1>
+            <p v-if="bookInfo.author" class="reader-author">{{ bookInfo.author }} 著</p>
+          </div>
+          <div class="reader-top-progress" :aria-label="`全书进度 ${progress}%`">
+            <span><i :style="{ width: `${progress}%` }" /></span><small>{{ progress }}%</small>
+          </div>
+        </header>
+        <NovelReaderToolbar
+          :chapter-index="book.chapterIndex" :chapter-count="chapters.length"
+          :immersive="immersive" :catalog-open="catalogOpen" :settings-open="activePanel === 'reading-settings'"
+          @catalog="openCatalog" @settings="togglePanel('reading-settings')"
+          @toggle-immersive="toggleImmersive" @select-chapter="selectChapter"
+        >
+          <template #listening>
+            <NovelListening :novel="{ book, chapters }" :detached="!following" @start="startListening()"
+              @from-here="startListening(true)" @return="follow" @panel-change="checkEnd" />
+          </template>
+        </NovelReaderToolbar>
       </div>
-      <div class="reader-top-progress" :aria-label="`全书进度 ${progress}%`">
-        <span><i :style="{ width: `${progress}%` }" /></span><small>{{ progress }}%</small>
-      </div>
-    </header>
-    <div v-if="!mobile && !immersive" class="reader-tools">
-      <NovelReaderToolbar
-        :chapter-index="book.chapterIndex" :chapter-count="chapters.length"
-        :immersive="immersive" :catalog-open="catalogOpen" :settings-open="activePanel === 'reading-settings'"
-        @catalog="openCatalog" @settings="togglePanel('reading-settings')"
-        @toggle-immersive="toggleImmersive" @select-chapter="selectChapter"
-      >
-        <template #listening>
-          <NovelListening :novel="{ book, chapters }" :detached="!following" @start="startListening()"
-            @from-here="startListening(true)" @return="follow" @panel-change="checkEnd" />
-        </template>
-      </NovelReaderToolbar>
-    </div>
+    </Transition>
 
     <button v-if="!mobile && immersive" class="reader-focus-exit" type="button" @click="exitImmersive"><Minimize :size="16" aria-hidden="true" />退出专注<span>Esc</span></button>
 
@@ -327,32 +335,35 @@ onBeforeUnmount(() => {
       <button v-else type="button" @pointerdown.prevent @click="readSelection">从选中处听</button>
     </div>
 
-    <dialog
-      v-if="!mobile"
-      ref="catalogDialog"
-      id="reader-catalog"
-      class="reader-catalog-dialog"
-      aria-modal="false"
-      aria-labelledby="reader-mobile-catalog-heading"
-      @close="catalogOpen = false"
-    >
-      <div class="reader-dialog-heading">
-        <div><p>CONTENTS</p><h2 id="reader-mobile-catalog-heading">{{ bookInfo.title }}</h2></div>
-        <button class="button reader-dialog-close" type="button" aria-label="关闭章节目录" @click="closeCatalog">
-          <X :size="20" aria-hidden="true" />
-        </button>
-      </div>
-      <ReaderNavigation
-        v-if="catalogOpen"
-        ref="catalog"
-        :book="book"
-        :chapters="chapters"
-        :index="book.chapterIndex"
-        :offset="bookmarkOffset"
-        @jump="selectChapter"
-      />
-      <div class="reader-catalog-footer"><span>第 {{ book.chapterIndex + 1 }} / {{ chapters.length }} 章</span><span>{{ progress }}%</span></div>
-    </dialog>
+    <Transition v-if="!mobile" name="reader-catalog" @after-leave="finishCatalogClose">
+      <dialog
+        v-show="catalogOpen"
+        :inert="!catalogOpen"
+        ref="catalogDialog"
+        id="reader-catalog"
+        class="reader-catalog-dialog"
+        aria-modal="false"
+        aria-labelledby="reader-mobile-catalog-heading"
+        @cancel.prevent="closeCatalog"
+      >
+        <div class="reader-dialog-heading">
+          <div><p>CONTENTS</p><h2 id="reader-mobile-catalog-heading">{{ bookInfo.title }}</h2></div>
+          <button class="button reader-dialog-close" type="button" aria-label="关闭章节目录" @click="closeCatalog">
+            <X :size="20" aria-hidden="true" />
+          </button>
+        </div>
+        <ReaderNavigation
+          v-if="catalogMounted"
+          ref="catalog"
+          :book="book"
+          :chapters="chapters"
+          :index="book.chapterIndex"
+          :offset="bookmarkOffset"
+          @jump="selectChapter"
+        />
+        <div class="reader-catalog-footer"><span>第 {{ book.chapterIndex + 1 }} / {{ chapters.length }} 章</span><span>{{ progress }}%</span></div>
+      </dialog>
+    </Transition>
   </div>
 </template>
 

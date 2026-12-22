@@ -29,9 +29,19 @@
 .menu-actions button { flex-direction: column; gap: 5px; min-height: 58px; font-size: 12px; }
 .menu-type { font: 22px/24px Georgia, serif; }
 .menu-actions svg { stroke-width: 1.7; }
+.reader-pane-leave-active { position: absolute; inset: auto 0 0; pointer-events: none; }
+.reader-sheet.is-submenu { z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .mobile-reader-menu[open] .reader-menu-heading { animation: show-heading 180ms ease-out; }
-  .mobile-reader-menu[open] .reader-sheet { animation: show-tools 220ms cubic-bezier(.22, .66, .3, 1); }
-  @keyframes show-heading { from { transform: translateY(-90%); opacity: .3; } }
-  @keyframes show-tools { from { transform: translateY(40%); opacity: .3; } }
+  .reader-menu-enter-active { transition: opacity 180ms ease-out; }
+  .reader-menu-leave-active { transition: opacity 180ms ease-in; }
+  .reader-menu-enter-from, .reader-menu-leave-to { opacity: 0; }
+  .mobile-reader-menu::backdrop { transition: background-color 180ms ease; }
+  .reader-menu-enter-from::backdrop, .reader-menu-leave-to::backdrop { background-color: transparent; }
+  .reader-menu-heading, .reader-sheet { transition: transform 220ms cubic-bezier(.22, .66, .3, 1); }
+  .reader-menu-leave-active .reader-menu-heading, .reader-menu-leave-active .reader-sheet, .reader-pane-leave-active {
+    transition: transform 170ms ease-in;
+  }
+  .reader-menu-enter-from .reader-menu-heading, .reader-menu-leave-to .reader-menu-heading { transform: translateY(-100%); }
+  .reader-menu-enter-from .reader-sheet { transform: translateY(40%); }
+  .reader-menu-leave-to .reader-sheet, .reader-pane-enter-from, .reader-pane-leave-to { transform: translateY(100%); }
 }

@@ -34,7 +34,12 @@ const pageLabel = computed(() => current.value && label(current.value.index, cur
 const sheets = computed(() => {
   if (!current.value) return []
   if (!adjacent.value || animation.value === 'none') return [current.value]
-  return animation.value === 'curl' ? [current.value, adjacent.value, current.value] : [current.value, adjacent.value]
+  const pages = [current.value, adjacent.value]
+  if (animation.value === 'curl') {
+    const turning = direction.value > 0 ? current.value : adjacent.value
+    for (let i = 0; i < curl.bandCount; i++) pages.push(turning)
+  }
+  return pages
 })
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const reduceMotion = ref(reduced.matches)
@@ -95,7 +100,7 @@ function finish() {
     emit('move', next.index, next.start)
   } else if (current.value && (props.offset < current.value.start || props.offset >= current.value.end)) layout()
 }
-function prepare(step: number, y: number) {
+function prepare(step: number, y: number, x?: number) {
   const page = current.value
   if (!page) return
   direction.value = step
@@ -103,7 +108,7 @@ function prepare(step: number, y: number) {
   if (number < 0) adjacent.value = measure(page.index - 1, Infinity)
   else if (number === page.count) adjacent.value = measure(page.index + 1, 0)
   else adjacent.value = measure(page.index, number)
-  if (adjacent.value && animation.value === 'curl' && viewport.value) curl.start(viewport.value, step, y)
+  if (adjacent.value && animation.value === 'curl' && viewport.value) curl.start(viewport.value, step, y, x)
 }
 function settle(advance: boolean) {
   if (!adjacent.value) {
@@ -128,7 +133,7 @@ async function turn(step: number, y = window.innerHeight * .72) {
   settle(true)
 }
 function sheetStyle(index: number) {
-  if (curl.styles.value) return curl.styles.value[index]
+  if (curl.styles.value) return curl.styles.value.sheets[index]
   const incoming = index === 1
   const forward = direction.value === 1
   const below = incoming === forward
@@ -165,7 +170,7 @@ async function swipe(event: PointerEvent) {
       await nextTick()
       if (drag?.id !== event.pointerId || !viewport.value) return
     }
-    prepare(dx < 0 ? 1 : -1, drag.y)
+    prepare(dx < 0 ? 1 : -1, drag.y, drag.x)
   }
   if (!adjacent.value) return
   if (animation.value === 'curl') curl.drag(dx, dy)
@@ -233,7 +238,8 @@ defineExpose({ turn, current, pageLabel })
       <ReaderText v-for="i in measuring" :key="i" :chapter="chapters[i]" :data-chapter="i" />
       <ReaderText v-for="i in batch" :key="'count' + i" :chapter="chapters[i]" :data-count="i" />
     </div>
-    <div v-for="(page, i) in sheets" :key="i" class="sheet" :class="{ 'sheet-under': i === 1, 'sheet-back': i === 2 }"
+    <div v-if="curl.styles.value" class="curl-shadow" :style="curl.styles.value.shadow" aria-hidden="true"></div>
+    <div v-for="(page, i) in sheets" :key="i" class="sheet" :class="{ 'sheet-under': i === (direction > 0 ? 1 : 0), 'sheet-back': i >= 2 }"
       :style="sheetStyle(i)" :aria-hidden="i > 0" :inert="i > 0">
       <div class="sheet-heading">{{ chapters[page.index].title }}</div>
       <ReaderText :chapter="chapters[page.index]" :start="page.start" :end="page.end" :highlight="i ? null : highlight" />
