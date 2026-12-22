@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { cancelClosing, shelfReady } from '../services/bookOpening'
 import { listNovels, NOVEL_CONTENTS_CLEARED_EVENT, NOVEL_FINISHED_EVENT } from '../services/novelStorage'
 import type { NovelBook, ShelfBook } from '../types/novel'
 import { useSpeechPlayer } from './useSpeechPlayer'
@@ -30,6 +31,7 @@ export function useNovelShelf() {
   }
 
   onMounted(refresh)
+  watch(loading, busy => { if (!busy) shelfReady() }, { flush: 'post' })
   window.addEventListener(NOVEL_FINISHED_EVENT, onFinished)
   window.addEventListener(NOVEL_CONTENTS_CLEARED_EVENT, refresh)
   watch(useSpeechPlayer().book, (book) => {
@@ -39,6 +41,7 @@ export function useNovelShelf() {
       .sort((a, b) => (b.lastReadAt ?? b.importedAt) - (a.lastReadAt ?? a.importedAt))
   })
   onUnmounted(() => {
+    cancelClosing()
     request += 1
     window.removeEventListener(NOVEL_FINISHED_EVENT, onFinished)
     window.removeEventListener(NOVEL_CONTENTS_CLEARED_EVENT, refresh)

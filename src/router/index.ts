@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory, START_LOCATION, type RouteLocationRaw } from 'vue-router'
+import { closeBook } from '../services/bookOpening'
 
 const lastPageKey = 'onedx:v1:last-page'
 const mainPages = ['home', 'novels', 'music', 'settings']
@@ -57,6 +58,12 @@ export const router = createRouter({
     },
   ],
   scrollBehavior: (to, _from, savedPosition) => savedPosition ?? (to.hash ? { el: to.hash, top: 96 } : { top: 0 }),
+})
+
+router.beforeResolve((to, from) => {
+  if (from.name === 'novel-reader' && (to.name === 'novels' || to.name === 'home')) {
+    return closeBook(String(from.params.bookId))
+  }
 })
 
 router.afterEach((to, _from, failure) => {

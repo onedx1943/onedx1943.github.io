@@ -19,6 +19,7 @@ const backgroundPosition = computed(() => {
 <template>
   <div
     class="book-cover"
+    :data-book-id="bookId"
     :style="{ backgroundImage: `url(${coverArt})`, backgroundPositionX: backgroundPosition }"
     aria-hidden="true"
   >

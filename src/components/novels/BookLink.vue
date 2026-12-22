@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLink } from 'vue-router'
-import { openBook } from '../../services/bookOpening'
+import { canAnimateBook, openBook } from '../../services/bookOpening'
 
 const props = defineProps<{ bookId?: string }>()
 const { href, navigate } = useLink({
@@ -11,7 +11,7 @@ const { href, navigate } = useLink({
 })
 
 function open(event: MouseEvent) {
-  if (!props.bookId || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!props.bookId || !canAnimateBook()
     || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) {
     return navigate(event)
   }

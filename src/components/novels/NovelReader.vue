@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, ChevronLeft, ChevronRight, Minimize, X } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import type { NovelBook, NovelChapter } from '../../types/novel'
+import BookCover from './BookCover.vue'
 import ReaderPages from './ReaderPages.vue'
 import ReaderText from './ReaderText.vue'
 import MobileReaderMenu from './MobileReaderMenu.vue'
@@ -291,6 +292,9 @@ onBeforeUnmount(() => {
         @stop-speech="player.clear()" @follow="follow" @listen-here="startListening(true)"
         @listening-settings="menuOpen = false; togglePanel('listening-settings')" />
     </template>
+    <Teleport to="body">
+      <BookCover hidden class="reader-cover" :title="bookInfo.title" :book-id="book.id" :cover-url="book.coverUrl" />
+    </Teleport>
     <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :book="book" :offset="displayOffset"
       :settings="settings" :highlight="highlight" @move="move" @menu="openMenu" @notice="notify" />
     <div v-else class="reader-layout">
