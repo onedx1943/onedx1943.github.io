@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { firstOffset, textRect, type TextSpan } from '../../services/readerLayout'
-import type { NovelChapter } from '../../types/novel'
+import { columnCount, useBookPagination } from '../../composables/useBookPagination'
+import type { NovelBook, NovelChapter } from '../../types/novel'
 import type { ReadingSettings } from '../../services/readingSettings'
 import ReaderText from './ReaderText.vue'
 
 const props = defineProps<{
   chapters: NovelChapter[]
-  index: number
+  book: NovelBook
   offset: number
   settings: ReadingSettings
   highlight?: TextSpan | null
@@ -15,7 +16,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   move: [index: number, offset: number]
   menu: []
-  pages: [page: number, count: number]
   notice: [message: string]
 }>()
 
@@ -27,14 +27,21 @@ const adjacent = shallowRef<Page>()
 const distance = ref(0)
 const direction = ref(1)
 const settling = ref(false)
+const { batch, update, label } = useBookPagination(probes, () => !!drag || settling.value)
+const pageLabel = computed(() => current.value && label(current.value.index, current.value.number))
+const sheets = computed(() => {
+  if (!current.value) return []
+  return adjacent.value && animation.value !== 'none' ? [current.value, adjacent.value] : [current.value]
+})
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const reduceMotion = ref(reduced.matches)
 function syncMotion() { reduceMotion.value = reduced.matches }
 const animation = computed(() => reduceMotion.value ? 'none' : props.settings.animation)
 const measuring = computed(() => {
-  const pages = [props.index]
-  if (current.value?.number === 0 && props.index > 0) pages.push(props.index - 1)
-  if (current.value && current.value.number === current.value.count - 1 && props.index + 1 < props.chapters.length) pages.push(props.index + 1)
+  const index = props.book.chapterIndex
+  const pages = [index]
+  if (current.value?.number === 0 && index > 0) pages.push(index - 1)
+  if (current.value && current.value.number === current.value.count - 1 && index + 1 < props.chapters.length) pages.push(index + 1)
   return pages
 })
 
@@ -44,7 +51,7 @@ function measure(index: number, number?: number): Page | undefined {
   if (!columns?.clientWidth || !columns.clientHeight) return
   const width = columns.getBoundingClientRect().width
   const left = columns.getBoundingClientRect().left
-  const count = Math.max(1, Math.round(columns.scrollWidth / width))
+  const count = columnCount(columns)
   const position = number ?? (props.offset < 0 ? 0 : Math.floor((textRect(columns, props.offset).left - left + .5) / width))
   const page = Math.min(count - 1, Math.max(position, 0))
   const boundary = (n: number) => firstOffset(columns, rect => rect.left >= left + n * width - .5)
@@ -53,16 +60,14 @@ function measure(index: number, number?: number): Page | undefined {
   return { index, number: page, count, start, end }
 }
 
-function display(page: Page) {
-  current.value = page
-  emit('pages', page.number + 1, page.count)
-}
-
-function layout() {
+function layout(fontChanged = false) {
   drag = null
   reset()
-  const page = measure(props.index)
-  if (page) display(page)
+  const page = measure(props.book.chapterIndex)
+  if (page) {
+    current.value = page
+    update(props.book, props.chapters.length, fontChanged)
+  }
 }
 
 let timer: number | undefined
@@ -78,7 +83,7 @@ function finish() {
   const next = commit && adjacent.value
   reset()
   if (next) {
-    display(next)
+    current.value = next
     emit('move', next.index, next.start)
   } else if (current.value && (props.offset < current.value.start || props.offset >= current.value.end)) layout()
 }
@@ -124,7 +129,10 @@ let drag: { id: number; x: number; y: number; time: number; moved: boolean } | n
 let tap: number | undefined
 function press(event: PointerEvent) {
   tap = undefined
-  if (!event.isPrimary || !window.getSelection()?.isCollapsed || event.button !== 0 || event.clientX < 16 || event.clientX > window.innerWidth - 16) {
+  const edges = getComputedStyle(viewport.value!)
+  if (!event.isPrimary || !window.getSelection()?.isCollapsed || event.button !== 0 ||
+    event.clientX < parseFloat(edges.paddingLeft) || event.clientX > window.innerWidth - parseFloat(edges.paddingRight) ||
+    event.clientY < parseFloat(edges.paddingTop) || event.clientY > window.innerHeight - parseFloat(edges.paddingBottom)) {
     cancel()
     return
   }
@@ -170,26 +178,29 @@ function cancel() {
   drag = null
 }
 
-const resize = new ResizeObserver(layout)
+const resize = new ResizeObserver(() => layout())
+function onFontsLoaded() { layout(true) }
 onMounted(() => {
   reduced.addEventListener('change', syncMotion)
-  resize.observe(viewport.value!)
-  document.fonts.addEventListener('loadingdone', layout)
+  resize.observe(probes.value!)
+  document.fonts.addEventListener('loadingdone', onFontsLoaded)
   layout()
 })
 onBeforeUnmount(() => {
   reduced.removeEventListener('change', syncMotion)
   resize.disconnect()
-  document.fonts.removeEventListener('loadingdone', layout)
+  document.fonts.removeEventListener('loadingdone', onFontsLoaded)
   reset()
 })
-watch([() => props.settings, () => props.index], layout, { flush: 'post' })
+watch([() => props.book.chapterIndex, () => props.settings.font_family, () => props.settings.font_size,
+  () => props.settings.line_height, () => props.settings.paragraph_spacing, () => props.settings.letter_spacing,
+  () => props.settings.page_margin], () => layout(), { flush: 'post' })
 watch(() => props.offset, offset => {
   const page = current.value
   if (drag?.moved || settling.value) return
   if (!page || offset < page.start || offset >= page.end) layout()
 }, { flush: 'post' })
-defineExpose({ turn })
+defineExpose({ turn, current, pageLabel })
 </script>
 
 <template>
@@ -197,12 +208,12 @@ defineExpose({ turn })
     @click="click" @pointerdown="press" @pointermove="swipe" @pointerup="release" @pointercancel="cancel" @contextmenu="cancel">
     <div ref="probes" class="reader-measure" aria-hidden="true" inert>
       <ReaderText v-for="i in measuring" :key="i" :chapter="chapters[i]" :data-chapter="i" />
+      <ReaderText v-for="i in batch" :key="'count' + i" :chapter="chapters[i]" :data-count="i" />
     </div>
-    <div v-if="current" class="sheet" :style="transform(false)">
-      <ReaderText :chapter="chapters[current.index]" :start="current.start" :end="current.end" :highlight="highlight" />
-    </div>
-    <div v-if="adjacent && animation !== 'none'" class="sheet" :style="transform(true)" aria-hidden="true" inert>
-      <ReaderText :chapter="chapters[adjacent.index]" :start="adjacent.start" :end="adjacent.end" />
+    <div v-for="(page, i) in sheets" :key="i" class="sheet" :style="transform(i > 0)" :aria-hidden="i > 0" :inert="i > 0">
+      <div class="sheet-heading">{{ chapters[page.index].title }}</div>
+      <ReaderText :chapter="chapters[page.index]" :start="page.start" :end="page.end" :highlight="i ? null : highlight" />
+      <div class="sheet-number" aria-label="全书页码">{{ label(page.index, page.number) }}</div>
     </div>
   </div>
 </template>

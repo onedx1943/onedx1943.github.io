@@ -2,6 +2,8 @@ import type { NovelChapter } from '../types/novel'
 
 export interface TextSpan { start: number; end: number }
 
+export function paginationKey(id: string) { return 'onedx:v1:pagination:' + id }
+
 interface Paragraph extends TextSpan { text: string }
 
 // 换行和缩进只在视觉层合并，朗读、重排和续读始终使用原文坐标。

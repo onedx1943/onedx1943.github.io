@@ -15,7 +15,8 @@ export function useReaderScroll(
 
   function inset() {
     const header = document.querySelector('.mobile-running-head, .reader-heading')
-    return (header?.getBoundingClientRect().bottom ?? 0) + 8
+    const safe = prose.value && parseFloat(getComputedStyle(prose.value).getPropertyValue('--safe-top'))
+    return Math.max(header?.getBoundingClientRect().bottom ?? 0, safe || 0) + 8
   }
   function record() {
     const root = prose.value
@@ -79,5 +80,5 @@ export function useReaderScroll(
     document.removeEventListener('visibilitychange', onVisibilityChange)
     window.removeEventListener('pagehide', record)
   })
-  return { record, align }
+  return { record, align, get manual() { return pending } }
 }

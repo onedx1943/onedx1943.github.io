@@ -20,7 +20,7 @@ const emit = defineEmits<{
 <template>
   <aside class="reader-toolbar" aria-label="阅读工具">
     <div class="reader-toolbar-main">
-      <button class="reader-toolbar-item" type="button" aria-label="章节目录" title="章节目录" aria-haspopup="dialog" :aria-expanded="catalogOpen" aria-controls="reader-catalog" @click="emit('catalog')">
+      <button class="reader-toolbar-item" type="button" aria-label="章节目录、书签与全文搜索" title="章节目录、书签与全文搜索" aria-haspopup="dialog" :aria-expanded="catalogOpen" aria-controls="reader-catalog" @click="emit('catalog')">
         <List :size="20" aria-hidden="true" />
         <span>目录</span>
       </button>

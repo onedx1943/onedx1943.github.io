@@ -7,6 +7,8 @@
 .bookshelf-heading h2 { font-size: 16px; font-weight: 750; }
 .bookshelf-heading h2 span { margin-left: 9px; }
 .bookshelf-heading span { color: var(--color-muted); font-size: 11px; font-weight: 400; }
+.history-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: -8px 0 -8px auto; padding: 0; border: 0; background: transparent; color: var(--color-accent); font-size: 13px; font-weight: 600; }
+.history-button:hover { color: var(--color-accent-hover); }
 .bookshelf-empty { display: grid; place-items: center; min-height: 560px; border: 1px solid var(--glass-border); border-radius: 30px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); }
 .shelf-error { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 24px; border-radius: 20px; color: var(--color-danger); background: var(--glass-surface); }
 .shelf-error p { min-width: 0; overflow-wrap: anywhere; }
@@ -23,7 +25,7 @@
   .bookshelf-header > button { margin-left: auto; min-height: 36px; padding: 8px 13px; font-size: 11px; }
   .bookshelf-heading { padding: 10px 12px; margin-bottom: 14px; }
   .bookshelf-heading h2 { font-size: 14px; }
-  .bookshelf-heading > span { font-size: 9px; }
+  .bookshelf-heading > span { display: none; }
   .bookshelf-empty { min-height: 390px; border-radius: 24px; }
 }
 @media (prefers-reduced-transparency: reduce) { .bookshelf-heading { backdrop-filter: none; } }

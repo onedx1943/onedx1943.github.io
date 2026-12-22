@@ -5,7 +5,10 @@
 .novel-open:hover > .book-cover { transform: perspective(1200px) rotateY(-9deg) rotateX(3deg) translateY(-4px); }
 .novel-open h2 { margin-top: 13px; overflow: hidden; font-family: var(--font-reading); font-size: 18px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .novel-author { overflow: hidden; margin-top: 2px; color: var(--color-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.novel-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 6px; margin-top: 6px; color: var(--color-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.novel-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 6px; margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.novel-finished { color: var(--color-accent); font-weight: 600; }
+.novel-source { margin-top: 5px; color: var(--color-muted); font-size: 11px; }
+.content-missing { color: var(--color-danger); }
 .novel-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--glass-border); color: var(--color-muted); font-size: 10px; }
 .novel-card-bottom span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .novel-remove { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
@@ -16,5 +19,5 @@
 .novel-add small { font-size: 10px; }
 .novel-add:hover { background-color: var(--color-hover); }
 @media (max-width: 1000px) { .novel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .novel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .novel-card { padding: 13px 10px 9px; border-radius: 19px; } .novel-open > .book-cover { width: 88%; } .novel-open h2 { font-size: 16px; } .novel-progress { font-size: 9px; } .novel-add { min-height: 240px; padding: 14px; border-radius: 19px; } }
+@media (max-width: 700px) { .novel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .novel-card { padding: 13px 10px 9px; border-radius: 19px; } .novel-open > .book-cover { width: 88%; } .novel-open h2 { font-size: 16px; } .novel-progress { font-size: 11px; } .novel-add { min-height: 240px; padding: 14px; border-radius: 19px; } }
 @media (pointer: coarse) { .novel-remove { width: 40px; height: 40px; } }

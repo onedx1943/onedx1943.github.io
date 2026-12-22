@@ -21,7 +21,7 @@ const knownTracks = computed(() => new Map([
 const recentMusic = computed(() => history.value.map(entry => ({ ...entry.track, ...knownTracks.value.get(entry.track.id) })))
 const latestMusic = computed(() => recentMusic.value[0])
 const latestMusicActive = computed(() => !!latestMusic.value && latestMusic.value.id === musicTrack.value?.id)
-const readingCount = computed(() => books.value.filter(book => book.lastReadAt !== null && book.chapterIndex < book.chapterCount - 1).length)
+const readingCount = computed(() => books.value.filter(book => book.lastReadAt !== null && !book.finished).length)
 const recentBooks = computed(() => books.value
   .filter((book) => book.lastReadAt !== null)
   .sort((first, second) => (second.lastReadAt ?? 0) - (first.lastReadAt ?? 0))
@@ -50,7 +50,7 @@ const latestBookInfo = computed(() => latestBook.value ? getNovelDisplayInfo(lat
           <h2>{{ latestBookInfo?.title || '下一段故事' }}</h2>
           <p v-if="latestBookInfo?.author" class="home-current-author">{{ latestBookInfo.author }} 著</p>
           <p class="home-current-chapter">{{ loading ? '读取当前浏览器保存的书籍与进度。' : error ? '请稍后重试，或前往书架查看。' : latestBook?.chapterTitle || '导入书籍，随时回到上次阅读的章节。' }}</p>
-          <template v-if="latestBook"><div class="reading-progress" aria-hidden="true"><i :style="{ width: `${Math.round(latestBook.chapterIndex / latestBook.chapterCount * 100)}%` }" /></div><div class="home-progress-meta"><span>读至 {{ latestBook.chapterIndex + 1 }} / {{ latestBook.chapterCount }} 章</span><span>{{ Math.round(latestBook.chapterIndex / latestBook.chapterCount * 100) }}%</span></div></template>
+          <div v-if="latestBook" class="home-progress-meta"><span>第 {{ latestBook.chapterIndex + 1 }} / {{ latestBook.chapterCount }} 章</span><span>{{ latestBook.finished ? '已读完' : '在读' }}</span></div>
           <RouterLink
             :to="latestBook ? { name: 'novel-reader', params: { bookId: latestBook.id } } : { name: 'novels' }"
             class="button button-primary home-continue"

@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useId } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import { CircleAlert, Headphones, Pause, Play, RotateCcw, Settings2, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import type { StoredNovel } from '../../types/novel'
+import SleepTimer from '../player/SleepTimer.vue'
 
 const props = defineProps<{ novel: StoredNovel; disabled?: boolean; detached?: boolean }>()
-const emit = defineEmits<{ start: []; return: []; fromHere: [] }>()
+const emit = defineEmits<{ start: []; return: []; fromHere: []; panelChange: [] }>()
 const { state, book, segmentIndex, segmentCount, error, availabilityError, supported, toggle } = useSpeechPlayer()
 const { activePanel, togglePanel } = usePlayerPanel()
 const descriptionId = useId()
 const panelId = useId()
 const panelOpen = ref(false)
+watch(panelOpen, () => emit('panelChange'), { flush: 'post' })
 const toggleButton = ref<HTMLButtonElement | null>(null)
 const active = computed(() => book.value?.id === props.novel.book.id)
 const playing = computed(() => active.value && state.value === 'playing')
@@ -85,6 +87,7 @@ function handleAction() {
           <X :size="18" aria-hidden="true" />
         </button>
       </div>
+      <SleepTimer v-if="active" />
       <p :id="descriptionId" class="novel-listening-description" :class="{ 'novel-listening-error': message }" role="status">{{ description }}</p>
       <div class="novel-listening-actions">
         <template v-if="active && detached">

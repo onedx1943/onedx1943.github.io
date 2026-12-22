@@ -188,7 +188,7 @@ function fileSize(bytes: number): string {
       </button>
     </div>
 
-    <p class="import-note">仅支持 UTF-8 编码的 TXT。导入完整文件名相同的书籍会覆盖正文并重置阅读进度；未识别到章节的文件不会导入。</p>
+    <p class="import-note">仅支持 UTF-8 编码的 TXT。导入完整文件名相同的书籍会覆盖正文，原有进度、书签和听读记录将被清除。未识别到章节的文件不会导入。</p>
 
     <form v-if="mode === 'local'" class="local-import-form" @submit.prevent="importLocal">
       <AppFileInput id="novel-local-file" label="选择小说文件" accept=".txt,text/plain" dropzone :disabled="busy" :invalid="!!error" @change="chooseFile" @files-dropped="chooseLocalFiles"><span class="local-drop-description">点击选择，或把 TXT 拖到这里</span><small class="local-drop-hint">UTF-8 · .txt</small></AppFileInput>

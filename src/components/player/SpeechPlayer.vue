@@ -5,6 +5,7 @@ import { Headphones, Pause, Play, RotateCcw, Settings, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
+import SleepTimer from './SleepTimer.vue'
 
 const { state, book, segmentIndex, segmentCount, error, availabilityError, supported, toggle, clear } = useSpeechPlayer()
 const { activePanel, togglePanel, closePanel } = usePlayerPanel()
@@ -64,6 +65,7 @@ function closePlayer() {
     </div>
     <div class="speech-player-tools">
       <p v-if="state === 'playing' || state === 'paused'" class="speech-player-progress"><i :class="{ 'is-playing': playing }" aria-hidden="true" />{{ playing ? '正在朗读' : '已暂停' }}<span v-if="segmentCount"> · 片段 {{ Math.min(segmentIndex + 1, segmentCount) }} / {{ segmentCount }}</span></p>
+      <SleepTimer compact />
       <button class="speech-player-settings" type="button" aria-label="打开听书设置" title="听书设置" :aria-expanded="activePanel === 'listening-settings'" aria-controls="player-panel" @click="togglePanel('listening-settings')"><Settings :size="20" aria-hidden="true" /></button>
     </div>
   </footer>

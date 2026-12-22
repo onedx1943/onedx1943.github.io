@@ -19,6 +19,24 @@ async function activate() {
 
 self.addEventListener('activate', (event) => event.waitUntil(activate()))
 
+// 只核对当前版本的站点资源。浏览器可能在安装成功后回收部分缓存。
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'check-shell' || !event.ports[0]) return
+  event.waitUntil((async () => {
+    try {
+      const cache = await caches.open(cacheName)
+      const saved = new Set((await cache.keys()).map(request => new URL(request.url).pathname))
+      const missing = files.filter(path => !saved.has(path))
+      if (missing.length && event.data.retry) {
+        await cache.addAll(missing.map(path => new Request(path, { cache: 'reload' })))
+      }
+      event.ports[0].postMessage({ revision, ready: !missing.length || !!event.data.retry })
+    } catch {
+      event.ports[0].postMessage({ ready: false })
+    }
+  })())
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET' || request.headers.has('Authorization') || request.headers.has('Range')) return

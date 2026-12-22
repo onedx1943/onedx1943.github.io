@@ -29,4 +29,5 @@
   .reader-toolbar-listening :deep(.novel-listening-panel) { position: absolute; top: auto; right: 0; bottom: calc(100% + 12px); left: 0; width: 100%; max-width: none; max-height: calc(100dvh - var(--player-dock-height) - env(safe-area-inset-bottom) - 170px); overflow-y: auto; transform: none; }
   .reader-toolbar-listening :deep(.novel-listening-close), .reader-toolbar-listening :deep(.novel-listening-actions .button) { min-height: 44px; }
 }
+.reader-toolbar { margin-inline: env(safe-area-inset-left) env(safe-area-inset-right); margin-top: env(safe-area-inset-top); }
 @media (prefers-reduced-transparency: reduce) { .reader-toolbar { background: var(--color-surface); backdrop-filter: none; } }

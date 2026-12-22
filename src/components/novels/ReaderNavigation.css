@@ -1,0 +1,7 @@
+.reader-navigation { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; }
+.navigation-tabs { display: grid; flex-shrink: 0; grid-template-columns: 1fr 1fr 1.3fr; gap: 4px; margin: 8px 16px 0; }
+.navigation-tabs button { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; color: var(--color-muted); background: transparent; font-size: 13px; }
+.navigation-tabs button:hover { color: var(--color-text); background: var(--color-hover); }
+.navigation-tabs button[aria-pressed='true'] { color: var(--color-accent); font-weight: 600; }
+.navigation-tabs button[aria-pressed='true']::after { content: ''; position: absolute; inset: auto calc(50% - 10px) 1px; height: 2px; border-radius: 2px; background: currentColor; }
+@media (max-width: 340px) { .navigation-tabs svg { display: none; } }

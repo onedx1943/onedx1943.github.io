@@ -40,8 +40,7 @@ const bookEntries = computed(() => props.books.map((book) => ({ book, info: getN
           <span class="recent-book-copy"><span class="recent-book-title">{{ info.title }}</span>
           <span v-if="info.author" class="recent-book-author">{{ info.author }} 著</span>
           <span class="recent-book-chapter">{{ book.chapterTitle }}</span>
-          <span class="reading-progress" aria-hidden="true"><i :style="{ width: `${Math.round(book.chapterIndex / book.chapterCount * 100)}%` }" /></span>
-          <span class="recent-book-progress">{{ book.chapterIndex + 1 }} / {{ book.chapterCount }} 章</span></span>
+          <span class="recent-book-progress">{{ book.finished ? '已读完' : '在读' }} · 第 {{ book.chapterIndex + 1 }} / {{ book.chapterCount }} 章</span></span>
         </RouterLink>
       </li>
     </ul>

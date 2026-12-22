@@ -24,7 +24,6 @@
 .home-current-author { margin-top: 6px; color: var(--color-muted); font-size: 11px; }
 .home-current-chapter { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--glass-border); font-family: var(--font-reading); font-size: 15px; overflow-wrap: anywhere; }
 .home-progress-meta { display: flex; justify-content: space-between; margin-top: 7px; color: var(--color-muted); font-size: 10px; }
-.home-current .reading-progress { margin-top: 14px; }
 .home-continue { width: 100%; margin-top: 18px; min-height: 40px; font-size: 12px; }
 @media (max-width: 1100px) { .home-hero { gap: 30px; grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); } .home-current { grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 24px; } .home-current-copy h2 { font-size: 29px; } }
 @media (max-width: 850px) { .home-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; } .home-current { grid-template-columns: 180px minmax(0, 1fr); min-height: 300px; } .home-stats { display: none; } }
@@ -39,7 +38,6 @@
   .home-current-label, .home-current-author { font-size: 9px; }
   .home-current-chapter { margin-top: 10px; padding-top: 9px; font-size: 12px; }
   .home-progress-meta { font-size: 8px; }
-  .home-current .reading-progress { margin-top: 10px; }
   .home-continue { min-height: 34px; margin-top: 12px; padding: 7px 10px; font-size: 11px; }
 }
 @media (prefers-color-scheme: dark) {

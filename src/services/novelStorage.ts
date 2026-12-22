@@ -1,7 +1,9 @@
-import type { NovelBook, NovelChapter, NovelSource, StoredNovel } from '../types/novel'
+import type { NovelBook, NovelChapter, NovelSource, ShelfBook, StoredNovel } from '../types/novel'
+import { paginationKey } from './readerLayout'
 
 const DATABASE_NAME = 'onedx-novels-v1'
 export const NOVEL_CONTENTS_CLEARED_EVENT = 'onedx:novel-contents-cleared'
+export const NOVEL_FINISHED_EVENT = 'onedx:novel-finished'
 let cacheRevision = 0
 
 export function getNovelCacheRevision(): number {
@@ -24,11 +26,15 @@ function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     let settled = false
     try {
-      const request = indexedDB.open(DATABASE_NAME, 1)
-      request.onupgradeneeded = () => {
+      const request = indexedDB.open(DATABASE_NAME, 2)
+      request.onupgradeneeded = (event) => {
         const database = request.result
-        database.createObjectStore('books', { keyPath: 'id' })
-        database.createObjectStore('contents', { keyPath: 'id' })
+        if (event.oldVersion === 0) {
+          database.createObjectStore('books', { keyPath: 'id' })
+          database.createObjectStore('contents', { keyPath: 'id' })
+        }
+        database.createObjectStore('bookmarks', { keyPath: 'id' })
+        database.createObjectStore('activity', { keyPath: 'id' })
       }
       request.onblocked = () => {
         settled = true
@@ -54,7 +60,7 @@ function openDatabase(): Promise<IDBDatabase> {
   })
 }
 
-async function transact<T>(
+export async function transact<T>(
   stores: string[],
   mode: IDBTransactionMode,
   action: (transaction: IDBTransaction, setResult: (value: T) => void, fail: (error: Error) => void) => void,
@@ -89,12 +95,15 @@ async function transact<T>(
   })
 }
 
-export function listNovels(): Promise<NovelBook[]> {
-  return transact(['books'], 'readonly', (transaction, setResult) => {
+export function listNovels(): Promise<ShelfBook[]> {
+  return transact(['books', 'contents'], 'readonly', (transaction, setResult) => {
+    const keys = transaction.objectStore('contents').getAllKeys()
     const request = transaction.objectStore('books').getAll()
     request.onsuccess = () => {
       const books = request.result as NovelBook[]
-      setResult(books.sort((a, b) => (b.lastReadAt ?? b.importedAt) - (a.lastReadAt ?? a.importedAt)))
+      const saved = new Set(keys.result)
+      setResult(books.sort((a, b) => (b.lastReadAt ?? b.importedAt) - (a.lastReadAt ?? a.importedAt))
+        .map(book => ({ ...book, contentSaved: saved.has(book.id) })))
     }
   })
 }
@@ -145,7 +154,7 @@ export function saveNovel(
     chapterCount: chapters.length,
     chapterTitle: chapters[0].title,
   }
-  return transact(['books', 'contents'], 'readwrite', (transaction, setResult, fail) => {
+  return transact(['books', 'contents', 'bookmarks', 'activity'], 'readwrite', (transaction, setResult, fail) => {
     if (source.kind === 'github' && revision !== cacheRevision) {
       fail(new Error('小说缓存已清理，本次导入已取消，请重新导入。'))
       return
@@ -153,6 +162,8 @@ export function saveNovel(
     // 摘要与正文一起提交，同名覆盖失败时仍保留原书及其进度。
     transaction.objectStore('books').put(book)
     transaction.objectStore('contents').put({ id: fileName, chapters } satisfies NovelContentRecord)
+    transaction.objectStore('bookmarks').delete(fileName)
+    transaction.objectStore('activity').delete(fileName)
     setResult(book)
   })
 }
@@ -167,7 +178,7 @@ export function restoreNovelContents(book: NovelBook, chapters: NovelChapter[], 
         return
       }
       const current = request.result as NovelBook | undefined
-      if (!current || current.importedAt !== book.importedAt) {
+      if (!current || current.importedAt !== book.importedAt || current.contentRevision !== book.contentRevision) {
         fail(new Error('这本书已移除或重新导入，请返回书架重新打开。'))
         return
       }
@@ -181,6 +192,7 @@ export function restoreNovelContents(book: NovelBook, chapters: NovelChapter[], 
         && current.offsetContext === positionContext(chapter.content, offset)
       const updated: NovelBook = {
         ...current,
+        contentRevision: Math.max(Date.now(), (current.contentRevision ?? 0) + 1),
         coverUrl,
         chapterCount: chapters.length,
         chapterTitle: chapter.title,
@@ -207,7 +219,7 @@ export async function clearNovelContents(): Promise<void> {
       const book = cursor.value as NovelBook
       if (book.source.kind === 'github') {
         contents.delete(book.id)
-        const updated = { ...book }
+        const updated = { ...book, contentRevision: Math.max(Date.now(), (book.contentRevision ?? 0) + 1) }
         delete updated.coverUrl
         cursor.update(updated)
       }
@@ -222,11 +234,35 @@ function positionContext(content: string, offset: number) {
   return content.slice(Math.max(0, offset - 12), offset + 12)
 }
 
+function notifyFinished(book: NovelBook) {
+  window.dispatchEvent(new CustomEvent(NOVEL_FINISHED_EVENT, { detail: book }))
+  return book
+}
+
+// 读完标记独立提交，不能让紧接着的回翻取消它，也不能覆盖暂停的续听位置。
+export function markNovelFinished(book: NovelBook): Promise<NovelBook> {
+  return transact<NovelBook>(['books'], 'readwrite', (transaction, setResult, fail) => {
+    const books = transaction.objectStore('books')
+    const request = books.get(book.id)
+    request.onsuccess = () => {
+      const current = request.result as NovelBook | undefined
+      if (!current || current.importedAt !== book.importedAt || current.contentRevision !== book.contentRevision) {
+        fail(new Error('这本书已移除或更新，请重新打开。'))
+        return
+      }
+      current.finished = true
+      books.put(current)
+      setResult(current)
+    }
+  }).then(notifyFinished)
+}
+
 // 阅读器与播放器共用一条写入通道，后到的位置优先，包括还在等待打开数据库的写入。
 const progressWrites = new Map<string, AbortController>()
 
 export function updateNovelProgress(id: string, chapterIndex: number, chapterTitle: string, options?: {
   importedAt: number
+  contentRevision?: number
   signal?: AbortSignal
   offset?: number
   listening?: boolean
@@ -261,8 +297,8 @@ export function updateNovelProgress(id: string, chapterIndex: number, chapterTit
         fail(new Error('书籍已不存在，请返回书架重新导入。'))
         return
       }
-      if (options && book.importedAt !== options.importedAt) {
-        fail(new Error('这本书已重新导入，请重新打开后继续阅读或听书。'))
+      if (options && (book.importedAt !== options.importedAt || book.contentRevision !== options.contentRevision)) {
+        fail(new Error('这本书已更新，请重新打开后继续阅读或听书。'))
         return
       }
       if (!Number.isInteger(chapterIndex) || chapterIndex < 0 || chapterIndex >= book.chapterCount) {
@@ -289,10 +325,13 @@ export function updateNovelProgress(id: string, chapterIndex: number, chapterTit
   })
 }
 
-export function deleteNovel(id: string): Promise<void> {
-  return transact(['books', 'contents'], 'readwrite', (transaction, setResult) => {
+export async function deleteNovel(id: string): Promise<void> {
+  await transact<void>(['books', 'contents', 'bookmarks', 'activity'], 'readwrite', (transaction, setResult) => {
     transaction.objectStore('books').delete(id)
     transaction.objectStore('contents').delete(id)
+    transaction.objectStore('bookmarks').delete(id)
+    transaction.objectStore('activity').delete(id)
     setResult(undefined)
   })
+  try { localStorage.removeItem(paginationKey(id)) } catch { /* 分页缓存失效不影响书架。 */ }
 }

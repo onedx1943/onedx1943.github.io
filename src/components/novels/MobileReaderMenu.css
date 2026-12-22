@@ -12,7 +12,7 @@
 .reader-sheet { display: flex; flex-direction: column; min-height: 0; max-height: 74dvh; padding: 4px env(safe-area-inset-right) max(env(safe-area-inset-bottom), 12px) env(safe-area-inset-left); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 25px rgb(16 31 22 / 7%); }
 .reader-menu-catalog { display: flex; flex-direction: column; min-height: 0; height: 66dvh; }
 .catalog-heading { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; margin: 0 20px; padding: 4px 0; border-bottom: 1px solid var(--color-border); }
-.catalog-heading h3 { font-size: 16px; }
+.catalog-heading h3 { font-size: 15px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-right: 12px; }
 .catalog-heading button, .menu-actions .is-speaking { color: var(--color-accent); }
 .reader-menu-tools { padding-inline: clamp(14px, 5vw, 24px); overflow-y: auto; overscroll-behavior: contain; font-size: 13px; scrollbar-width: thin; }
 .menu-audio, .menu-chapters { display: flex; align-items: center; gap: 10px; padding-block: 3px; border-bottom: 1px solid var(--color-border); }
@@ -23,7 +23,7 @@
 .menu-chapters { justify-content: space-between; min-height: 56px; }
 .menu-chapters button { gap: 5px; }
 .menu-chapters span { color: var(--color-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.menu-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 10px; }
+.menu-actions { display: grid; grid-template-columns: repeat(6, 1fr); margin-inline: -6px; padding-block: 10px 4px; }
 .menu-actions button { flex-direction: column; gap: 5px; min-height: 58px; font-size: 12px; }
 .menu-type { font: 22px/24px Georgia, serif; }
 .menu-actions svg { stroke-width: 1.7; }

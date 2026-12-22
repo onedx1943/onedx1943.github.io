@@ -6,7 +6,7 @@ import NovelRestore from '../components/novels/NovelRestore.vue'
 import { useNovelReader } from '../composables/useNovelReader'
 
 const route = useRoute()
-const { novel, loading, error, saving, saveError, load, move, following, follow, retrySave } = useNovelReader(() => String(route.params.bookId))
+const { novel, loading, error, saving, saveError, load, move, finish, following, follow, retrySave } = useNovelReader(() => String(route.params.bookId))
 const restoredAtStart = ref(false)
 function onRestored(positionLost: boolean) {
   restoredAtStart.value = positionLost
@@ -20,7 +20,7 @@ function onRestored(positionLost: boolean) {
   <NovelRestore v-else-if="novel && !novel.chapters.length" :book="novel.book" @restored="onRestored" />
   <NovelReader v-else-if="novel" :book="novel.book" :chapters="novel.chapters" :saving="saving" :save-error="saveError"
     :following="following" :restored-at-start="restoredAtStart" @move="move" @follow="follow" @retry-save="retrySave"
-    @dismiss-restore="restoredAtStart = false" />
+    @finish="finish" @dismiss-restore="restoredAtStart = false" />
 </template>
 
 <style scoped src="./NovelReaderPage.css"></style>

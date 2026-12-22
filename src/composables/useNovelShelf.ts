@@ -1,10 +1,10 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { listNovels } from '../services/novelStorage'
-import type { NovelBook } from '../types/novel'
+import { listNovels, NOVEL_CONTENTS_CLEARED_EVENT, NOVEL_FINISHED_EVENT } from '../services/novelStorage'
+import type { NovelBook, ShelfBook } from '../types/novel'
 import { useSpeechPlayer } from './useSpeechPlayer'
 
 export function useNovelShelf() {
-  const books = ref<NovelBook[]>([])
+  const books = ref<ShelfBook[]>([])
   const loading = ref(true)
   const error = ref('')
   let request = 0
@@ -23,12 +23,25 @@ export function useNovelShelf() {
     }
   }
 
+  function onFinished(event: Event) {
+    const { id, importedAt, contentRevision } = (event as CustomEvent<NovelBook>).detail
+    const item = books.value.find(book => book.id === id && book.importedAt === importedAt && book.contentRevision === contentRevision)
+    if (item) item.finished = true
+  }
+
   onMounted(refresh)
+  window.addEventListener(NOVEL_FINISHED_EVENT, onFinished)
+  window.addEventListener(NOVEL_CONTENTS_CLEARED_EVENT, refresh)
   watch(useSpeechPlayer().book, (book) => {
     if (!book) return
-    books.value = books.value.map((item) => item.id === book.id ? { ...book } : item)
+    books.value = books.value.map(item => item.id === book.id && item.importedAt === book.importedAt
+      && item.contentRevision === book.contentRevision ? { ...item, ...book, finished: item.finished || book.finished } : item)
       .sort((a, b) => (b.lastReadAt ?? b.importedAt) - (a.lastReadAt ?? a.importedAt))
   })
-  onUnmounted(() => { request += 1 })
+  onUnmounted(() => {
+    request += 1
+    window.removeEventListener(NOVEL_FINISHED_EVENT, onFinished)
+    window.removeEventListener(NOVEL_CONTENTS_CLEARED_EVENT, refresh)
+  })
   return { books, loading, error, refresh }
 }

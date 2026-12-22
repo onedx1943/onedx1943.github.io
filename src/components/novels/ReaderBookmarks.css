@@ -1,0 +1,15 @@
+.bookmark-tools, .bookmark-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bookmark-tools { flex-shrink: 0; margin: 8px 20px; font-size: 12px; color: var(--color-muted); }
+.bookmark-tools button, .bookmark-item button { border: 0; border-radius: 10px; min-height: 44px; padding: 0; background: none; }
+.bookmark-tools button { display: inline-flex; gap: 6px; align-items: center; justify-content: center; padding: 0 14px; color: var(--color-accent); background: var(--color-accent-soft); border-radius: 22px; font-weight: 600; font-size: 13px; }
+.bookmark-tools button:not(:disabled):hover { color: var(--color-accent-hover); }
+.bookmark-error { margin: 0 20px; color: var(--color-danger); font-size: 13px; }
+.bookmark-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 12px; scrollbar-width: thin; }
+.bookmark-item + .bookmark-item { border-top: 1px solid var(--color-border); }
+.bookmark-item .bookmark-link { flex: 1; min-width: 0; padding: 12px; text-align: left; color: var(--color-muted); font-size: 12px; overflow-wrap: anywhere; }
+.bookmark-excerpt { display: block; margin-top: 5px; font: 14px/1.7 var(--font-reading); color: var(--color-text); }
+.bookmark-link small { color: var(--color-danger); font-size: 12px; }
+.bookmark-link:not(:disabled):hover { background: var(--color-hover); }
+.bookmark-remove { display: grid; place-items: center; width: 44px; flex: none; color: var(--color-muted); }
+.bookmark-remove:not(:disabled):hover { color: var(--color-danger); background: var(--color-hover); }
+.bookmark-empty { margin: 24px 8px; text-align: center; color: var(--color-muted); font-size: 13px; }

@@ -14,7 +14,10 @@ export interface NovelBook {
   source: NovelSource
   coverUrl?: string
   importedAt: number
+  /** 同一次导入重新下载正文时更新。 */
+  contentRevision?: number
   lastReadAt: number | null
+  finished?: boolean
   chapterIndex: number
   chapterCount: number
   chapterTitle: string
@@ -22,6 +25,10 @@ export interface NovelBook {
   offset?: number
   offsetContext?: string
   listening?: boolean
+}
+
+export interface ShelfBook extends NovelBook {
+  contentSaved: boolean
 }
 
 export interface StoredNovel {

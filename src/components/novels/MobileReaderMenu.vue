@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ArrowLeft, ChevronLeft, ChevronRight, Headphones, List, Moon, Music2, Pause, Play, RotateCcw, SlidersHorizontal, Sun, X } from '@lucide/vue'
+import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Headphones, List, Moon, Music2, Pause, Play, RotateCcw, Search, SlidersHorizontal, Sun, X } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
@@ -9,19 +9,21 @@ import { getMusicDisplayInfo } from '../../services/musicDisplay'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import type { NovelBook, NovelChapter } from '../../types/novel'
 import ReadingSettings from '../settings/ReadingSettings.vue'
-import NovelCatalog from './NovelCatalog.vue'
+import ReaderNavigation from './ReaderNavigation.vue'
+import SleepTimer from '../player/SleepTimer.vue'
 
 const props = defineProps<{
   book: NovelBook
   chapters: NovelChapter[]
-  progress: number
+  pageLabel: string
+  offset: number
   following: boolean
   listening: boolean
   paused: boolean
 }>()
 const emit = defineEmits<{
   close: []
-  selectChapter: [index: number]
+  selectChapter: [index: number, offset?: number, end?: number]
   listen: []
   toggleSpeech: []
   stopSpeech: []
@@ -30,7 +32,7 @@ const emit = defineEmits<{
   listeningSettings: []
 }>()
 const dialog = ref<HTMLDialogElement | null>(null)
-const pane = ref<'menu' | 'catalog' | 'settings'>('menu')
+const pane = ref<'menu' | 'catalog' | 'bookmarks' | 'search' | 'settings'>('menu')
 const attempted = ref(false)
 const { settings, error: settingsError, toggleNight } = useReadingSettings()
 const { track, state: musicState, toggle: toggleMusic } = useMusicPlayer()
@@ -80,12 +82,13 @@ onBeforeUnmount(() => dialog.value?.close())
     </header>
     <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="emit('close')" />
     <div class="reader-sheet">
-      <section v-if="pane === 'catalog'" class="reader-menu-catalog" aria-label="章节目录">
+      <section v-if="pane === 'catalog' || pane === 'bookmarks' || pane === 'search'" class="reader-menu-catalog" aria-label="书内导航">
         <div class="catalog-heading">
-          <h3>章节目录</h3>
+          <h3>{{ chapters[book.chapterIndex].title }}</h3>
           <button type="button" @click="show('menu')">返回</button>
         </div>
-        <NovelCatalog :chapters="chapters" :current-index="book.chapterIndex" @select="emit('selectChapter', $event)" />
+        <ReaderNavigation :book="book" :chapters="chapters" :index="book.chapterIndex" :offset="offset" :initial-tab="pane"
+          @jump="(index, start, end) => emit('selectChapter', index, start, end)" />
       </section>
       <ReadingSettings v-else-if="pane === 'settings'" compact @done="emit('close')" />
       <div v-else class="reader-menu-tools">
@@ -111,13 +114,16 @@ onBeforeUnmount(() => dialog.value?.close())
           </template>
           <button type="button" aria-label="关闭听书" @click="emit('stopSpeech')"><X :size="19" aria-hidden="true" /></button>
         </div>
+        <SleepTimer v-if="listening" />
         <div class="menu-chapters">
           <button type="button" :disabled="book.chapterIndex === 0" @click="emit('selectChapter', book.chapterIndex - 1)"><ChevronLeft :size="17" aria-hidden="true" />上一章</button>
-          <span>{{ progress }}%</span>
+          <span>{{ pageLabel }}</span>
           <button type="button" :disabled="book.chapterIndex >= chapters.length - 1" @click="emit('selectChapter', book.chapterIndex + 1)">下一章<ChevronRight :size="17" aria-hidden="true" /></button>
         </div>
         <div class="menu-actions">
           <button type="button" data-open="catalog" @click="show('catalog')"><List aria-hidden="true" />目录</button>
+          <button type="button" data-open="bookmarks" @click="show('bookmarks')"><Bookmark aria-hidden="true" />书签</button>
+          <button type="button" data-open="search" @click="show('search')"><Search aria-hidden="true" />搜索</button>
           <button type="button" data-open="settings" @click="show('settings')"><span class="menu-type" aria-hidden="true">Aa</span>排版</button>
           <button type="button" :aria-pressed="night" @click="toggleNight().ok && emit('close')">
             <Sun v-if="night" aria-hidden="true" /><Moon v-else aria-hidden="true" />

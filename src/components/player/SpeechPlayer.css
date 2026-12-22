@@ -33,6 +33,7 @@
   .speech-player-detail { gap: 4px; font-size: 10px; }
   .speech-player-controls { gap: 4px; }
   .speech-player-controls button { width: 40px; height: 40px; }
+  .speech-player-tools { gap: 4px; }
   .speech-player-settings { width: 34px; }
 }
 @media (max-width: 380px) { .speech-player-art { display: none; } }

@@ -1,7 +1,8 @@
 import { computed, readonly, ref, shallowRef, toRaw } from 'vue'
 import { DEFAULT_LISTENING_SETTINGS, loadListeningSettings, saveListeningSettings } from '../services/listeningSettings'
 import type { ListeningSettings } from '../services/listeningSettings'
-import { updateNovelProgress } from '../services/novelStorage'
+import { markNovelFinished, NOVEL_FINISHED_EVENT, updateNovelProgress } from '../services/novelStorage'
+import { setListeningActivity } from '../services/readingActivity'
 import { chapterSpeechSegments, speechStartIndex, type SpeechSegment } from '../services/speechText'
 import type { NovelBook, NovelChapter, StoredNovel } from '../types/novel'
 
@@ -16,6 +17,10 @@ const range = shallowRef<{ chapterIndex: number; start: number; end: number; cur
 const segmentIndex = ref(0)
 const segmentCount = ref(0)
 const error = ref('')
+const sleepTimer = ref<number | 'chapter'>(0)
+const remainingSeconds = ref(0)
+let deadline = 0
+let timerId: number | undefined
 let synthesis: SpeechSynthesis | null = null
 let utterance: SpeechSynthesisUtterance | null = null
 let chapters: NovelChapter[] = []
@@ -36,6 +41,36 @@ function refreshVoices() {
   voices.value = synthesis?.getVoices().filter((voice) => /^(zh|cmn)(?:[-_]|$)/i.test(voice.lang) && voice.localService) ?? []
 }
 
+// 暂停不改变到期时间。后台计时器可能延迟，发声及切回前台时也要核对。
+function checkTimer() {
+  window.clearTimeout(timerId)
+  if (!deadline) return
+  const ms = deadline - Date.now()
+  if (ms <= 0) {
+    setSleepTimer(0)
+    if (state.value === 'playing') suspend()
+    return
+  }
+  remainingSeconds.value = Math.ceil(ms / 1000)
+  timerId = window.setTimeout(checkTimer, ms % 1000 || 1000)
+}
+
+function setSleepTimer(value: number | 'chapter') {
+  sleepTimer.value = value
+  deadline = typeof value === 'number' && value > 0 ? Date.now() + value * 60000 : 0
+  remainingSeconds.value = 0
+  checkTimer()
+}
+
+function onNovelFinished(event: Event) {
+  const finished = (event as CustomEvent<NovelBook>).detail
+  const current = book.value
+  if (current && !current.finished && current.id === finished.id && current.importedAt === finished.importedAt
+    && current.contentRevision === finished.contentRevision) {
+    book.value = { ...current, finished: true }
+  }
+}
+
 function initialize() {
   if (initialized) return
   initialized = true
@@ -49,18 +84,23 @@ function initialize() {
     synthesis.addEventListener('voiceschanged', refreshVoices)
   }
   window.addEventListener('pagehide', suspend)
+  window.addEventListener('pageshow', checkPlayback)
+  window.addEventListener(NOVEL_FINISHED_EVENT, onNovelFinished)
   document.addEventListener('visibilitychange', checkPlayback)
 }
 
 function cancelCurrent() {
   // cancel 可能迟到触发 end/error；旧回调不得推进新的章节。
   if (utterance) {
+    utterance.onstart = null
+    utterance.onresume = null
     utterance.onend = null
     utterance.onerror = null
     utterance.onboundary = null
     utterance.onpause = null
   }
   utterance = null
+  setListeningActivity(null)
   synthesis?.cancel()
 }
 
@@ -72,13 +112,15 @@ function suspend() {
 }
 
 function checkPlayback() {
+  checkTimer()
   if (document.visibilityState !== 'visible') return
   refreshVoices()
   // 部分手机切回前台时已丢失朗读任务，也不再补发 error 或 end。
-  if (state.value === 'playing' && !synthesis?.speaking && !synthesis?.pending) suspend()
+  if (state.value === 'playing' && (synthesis?.paused || (!synthesis?.speaking && !synthesis?.pending))) suspend()
 }
 
 function stop() {
+  setSleepTimer(0)
   cancelCurrent()
   state.value = 'idle'
   error.value = ''
@@ -102,6 +144,8 @@ function dispose() {
   clear()
   synthesis?.removeEventListener('voiceschanged', refreshVoices)
   window.removeEventListener('pagehide', suspend)
+  window.removeEventListener('pageshow', checkPlayback)
+  window.removeEventListener(NOVEL_FINISHED_EVENT, onNovelFinished)
   document.removeEventListener('visibilitychange', checkPlayback)
   synthesis = null
   initialized = false
@@ -131,6 +175,7 @@ async function savePosition(current: NovelBook) {
   try {
     await updateNovelProgress(current.id, current.chapterIndex, current.chapterTitle, {
       importedAt: current.importedAt,
+      contentRevision: current.contentRevision,
       offset: current.offset,
       content: chapters[current.chapterIndex].content,
       listening: true,
@@ -140,6 +185,14 @@ async function savePosition(current: NovelBook) {
     cancelCurrent()
     fail(cause instanceof Error ? cause.message : '听书进度保存失败，请点击播放重试。')
   }
+}
+
+function locateSegment({ start, end }: SpeechSegment) {
+  const current = book.value!
+  range.value = { chapterIndex: current.chapterIndex, start, end, cursor: start }
+  // 片段开始即保存，不依赖页面关闭时仍可完成写入。逐词回调只带动画面。
+  book.value = { ...current, offset: start, listening: true, lastReadAt: Date.now() }
+  void savePosition(book.value)
 }
 
 function speakSegment() {
@@ -155,26 +208,35 @@ function speakSegment() {
   }
   const { start, end, text } = segment
   const { chapterIndex } = book.value
-  range.value = { chapterIndex, start, end, cursor: start }
-  // 片段开始即保存，不依赖页面关闭时仍可完成写入。逐词回调只带动画面。
-  book.value = { ...book.value, offset: start, listening: true, lastReadAt: Date.now() }
-  void savePosition(book.value)
+  locateSegment(segment)
+  checkTimer()
+  if (state.value !== 'playing') return
   const speech = new SpeechSynthesisUtterance(text)
   utterance = speech
   speech.voice = selectedVoice.value!
   speech.lang = selectedVoice.value!.lang
   speech.rate = settings.value.rate
   speech.pitch = settings.value.pitch
+  speech.onstart = speech.onresume = () => {
+    if (utterance !== speech) return
+    checkTimer()
+    if (state.value === 'playing') setListeningActivity(book.value)
+    else if (utterance === speech) suspend()
+  }
   speech.onboundary = (event) => {
     if (utterance !== speech || start < 0 || !range.value) return
+    if (deadline && Date.now() >= deadline) { checkTimer(); return }
     const cursor = start + event.charIndex
     if (cursor > range.value.cursor && cursor < end) range.value = { chapterIndex, start, end, cursor }
   }
   speech.onpause = () => {
-    if (utterance === speech) state.value = 'paused'
+    if (utterance !== speech) return
+    setListeningActivity(null)
+    state.value = 'paused'
   }
   speech.onend = () => {
     if (utterance !== speech) return
+    setListeningActivity(null)
     utterance = null
     // 某些系统将 pause 当作 cancel，继续时需重播当前片段，不能跳至下一句。
     if (state.value !== 'playing') return
@@ -185,6 +247,7 @@ function speakSegment() {
   }
   speech.onerror = (event) => {
     if (utterance !== speech) return
+    setListeningActivity(null)
     utterance = null
     if (state.value === 'paused') return
     fail(speechError(event.error))
@@ -193,6 +256,7 @@ function speakSegment() {
     synthesis.resume()
     synthesis.speak(speech)
   } catch {
+    setListeningActivity(null)
     utterance = null
     fail('无法开始朗读，请点击播放重试，或在设置中检查本机中文人声。')
   }
@@ -201,18 +265,32 @@ function speakSegment() {
 function finishChapter() {
   if (!book.value) return
   if (book.value.chapterIndex + 1 >= chapters.length) {
+    setSleepTimer(0)
     state.value = 'ended'
+    // 完读单独落库，避免读者立刻回翻时取消末句的写入。
+    const current = book.value
+    void markNovelFinished(current).catch(cause => {
+      if (book.value === current) fail(cause instanceof Error ? cause.message : '读完状态保存失败，请重试。')
+    })
     return
   }
   const chapterIndex = book.value.chapterIndex + 1
   book.value = { ...book.value, chapterIndex, chapterTitle: chapters[chapterIndex].title, offset: -1 }
   prepareChapter()
+  if (sleepTimer.value === 'chapter') {
+    setSleepTimer(0)
+    state.value = 'paused'
+    locateSegment(segments[segmentIndex.value])
+    return
+  }
   speakSegment()
 }
 
 function start(novel: StoredNovel, offset = novel.book.offset ?? -1, exact = false) {
   initialize()
-  clear()
+  if (book.value?.id === novel.book.id && book.value.importedAt === novel.book.importedAt) cancelCurrent()
+  else clear()
+  error.value = ''
   book.value = { ...toRaw(novel.book) }
   chapters = toRaw(novel.chapters)
   prepareChapter(offset, exact || (!!novel.book.listening && offset === novel.book.offset))
@@ -223,10 +301,12 @@ function start(novel: StoredNovel, offset = novel.book.offset ?? -1, exact = fal
 function toggle() {
   if (!book.value || state.value === 'loading') return
   if (state.value === 'playing') {
+    setListeningActivity(null)
     state.value = 'paused'
     synthesis?.pause()
     return
   }
+  checkTimer()
   if (availabilityError.value) {
     fail(availabilityError.value)
     return
@@ -235,6 +315,7 @@ function toggle() {
   if (state.value === 'paused' && utterance && synthesis?.speaking && synthesis.paused) {
     state.value = 'playing'
     synthesis.resume()
+    if (synthesis.speaking && !synthesis.paused) setListeningActivity(book.value)
     return
   }
   if (utterance) cancelCurrent()
@@ -267,6 +348,7 @@ function currentNovel(id: string): StoredNovel | null {
 const player = {
   supported: readonly(supported), voices: readonly(voices), settings: readonly(settings), settingsError: readonly(settingsError),
   state: readonly(state), book: readonly(book), range: readonly(range), segmentIndex: readonly(segmentIndex), segmentCount: readonly(segmentCount),
+  sleepTimer: readonly(sleepTimer), remainingSeconds: readonly(remainingSeconds), setSleepTimer,
   error: readonly(error), availabilityError,
   initialize, dispose, start, toggle, stop, clear, clearBook, currentNovel, saveSettings,
 }
