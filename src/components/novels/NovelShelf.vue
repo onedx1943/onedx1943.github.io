@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Plus, Trash2 } from '@lucide/vue'
-import { RouterLink } from 'vue-router'
+import BookLink from './BookLink.vue'
 import BookCover from './BookCover.vue'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import type { ShelfBook } from '../../types/novel'
@@ -14,11 +14,11 @@ defineEmits<{ remove: [book: ShelfBook]; import: [] }>()
 <template>
   <div class="novel-grid">
     <article v-for="{ book, info } in bookEntries" :key="book.id" class="novel-card">
-      <RouterLink :to="{ name: 'novel-reader', params: { bookId: book.id } }" class="novel-open" :aria-label="`阅读 ${info.title}`">
+      <BookLink :book-id="book.id" class="novel-open" :aria-label="`阅读 ${info.title}`">
         <BookCover :title="info.title" :book-id="book.id" :cover-url="book.coverUrl" />
         <h2 :title="book.fileName">{{ info.title }}</h2>
         <p v-if="info.author" class="novel-author">{{ info.author }} 著</p>
-      </RouterLink>
+      </BookLink>
       <p class="novel-progress">
         <span :class="{ 'novel-finished': book.finished }">{{ book.finished ? '已读完' : book.lastReadAt === null ? '尚未开始' : '在读' }}</span>
         <span aria-hidden="true">·</span>

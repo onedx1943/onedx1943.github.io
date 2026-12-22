@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { onBeforeUnmount, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import NovelReader from '../components/novels/NovelReader.vue'
 import NovelRestore from '../components/novels/NovelRestore.vue'
 import { useNovelReader } from '../composables/useNovelReader'
+import { cancelOpening, readerReady } from '../services/bookOpening'
 
 const route = useRoute()
-const { novel, loading, error, saving, saveError, load, move, finish, following, follow, retrySave } = useNovelReader(() => String(route.params.bookId))
+const router = useRouter()
+function onMissing() {
+  if (route.redirectedFrom?.path === '/') void router.replace({ name: 'novels' })
+}
+const { novel, loading, error, saving, saveError, load, move, finish, following, follow, retrySave } = useNovelReader(() => String(route.params.bookId), onMissing)
+watch(loading, busy => {
+  if (!busy) readerReady(String(route.params.bookId), !!novel.value?.chapters.length)
+}, { flush: 'post', immediate: true })
+onBeforeUnmount(cancelOpening)
+
 const restoredAtStart = ref(false)
 function onRestored(positionLost: boolean) {
   restoredAtStart.value = positionLost

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ArrowRight, BookOpen, Headphones } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import BookCover from '../components/novels/BookCover.vue'
+import BookLink from '../components/novels/BookLink.vue'
 import RecentReading from '../components/novels/RecentReading.vue'
 import HomeMusicResume from '../components/music/HomeMusicResume.vue'
 import RecentMusic from '../components/music/RecentMusic.vue'
@@ -43,7 +44,7 @@ const latestBookInfo = computed(() => latestBook.value ? getNovelDisplayInfo(lat
       <dl class="home-stats"><div><dt>在读</dt><dd>{{ readingCount }}<small>本</small></dd></div><div><dt>歌单</dt><dd>{{ playlists.length }}<small>个</small></dd></div><div><dt>离线</dt><dd>{{ cachedTracks.length }}<small>首</small></dd></div></dl>
     </div>
     <div class="home-current-stack">
-      <div class="home-current">
+      <div class="home-current" data-book-source>
         <BookCover :title="latestBookInfo?.title || '我的书架'" :book-id="latestBook?.id || 'onedx-bookshelf'" :cover-url="latestBook?.coverUrl" />
         <div class="home-current-copy">
           <p class="home-current-label">{{ loading ? '正在读取书架…' : error ? '暂时无法读取书架' : latestBook ? '继续阅读' : '我的书架' }}</p>
@@ -51,10 +52,9 @@ const latestBookInfo = computed(() => latestBook.value ? getNovelDisplayInfo(lat
           <p v-if="latestBookInfo?.author" class="home-current-author">{{ latestBookInfo.author }} 著</p>
           <p class="home-current-chapter">{{ loading ? '读取当前浏览器保存的书籍与进度。' : error ? '请稍后重试，或前往书架查看。' : latestBook?.chapterTitle || '导入书籍，随时回到上次阅读的章节。' }}</p>
           <div v-if="latestBook" class="home-progress-meta"><span>第 {{ latestBook.chapterIndex + 1 }} / {{ latestBook.chapterCount }} 章</span><span>{{ latestBook.finished ? '已读完' : '在读' }}</span></div>
-          <RouterLink
-            :to="latestBook ? { name: 'novel-reader', params: { bookId: latestBook.id } } : { name: 'novels' }"
-            class="button button-primary home-continue"
-          >{{ latestBook ? '继续阅读' : '进入书架' }} <ArrowRight :size="17" aria-hidden="true" /></RouterLink>
+          <BookLink :book-id="latestBook?.id" class="button button-primary home-continue">
+            {{ latestBook ? '继续阅读' : '进入书架' }} <ArrowRight :size="17" aria-hidden="true" />
+          </BookLink>
         </div>
       </div>
       <HomeMusicResume

@@ -3,7 +3,7 @@ import { getNovel, markNovelFinished, NOVEL_CONTENTS_CLEARED_EVENT, updateNovelP
 import type { StoredNovel } from '../types/novel'
 import { useSpeechPlayer } from './useSpeechPlayer'
 
-export function useNovelReader(bookId: () => string) {
+export function useNovelReader(bookId: () => string, onMissing: () => void) {
   const player = useSpeechPlayer()
   const novel = ref<StoredNovel | null>(null)
   const loading = ref(true)
@@ -34,6 +34,7 @@ export function useNovelReader(bookId: () => string) {
       if (current !== request) return
       if (!result) {
         error.value = '没有找到这本书，可能已从书架移除。'
+        onMissing()
         return
       }
       novel.value = result

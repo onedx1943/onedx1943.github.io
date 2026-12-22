@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { ArrowRight, BookOpen } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
+import BookLink from './BookLink.vue'
 import BookCover from './BookCover.vue'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import type { NovelBook } from '../../types/novel'
@@ -35,13 +36,13 @@ const bookEntries = computed(() => props.books.map((book) => ({ book, info: getN
     </div>
     <ul v-else class="recent-books">
       <li v-for="{ book, info } in bookEntries" :key="book.id">
-        <RouterLink class="recent-book" :to="{ name: 'novel-reader', params: { bookId: book.id } }">
+        <BookLink class="recent-book" :book-id="book.id">
           <BookCover :title="info.title" :book-id="book.id" :cover-url="book.coverUrl" />
           <span class="recent-book-copy"><span class="recent-book-title">{{ info.title }}</span>
           <span v-if="info.author" class="recent-book-author">{{ info.author }} 著</span>
           <span class="recent-book-chapter">{{ book.chapterTitle }}</span>
           <span class="recent-book-progress">{{ book.finished ? '已读完' : '在读' }} · 第 {{ book.chapterIndex + 1 }} / {{ book.chapterCount }} 章</span></span>
-        </RouterLink>
+        </BookLink>
       </li>
     </ul>
   </section>

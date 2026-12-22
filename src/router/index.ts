@@ -1,9 +1,24 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, START_LOCATION, type RouteLocationRaw } from 'vue-router'
+
+const lastPageKey = 'onedx:v1:last-page'
+const mainPages = ['home', 'novels', 'music', 'settings']
+
+function startPage(): RouteLocationRaw {
+  if (router.currentRoute.value !== START_LOCATION) return { name: 'home' }
+  try {
+    const page = JSON.parse(localStorage.getItem(lastPageKey) || 'null')
+    if (mainPages.includes(page?.name)) return { name: page.name }
+    if (page?.name === 'novel-reader' && typeof page.bookId === 'string' && page.bookId) {
+      return router.resolve({ name: page.name, params: { bookId: page.bookId } }).path
+    }
+  } catch { /* 存储不可用或记录损坏时仍可启动。 */ }
+  return { name: 'home' }
+}
 
 export const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', redirect: '/app' },
+    { path: '/', redirect: startPage },
     {
       path: '/app',
       name: 'home',
@@ -44,6 +59,12 @@ export const router = createRouter({
   scrollBehavior: (to, _from, savedPosition) => savedPosition ?? (to.hash ? { el: to.hash, top: 96 } : { top: 0 }),
 })
 
-router.afterEach((to) => {
+router.afterEach((to, _from, failure) => {
+  if (failure) return
   document.title = `${String(to.meta.title ?? '我的空间')} · onedx`
+  if (to.name !== 'novel-reader' && !mainPages.includes(String(to.name))) return
+  // 手机可能直接结束后台进程，导航完成就保存，避免依赖退出事件。
+  try {
+    localStorage.setItem(lastPageKey, JSON.stringify({ name: to.name, bookId: to.params.bookId }))
+  } catch { /* 页面记忆不可用时不阻断导航。 */ }
 })

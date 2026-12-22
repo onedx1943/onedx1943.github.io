@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import BookLink from './BookLink.vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import { readingTimes, type ReadingTime } from '../../services/readingActivity'
@@ -65,7 +65,7 @@ onUnmounted(() => window.clearInterval(timer))
     <p class="history-note">仅统计本机时长。边听边看时只计入听书。</p>
     <ul class="history-books">
       <li v-for="{ book, title, lastRead, time } in entries" :key="book.id">
-        <RouterLink :to="{ name: 'novel-reader', params: { bookId: book.id } }">
+        <BookLink :book-id="book.id">
           <BookCover :title="title" :book-id="book.id" :cover-url="book.coverUrl" />
           <div class="history-copy">
             <h3>{{ title }}</h3>
@@ -74,7 +74,7 @@ onUnmounted(() => window.clearInterval(timer))
             <p v-if="time" class="history-times">阅读 {{ duration(time.reading) }} · 听书 {{ duration(time.listening) }}</p>
             <p v-else-if="loaded">暂无时长记录</p>
           </div>
-        </RouterLink>
+        </BookLink>
       </li>
     </ul>
   </template>

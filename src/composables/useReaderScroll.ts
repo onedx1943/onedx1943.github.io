@@ -10,6 +10,7 @@ export function useReaderScroll(
 ) {
   let pending = false
   let timer: number | undefined
+  let pendingSince = 0
   let targetY = 0
   let reported: number | undefined
 
@@ -33,9 +34,13 @@ export function useReaderScroll(
   function onScroll() {
     if (!prose.value || Math.abs(window.scrollY - targetY) < 1) return
     targetY = window.scrollY
+    const now = performance.now()
+    if (!pending) pendingSince = now
     pending = true
     window.clearTimeout(timer)
-    timer = window.setTimeout(record, 125)
+    // 长时间连续滚动也定期保存，避免系统直接结束后台进程时丢掉整段进度。
+    if (now - pendingSince >= 750) record()
+    else timer = window.setTimeout(record, 125)
   }
   function align(follow = false) {
     const root = prose.value
