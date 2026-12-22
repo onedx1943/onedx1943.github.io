@@ -105,14 +105,14 @@ onMounted(refreshEstimate)
         <button class="button button-secondary" type="button" :disabled="blocked" @click="requestCleanup(action.type)">{{ action.label }}</button>
       </div>
       <div class="cache-action-row cache-reset-row">
-        <div><h3>清理下载内容</h3><p>清除音乐、GitHub 书籍正文、封面、歌词和全部旧版数据，保留新版用户数据及本地书籍。</p></div>
+        <div><h3>清理下载内容</h3><p>清除音乐、内置语音包、GitHub 书籍正文、封面、歌词和全部旧版数据，保留新版用户数据及本地书籍。</p></div>
         <button class="button button-secondary cache-danger" type="button" :disabled="blocked" @click="requestCleanup('site')">清理下载内容</button>
       </div>
       <p v-if="feedback && !selected" class="cache-feedback" :class="{ 'cache-feedback-error': isError }" role="status">{{ feedback }}</p>
     </div>
     <AppDialog :open="selected !== null" :title="`确认${cleanupLabel}`" :busy="saving" @close="selected = null">
       <div class="cache-confirm">
-        <p v-if="selected === 'site'">此操作会清除音乐、GitHub 书籍正文、封面、歌词和全部旧版数据；保留新版书架、进度、歌单、设置、Token 及本地导入的书籍。GitHub 正文可重新下载。</p>
+        <p v-if="selected === 'site'">此操作会清除音乐、内置语音包、GitHub 书籍正文、封面、歌词和全部旧版数据，保留新版书架、进度、歌单、设置、Token 及本地导入的书籍。使用内置语音或 GitHub 正文的听书会停止，语音包和正文可重新下载。</p>
         <p v-else>{{ selectedAction?.description }}书籍、阅读进度和设置将保留。</p>
         <p v-if="feedback" class="cache-feedback cache-feedback-error" role="alert">{{ feedback }}</p>
         <div class="cache-confirm-actions">

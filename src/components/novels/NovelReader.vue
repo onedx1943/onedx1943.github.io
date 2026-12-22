@@ -54,6 +54,7 @@ const pages = ref<InstanceType<typeof ReaderPages> | null>(null)
 const pageLabel = computed(() => paged.value ? pages.value?.pageLabel ?? '分页中…' : `第 ${props.book.chapterIndex + 1}/${props.chapters.length} 章`)
 const player = useSpeechPlayer()
 const listening = computed(() => player.book.value?.id === props.book.id)
+const preparingVoice = computed(() => listening.value && player.preparing.value)
 const tracking = computed(() => listening.value && props.following)
 // 按章定时会自动把续听点移至下一章，不能把这个跳转算作读者翻页。
 let chapterStop = false
@@ -319,10 +320,11 @@ onBeforeUnmount(() => {
       </article>
     </div>
 
-    <div v-if="restoredAtStart || ((mobile || listening) && saveError) || notice || selectedOffset !== undefined" class="reader-feedback" role="status">
+    <div v-if="restoredAtStart || ((mobile || listening) && saveError) || notice || preparingVoice || selectedOffset !== undefined" class="reader-feedback" role="status">
       <template v-if="restoredAtStart">正文已更改，已回到本章开头。<button type="button" @click="emit('dismissRestore')">知道了</button></template>
       <template v-else-if="saveError">{{ saveError }}<button type="button" :disabled="saving" @click="emit('retrySave')">重试</button></template>
       <template v-else-if="notice">{{ notice }}</template>
+      <template v-else-if="preparingVoice">正在准备内置语音…</template>
       <button v-else type="button" @pointerdown.prevent @click="readSelection">从选中处听</button>
     </div>
 

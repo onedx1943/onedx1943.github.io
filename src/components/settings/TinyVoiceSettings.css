@@ -1,0 +1,25 @@
+.tiny-voice { grid-column: 1 / -1; min-width: 0; color: var(--color-muted); font-size: 12px; }
+.tiny-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tiny-choices button, .tiny-action, .tiny-remove { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; min-height: 42px; border-radius: 13px; color: var(--color-text); background: transparent; border: 1px solid var(--color-control-border); font-size: 13px; white-space: nowrap; }
+.tiny-choices button[aria-pressed='true'] { color: var(--color-accent); background: var(--color-accent-soft); border-color: color-mix(in srgb, var(--color-accent) 50%, transparent); font-weight: 600; }
+.tiny-voice button:disabled { opacity: .55; }
+.tiny-pack { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 12px; }
+.tiny-status { display: flex; align-items: center; gap: 5px; margin-right: auto; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.tiny-action { border: 0; padding-inline: 12px; font-weight: 600; background: var(--color-accent); color: var(--color-on-accent); }
+.tiny-action:not(:disabled):hover { background: var(--color-accent-hover); }
+.tiny-remove { border: 0; width: 42px; color: var(--color-muted); }
+.tiny-remove:hover, .tiny-confirm button:last-child, .tiny-error { color: var(--color-danger); }
+.tiny-voice progress { display: block; width: 100%; height: 5px; margin: 5px 0; accent-color: var(--color-accent); }
+.tiny-voice > p { margin-top: 8px; overflow-wrap: anywhere; }
+.tiny-note, .tiny-note a { display: flex; align-items: center; }
+.tiny-note { flex-wrap: wrap; justify-content: space-between; column-gap: 8px; margin-top: 6px; font-size: 11px; }
+.tiny-note a { min-height: 32px; gap: 2px; color: var(--color-accent); }
+.tiny-note a:hover { text-decoration: underline; }
+.tiny-confirm { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+@media (pointer: coarse) {
+  .tiny-choices button, .tiny-action, .tiny-remove { min-height: 44px; }
+  .tiny-remove { width: 44px; }
+}
+@media (max-width: 360px) {
+  .tiny-choices button, .tiny-action { font-size: 12px; gap: 3px; padding-inline: 5px; }
+}

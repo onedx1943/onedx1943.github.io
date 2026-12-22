@@ -1,15 +1,21 @@
 import { computed, readonly, ref, shallowRef, toRaw } from 'vue'
-import { DEFAULT_LISTENING_SETTINGS, loadListeningSettings, saveListeningSettings } from '../services/listeningSettings'
+import { DEFAULT_LISTENING_SETTINGS, isTinyVoice, loadListeningSettings, saveListeningSettings } from '../services/listeningSettings'
 import type { ListeningSettings } from '../services/listeningSettings'
 import { markNovelFinished, NOVEL_FINISHED_EVENT, updateNovelProgress } from '../services/novelStorage'
 import { setListeningActivity } from '../services/readingActivity'
 import { chapterSpeechSegments, speechStartIndex, type SpeechSegment } from '../services/speechText'
+import { createTinyPlayer } from '../services/tinyVoice'
+import { useVoicePack } from './useVoicePack'
 import type { NovelBook, NovelChapter, StoredNovel } from '../types/novel'
 
 type SpeechState = 'idle' | 'playing' | 'paused' | 'loading' | 'ended' | 'error'
 const supported = ref(false)
 const voices = shallowRef<SpeechSynthesisVoice[]>([])
 const settings = ref<ListeningSettings>({ ...DEFAULT_LISTENING_SETTINGS })
+const pack = useVoicePack()
+const tiny = createTinyPlayer()
+const useTiny = computed(() => isTinyVoice(settings.value.voiceURI))
+const preparing = ref(false)
 const settingsError = ref('')
 const state = ref<SpeechState>('idle')
 const book = shallowRef<NovelBook | null>(null)
@@ -31,8 +37,10 @@ const selectedVoice = computed(() => settings.value.voiceURI
   ? voices.value.find((voice) => voice.voiceURI === settings.value.voiceURI)
   : voices.value[0])
 const availabilityError = computed(() => {
-  if (!supported.value) return '当前浏览器不支持听书，请使用支持语音朗读的浏览器。'
-  if (!voices.value.length) return '未找到本机中文语音，请在系统中安装中文语音后重新打开浏览器。'
+  if (useTiny.value) return pack.problem.value
+  if (!supported.value || !voices.value.length) return pack.supported
+    ? '未找到本机中文语音，可在听书设置中下载内置语音包。'
+    : '未找到本机中文语音，请在系统中安装中文语音或切换浏览器。'
   if (!selectedVoice.value) return '已保存的人声当前不可用，请前往设置重新选择。'
   return ''
 })
@@ -77,6 +85,7 @@ function initialize() {
   const loaded = loadListeningSettings()
   if (loaded.ok) settings.value = loaded.value
   else settingsError.value = loaded.error
+  if (useTiny.value) void pack.prepare()
   supported.value = !!window.speechSynthesis && !!window.SpeechSynthesisUtterance
   if (supported.value) {
     synthesis = window.speechSynthesis
@@ -90,6 +99,8 @@ function initialize() {
 }
 
 function cancelCurrent() {
+  preparing.value = false
+  tiny.stop()
   // cancel 可能迟到触发 end/error；旧回调不得推进新的章节。
   if (utterance) {
     utterance.onstart = null
@@ -105,6 +116,15 @@ function cancelCurrent() {
 }
 
 function suspend() {
+  if (useTiny.value) {
+    if (state.value === 'playing') {
+      preparing.value = false
+      tiny.pause()
+      setListeningActivity(null)
+      state.value = 'paused'
+    }
+    return
+  }
   if (state.value === 'playing' || state.value === 'paused') {
     cancelCurrent()
     state.value = 'paused'
@@ -116,7 +136,8 @@ function checkPlayback() {
   if (document.visibilityState !== 'visible') return
   refreshVoices()
   // 部分手机切回前台时已丢失朗读任务，也不再补发 error 或 end。
-  if (state.value === 'playing' && (synthesis?.paused || (!synthesis?.speaking && !synthesis?.pending))) suspend()
+  if (state.value !== 'playing') return
+  if (useTiny.value ? tiny.interrupted() : synthesis?.paused || (!synthesis?.speaking && !synthesis?.pending)) suspend()
 }
 
 function stop() {
@@ -152,6 +173,9 @@ function dispose() {
 }
 
 function fail(message: string) {
+  preparing.value = false
+  tiny.stop()
+  setListeningActivity(null)
   state.value = 'error'
   error.value = message
 }
@@ -195,9 +219,20 @@ function locateSegment({ start, end }: SpeechSegment) {
   void savePosition(book.value)
 }
 
+function finishSegment() {
+  setListeningActivity(null)
+  // 部分系统暂停也触发 end，继续时需重播当前片段。
+  if (state.value !== 'playing') return
+  if (segmentIndex.value + 1 < segments.length) {
+    segmentIndex.value += 1
+    speakSegment()
+  } else finishChapter()
+}
+
 function speakSegment() {
+  checkTimer()
   if (!book.value || state.value !== 'playing') return
-  if (!synthesis || availabilityError.value) {
+  if (availabilityError.value) {
     fail(availabilityError.value)
     return
   }
@@ -208,9 +243,26 @@ function speakSegment() {
   }
   const { start, end, text } = segment
   const { chapterIndex } = book.value
+  if (useTiny.value) {
+    void tiny.play(text, settings.value, {
+      preparing: () => { preparing.value = true },
+      allowed: () => {
+        checkTimer()
+        return state.value === 'playing'
+      },
+      started: () => {
+        preparing.value = false
+        locateSegment(segment)
+        setListeningActivity(book.value)
+      },
+      ended: finishSegment,
+      interrupted: suspend,
+      failed: fail,
+    }, segments[segmentIndex.value + 1]?.text)
+    return
+  }
+  if (!synthesis) return
   locateSegment(segment)
-  checkTimer()
-  if (state.value !== 'playing') return
   const speech = new SpeechSynthesisUtterance(text)
   utterance = speech
   speech.voice = selectedVoice.value!
@@ -236,14 +288,8 @@ function speakSegment() {
   }
   speech.onend = () => {
     if (utterance !== speech) return
-    setListeningActivity(null)
     utterance = null
-    // 某些系统将 pause 当作 cancel，继续时需重播当前片段，不能跳至下一句。
-    if (state.value !== 'playing') return
-    if (segmentIndex.value + 1 < segments.length) {
-      segmentIndex.value += 1
-      speakSegment()
-    } else finishChapter()
+    finishSegment()
   }
   speech.onerror = (event) => {
     if (utterance !== speech) return
@@ -264,7 +310,9 @@ function speakSegment() {
 
 function finishChapter() {
   if (!book.value) return
+  preparing.value = false
   if (book.value.chapterIndex + 1 >= chapters.length) {
+    tiny.stop()
     setSleepTimer(0)
     state.value = 'ended'
     // 完读单独落库，避免读者立刻回翻时取消末句的写入。
@@ -278,6 +326,7 @@ function finishChapter() {
   book.value = { ...book.value, chapterIndex, chapterTitle: chapters[chapterIndex].title, offset: -1 }
   prepareChapter()
   if (sleepTimer.value === 'chapter') {
+    tiny.stop()
     setSleepTimer(0)
     state.value = 'paused'
     locateSegment(segments[segmentIndex.value])
@@ -301,6 +350,7 @@ function start(novel: StoredNovel, offset = novel.book.offset ?? -1, exact = fal
 function toggle() {
   if (!book.value || state.value === 'loading') return
   if (state.value === 'playing') {
+    if (useTiny.value) { suspend(); return }
     setListeningActivity(null)
     state.value = 'paused'
     synthesis?.pause()
@@ -325,7 +375,9 @@ function toggle() {
 }
 
 function saveSettings(value: ListeningSettings) {
-  if (value.voiceURI && !voices.value.some((voice) => voice.voiceURI === value.voiceURI)) {
+  if (isTinyVoice(value.voiceURI)) {
+    if (pack.problem.value) return { ok: false as const, error: pack.problem.value }
+  } else if (value.voiceURI && !voices.value.some((voice) => voice.voiceURI === value.voiceURI)) {
     return { ok: false as const, error: '所选人声当前不可用，请重新选择后保存。' }
   }
   const result = saveListeningSettings(value)
@@ -349,7 +401,7 @@ const player = {
   supported: readonly(supported), voices: readonly(voices), settings: readonly(settings), settingsError: readonly(settingsError),
   state: readonly(state), book: readonly(book), range: readonly(range), segmentIndex: readonly(segmentIndex), segmentCount: readonly(segmentCount),
   sleepTimer: readonly(sleepTimer), remainingSeconds: readonly(remainingSeconds), setSleepTimer,
-  error: readonly(error), availabilityError,
+  error: readonly(error), availabilityError, preparing: readonly(preparing),
   initialize, dispose, start, toggle, stop, clear, clearBook, currentNovel, saveSettings,
 }
 

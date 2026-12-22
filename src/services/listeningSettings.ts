@@ -5,6 +5,12 @@ export interface ListeningSettings {
 }
 
 export const LISTENING_SETTINGS_STORAGE_KEY = 'onedx:v1:listening-settings'
+export const tinyVoices = [
+  { value: 'tinyvoca:female', label: '普通话女声' },
+  { value: 'tinyvoca:male', label: '普通话男声' },
+]
+export function isTinyVoice(uri: string) { return tinyVoices.some(v => v.value === uri) }
+
 export const DEFAULT_LISTENING_SETTINGS: ListeningSettings = {
   voiceURI: '',
   rate: 1,
@@ -18,14 +24,13 @@ function validStep(value: number) {
   return Math.abs(value * 10 - Math.round(value * 10)) < 1e-8
 }
 
-function isListeningSettings(value: unknown): value is ListeningSettings {
+export function isListeningSettings(value: unknown): value is ListeningSettings {
   if (typeof value !== 'object' || value === null) return false
   const settings = value as Partial<ListeningSettings>
   return typeof settings.voiceURI === 'string'
     && typeof settings.rate === 'number'
     && Number.isFinite(settings.rate)
-    && settings.rate >= 0.1
-    && settings.rate <= 10
+    && (isTinyVoice(settings.voiceURI) ? settings.rate >= 0.7 && settings.rate <= 1.5 : settings.rate >= 0.1 && settings.rate <= 10)
     && validStep(settings.rate)
     && typeof settings.pitch === 'number'
     && Number.isFinite(settings.pitch)
@@ -55,8 +60,9 @@ export function loadListeningSettings(): LoadResult {
 }
 
 export function saveListeningSettings(value: ListeningSettings): SaveResult {
+  const rateRange = isTinyVoice(value.voiceURI) ? '0.7–1.5' : '0.1–10'
   if (!isListeningSettings(value)) {
-    return { ok: false, error: '请填写有效的听书设置：语速为 0.1–10、音高为 0–2，均以 0.1 为步长。' }
+    return { ok: false, error: `语速范围为 ${rateRange}，音高范围为 0–2，均以 0.1 为步长。` }
   }
 
   try {

@@ -8,7 +8,7 @@ import SleepTimer from '../player/SleepTimer.vue'
 
 const props = defineProps<{ novel: StoredNovel; disabled?: boolean; detached?: boolean }>()
 const emit = defineEmits<{ start: []; return: []; fromHere: []; panelChange: [] }>()
-const { state, book, segmentIndex, segmentCount, error, availabilityError, supported, toggle } = useSpeechPlayer()
+const { state, book, segmentIndex, segmentCount, error, availabilityError, preparing, toggle } = useSpeechPlayer()
 const { activePanel, togglePanel } = usePlayerPanel()
 const descriptionId = useId()
 const panelId = useId()
@@ -25,10 +25,11 @@ const actionLabel = computed(() => {
   if (state.value === 'ended') return '重新听本章'
   return '重试听书'
 })
-const actionDisabled = computed(() => props.disabled || state.value === 'loading' || ((!supported.value || !!availabilityError.value) && !playing.value))
+const actionDisabled = computed(() => props.disabled || state.value === 'loading' || (!!availabilityError.value && !playing.value))
 const message = computed(() => (active.value ? error.value : '') || availabilityError.value)
 const description = computed(() => {
   if (message.value) return message.value
+  if (active.value && preparing.value) return '正在准备内置语音…'
   if (active.value && (state.value === 'playing' || state.value === 'paused')) {
     const segment = segmentCount.value > 0 ? ` · 片段 ${Math.min(segmentIndex.value + 1, segmentCount.value)} / ${segmentCount.value}` : ''
     return `${playing.value ? '正在朗读' : '已暂停'} · ${book.value!.chapterTitle}${segment}`

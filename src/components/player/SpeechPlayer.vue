@@ -7,7 +7,7 @@ import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import SleepTimer from './SleepTimer.vue'
 
-const { state, book, segmentIndex, segmentCount, error, availabilityError, supported, toggle, clear } = useSpeechPlayer()
+const { state, book, segmentIndex, segmentCount, error, availabilityError, preparing, toggle, clear } = useSpeechPlayer()
 const { activePanel, togglePanel, closePanel } = usePlayerPanel()
 const bookInfo = computed(() => book.value ? getNovelDisplayInfo(book.value.title) : null)
 const playing = computed(() => state.value === 'playing')
@@ -19,11 +19,11 @@ const actionLabel = computed(() => {
   if (state.value === 'error') return '重试听书'
   return '开始听书'
 })
-const actionDisabled = computed(() => !book.value || state.value === 'loading' || ((!supported.value || !!availabilityError.value) && !playing.value))
+const actionDisabled = computed(() => !book.value || state.value === 'loading' || (!!availabilityError.value && !playing.value))
 const problem = computed(() => error.value || (book.value ? availabilityError.value : ''))
 const status = computed(() => {
   if (problem.value) return problem.value
-  if (state.value === 'loading') return '正在准备听书…'
+  if (state.value === 'loading' || preparing.value) return '正在准备听书…'
   if (state.value === 'ended') return '本书已朗读完毕'
   return ''
 })
@@ -64,7 +64,7 @@ function closePlayer() {
       <button class="speech-player-close" type="button" aria-label="关闭听书播放器" title="关闭播放器并停止听书" @click="closePlayer"><X :size="18" aria-hidden="true" /></button>
     </div>
     <div class="speech-player-tools">
-      <p v-if="state === 'playing' || state === 'paused'" class="speech-player-progress"><i :class="{ 'is-playing': playing }" aria-hidden="true" />{{ playing ? '正在朗读' : '已暂停' }}<span v-if="segmentCount"> · 片段 {{ Math.min(segmentIndex + 1, segmentCount) }} / {{ segmentCount }}</span></p>
+      <p v-if="!preparing && (state === 'playing' || state === 'paused')" class="speech-player-progress"><i :class="{ 'is-playing': playing }" aria-hidden="true" />{{ playing ? '正在朗读' : '已暂停' }}<span v-if="segmentCount"> · 片段 {{ Math.min(segmentIndex + 1, segmentCount) }} / {{ segmentCount }}</span></p>
       <SleepTimer compact />
       <button class="speech-player-settings" type="button" aria-label="打开听书设置" title="听书设置" :aria-expanded="activePanel === 'listening-settings'" aria-controls="player-panel" @click="togglePanel('listening-settings')"><Settings :size="20" aria-hidden="true" /></button>
     </div>
