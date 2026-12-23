@@ -1,16 +1,52 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 import { useLink } from 'vue-router'
 import { canAnimateBook, openBook } from '../../services/bookOpening'
 
-const props = defineProps<{ bookId?: string }>()
+const props = defineProps<{ bookId?: string; removable?: boolean }>()
+const emit = defineEmits<{ hold: [] }>()
 const { href, navigate } = useLink({
   to: computed(() => props.bookId
     ? { name: 'novel-reader', params: { bookId: props.bookId } }
     : { name: 'novels' }),
 })
 
+let timer: number | undefined
+let held = false
+let origin = { x: 0, y: 0 }
+
+function cancelHold() {
+  window.clearTimeout(timer)
+  timer = undefined
+}
+
+function press(event: PointerEvent) {
+  cancelHold()
+  held = false
+  if (!props.removable || !event.isPrimary || event.button !== 0) return
+  origin = { x: event.clientX, y: event.clientY }
+  timer = window.setTimeout(() => {
+    held = true
+    emit('hold')
+  }, 500)
+}
+
+function move(event: PointerEvent) {
+  if (timer !== undefined && Math.hypot(origin.x - event.clientX, origin.y - event.clientY) > 9) cancelHold()
+}
+
+function context(event: MouseEvent) {
+  // 部分触屏浏览器会将长按当作右键，保留桌面鼠标本身的右键菜单。
+  if (props.removable && (held || timer !== undefined || event.button !== 2)) event.preventDefault()
+}
+onBeforeUnmount(cancelHold)
+
 function open(event: MouseEvent) {
+  cancelHold()
+  if (held && event.detail !== 0) {
+    event.preventDefault()
+    return
+  }
   if (!props.bookId || !canAnimateBook()
     || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) {
     return navigate(event)
@@ -24,7 +60,8 @@ function open(event: MouseEvent) {
 </script>
 
 <template>
-  <a :href="href" @click="open"><slot /></a>
+  <a :href="href" :class="{ 'book-link-hold': removable }" @click="open" @contextmenu="context"
+    @pointerdown="press" @pointermove="move" @pointerup="cancelHold" @pointercancel="cancelHold" @pointerleave="cancelHold"><slot /></a>
 </template>
 
 <style src="./BookLink.css"></style>

@@ -1,14 +1,35 @@
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { cancelClosing, shelfReady } from '../services/bookOpening'
-import { listNovels, NOVEL_CONTENTS_CLEARED_EVENT, NOVEL_FINISHED_EVENT } from '../services/novelStorage'
+import { getNovel, listNovels, NOVEL_CONTENTS_CLEARED_EVENT, NOVEL_FINISHED_EVENT } from '../services/novelStorage'
 import type { NovelBook, ShelfBook } from '../types/novel'
 import { useSpeechPlayer } from './useSpeechPlayer'
+import { getReadingProgress } from '../services/readerLayout'
 
 export function useNovelShelf() {
   const books = ref<ShelfBook[]>([])
   const loading = ref(true)
   const error = ref('')
   let request = 0
+  const currentBook = computed(() => books.value.find(book => book.lastReadAt !== null && !book.finished))
+  const legacyProgress = ref<number>()
+
+  // 旧摘要不含比例。只读续读书的正文，补算时不能刷新最近阅读时间。
+  watch(currentBook, async (book, _, onCleanup) => {
+    legacyProgress.value = undefined
+    if (!book?.contentSaved || book.progress !== undefined) return
+    let active = true
+    onCleanup(() => { active = false })
+    try {
+      const saved = await getNovel(book.id)
+      if (active && saved?.chapters.length && saved.book.importedAt === book.importedAt &&
+        saved.book.contentRevision === book.contentRevision) {
+        legacyProgress.value = getReadingProgress(saved.chapters, saved.book)
+      }
+    } catch {
+      // 正文恢复流程负责显示读取错误，书架仍可正常浏览。
+    }
+  })
+  const progress = computed(() => currentBook.value?.progress ?? legacyProgress.value)
 
   async function refresh() {
     const current = ++request
@@ -46,5 +67,5 @@ export function useNovelShelf() {
     window.removeEventListener(NOVEL_FINISHED_EVENT, onFinished)
     window.removeEventListener(NOVEL_CONTENTS_CLEARED_EVENT, refresh)
   })
-  return { books, loading, error, refresh }
+  return { books, currentBook, progress, loading, error, refresh }
 }

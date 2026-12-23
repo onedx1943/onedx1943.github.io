@@ -12,7 +12,6 @@
   @keyframes show-listening { from { transform: translateY(-10px); opacity: 0; } }
 }
 .novel-listening-heading h2 { font-size: 20px; font-weight: 650; letter-spacing: -.03em; }
-.novel-listening-close { width: 34px; min-height: 34px; padding: 5px; border-color: transparent; border-radius: 50%; background: transparent; }
 .novel-listening-description { margin: 16px 0 20px; color: var(--color-muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .novel-listening-description.novel-listening-error { color: var(--color-danger); }
 .novel-listening-actions { display: flex; flex-wrap: wrap; gap: 8px; }

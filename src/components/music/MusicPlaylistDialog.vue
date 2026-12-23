@@ -22,8 +22,10 @@ async function submit() {
   saving.value = true
   error.value = ''
   try {
-    if (await library.createPlaylist(name.value, props.kind, apiUrl.value)) emit('close')
-    else error.value = library.error.value || '无法保存歌单，请重试。'
+    if (await library.createPlaylist(name.value, props.kind, apiUrl.value)) {
+      if (props.kind === 'github') library.selectPlaylist(library.selectedId.value)
+      emit('close')
+    } else error.value = library.error.value || '无法保存歌单，请重试。'
   } finally { saving.value = false }
 }
 </script>

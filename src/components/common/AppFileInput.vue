@@ -3,7 +3,7 @@ import { ref, useAttrs, useId, type StyleValue } from 'vue'
 import { Upload } from '@lucide/vue'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{ id?: string; accept?: string; disabled?: boolean; label?: string; invalid?: boolean; dropzone?: boolean }>(), { label: '选择TXT文件' })
+const props = withDefaults(defineProps<{ id?: string; accept?: string; disabled?: boolean; label?: string; invalid?: boolean; dropzone?: boolean }>(), { label: '选择 TXT 文件' })
 const emit = defineEmits<{ change: [event: Event]; filesDropped: [files: FileList] }>()
 const attrs = useAttrs()
 const generatedId = useId()

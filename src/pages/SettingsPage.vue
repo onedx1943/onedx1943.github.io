@@ -1,51 +1,62 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Database, Headphones, KeyRound, Music2 } from '@lucide/vue'
+import { ChevronDown, Database, Headphones, KeyRound, Music2 } from '@lucide/vue'
 import TokenSettings from '../components/settings/TokenSettings.vue'
 import ListeningSettings from '../components/settings/ListeningSettings.vue'
 import MusicSettings from '../components/settings/MusicSettings.vue'
 import CacheSettings from '../components/settings/CacheSettings.vue'
 
 const sections = [
-  { id: 'settings-token', label: 'GitHub Token', icon: KeyRound },
-  { id: 'settings-listening', label: '听书设置', icon: Headphones },
-  { id: 'settings-music', label: '音乐设置', icon: Music2 },
-  { id: 'settings-cache', label: '本地数据', icon: Database },
+  { id: 'settings-listening', label: '听书设置', icon: Headphones, panel: ListeningSettings },
+  { id: 'settings-music', label: '音乐设置', icon: Music2, panel: MusicSettings },
+  { id: 'settings-token', label: 'GitHub Token', icon: KeyRound, panel: TokenSettings },
+  { id: 'settings-cache', label: '本地数据', icon: Database, panel: CacheSettings },
 ]
 const route = useRoute()
-const activeSection = ref('settings-token')
-watch(() => route.hash, hash => {
-  activeSection.value = sections.find(section => '#' + section.id === hash)?.id ?? 'settings-token'
-}, { immediate: true })
+const activeSection = ref(sections[0].id)
+const collapsed = ref(false)
 
-function selectSection(id: string) {
+function selectSection(id: string, toggle = false) {
+  collapsed.value = toggle && activeSection.value === id && !collapsed.value
   activeSection.value = id
-  document.getElementById(id)?.scrollIntoView({ block: 'start' })
 }
+
+watch(() => route.hash, hash => {
+  selectSection(sections.find(section => '#' + section.id === hash)?.id ?? sections[0].id)
+}, { immediate: true })
 </script>
 
 <template>
   <section class="settings-page" aria-labelledby="settings-heading">
-    <header class="settings-page-heading">
-      <div>
-        <p class="settings-eyebrow">偏好 · SETTINGS</p>
-        <h1 id="settings-heading">设置</h1>
-        <p class="settings-introduction">同步、听书、音乐与本地数据，都在这一层玻璃下面。</p>
-      </div>
-      <span class="settings-browser-status"><i aria-hidden="true"></i>数据保存在当前浏览器</span>
-    </header>
+    <h1 id="settings-heading">设置</h1>
     <div class="settings-layout">
       <nav class="settings-navigation" aria-label="设置分类">
-        <button v-for="section in sections" :key="section.id" type="button" :class="{ 'is-active': activeSection === section.id }" :aria-current="activeSection === section.id ? 'location' : undefined" :aria-controls="section.id" @click="selectSection(section.id)">
-          <span><component :is="section.icon" :size="16" aria-hidden="true" /></span>{{ section.label }}
+        <button v-for="section in sections" :key="section.id" type="button"
+          :aria-current="activeSection === section.id ? 'true' : undefined"
+          :aria-controls="section.id" @click="selectSection(section.id)">
+          <component :is="section.icon" :size="20" aria-hidden="true" />{{ section.label }}
         </button>
       </nav>
       <div class="settings-panels">
-        <TokenSettings id="settings-token" />
-        <ListeningSettings id="settings-listening" />
-        <MusicSettings id="settings-music" />
-        <CacheSettings id="settings-cache" />
+        <section v-for="section in sections" :id="section.id" :key="section.id" class="settings-group"
+          :class="{ 'is-current': section.id === activeSection, 'is-expanded': section.id === activeSection && !collapsed }"
+          :aria-labelledby="section.id + '-heading'">
+          <h2 :id="section.id + '-heading'">
+            <span>{{ section.label }}</span>
+            <button type="button" :aria-expanded="section.id === activeSection && !collapsed"
+              :aria-controls="section.id + '-body'" @click="selectSection(section.id, true)">
+              <component :is="section.icon" :size="22" :stroke-width="1.7" aria-hidden="true" />
+              {{ section.label }}
+              <ChevronDown class="settings-chevron" :size="21" aria-hidden="true" />
+            </button>
+          </h2>
+          <div :id="section.id + '-body'" class="settings-body">
+            <div class="settings-fields">
+              <component :is="section.panel" />
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </section>

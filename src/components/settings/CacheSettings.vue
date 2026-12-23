@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Database, HardDrive } from '@lucide/vue'
+import { HardDrive } from '@lucide/vue'
 import AppDialog from '../common/AppDialog.vue'
 import { useMusicLibrary } from '../../composables/useMusicLibrary'
 import { clearMusicCache } from '../../services/musicStorage'
@@ -8,9 +8,9 @@ import { clearDownloadedData } from '../../services/siteData'
 
 type CleanupType = 'images' | 'lyrics' | 'audio' | 'site'
 const actions = [
-  { type: 'images', label: '清理图片', description: '删除音乐封面缓存，保留音频和歌单。' },
-  { type: 'lyrics', label: '清理歌词', description: '删除已缓存的歌词，再次播放时重新获取。' },
-  { type: 'audio', label: '清理全部音频', description: '删除离线音频，保留歌单中的歌曲。' },
+  { type: 'images', label: '清理图片', title: '音乐封面', description: '删除音乐封面缓存，保留音频和歌单。' },
+  { type: 'lyrics', label: '清理歌词', title: '歌词', description: '删除已缓存的歌词，再次播放时重新获取。' },
+  { type: 'audio', label: '清理全部音频', title: '离线音频', description: '删除离线音频，保留歌单中的歌曲。' },
 ] as const
 const library = useMusicLibrary()
 const selected = ref<CleanupType | null>(null)
@@ -82,34 +82,26 @@ onMounted(refreshEstimate)
 </script>
 
 <template>
-  <section class="cache-panel" aria-labelledby="cache-heading">
-    <div class="cache-heading-row">
-      <div class="cache-heading-icon"><Database :size="19" aria-hidden="true" /></div>
-      <div>
-        <h2 id="cache-heading">本地数据与缓存</h2>
-        <p>查看空间占用，清理不再需要的内容。</p>
+  <div class="cache-panel">
+    <div class="cache-usage">
+      <HardDrive :size="22" aria-hidden="true" />
+      <div class="cache-usage-copy">
+        <h3>{{ usage === null ? '本站存储空间' : `本站已使用约 ${formatBytes(usage)}` }}</h3>
+        <p v-if="loading || estimateMessage" role="status">{{ estimateMessage || '正在读取存储空间…' }}</p>
+        <p v-else-if="quota !== null">浏览器可分配约 {{ formatBytes(quota) }}</p>
       </div>
-      <button class="button button-secondary cache-refresh" type="button" :disabled="loading || saving" @click="refreshEstimate">{{ loading ? '读取中…' : '刷新' }}</button>
+      <button class="button button-secondary" type="button" :disabled="loading || saving" @click="refreshEstimate">{{ loading ? '读取中…' : '刷新' }}</button>
+      <div v-if="usage !== null && quota !== null && quota > 0" class="cache-usage-meter" aria-hidden="true"><i :style="{ width: `${Math.min(100, usage / quota * 100)}%` }"></i></div>
     </div>
-    <div class="cache-content">
-      <div class="cache-usage">
-        <HardDrive :size="22" aria-hidden="true" />
-        <div class="cache-usage-copy">
-          <h3>{{ usage === null ? '本站存储空间' : `本站已使用约 ${formatBytes(usage)}` }}</h3>
-          <p>{{ estimateMessage || (quota === null ? '正在读取浏览器空间统计…' : `浏览器可分配约 ${formatBytes(quota)}，包含书籍与缓存等数据。`) }}</p>
-        </div>
-        <div v-if="usage !== null && quota !== null && quota > 0" class="cache-usage-meter" aria-hidden="true"><i :style="{ width: `${Math.min(100, usage / quota * 100)}%` }"></i></div>
-      </div>
-      <div v-for="action in actions" :key="action.type" class="cache-action-row">
-        <div><h3>{{ action.label }}</h3><p>{{ action.description }}</p></div>
-        <button class="button button-secondary" type="button" :disabled="blocked" @click="requestCleanup(action.type)">{{ action.label }}</button>
-      </div>
-      <div class="cache-action-row cache-reset-row">
-        <div><h3>清理下载内容</h3><p>清除音乐、内置语音包、GitHub 书籍正文、封面、歌词和全部旧版数据，保留新版用户数据及本地书籍。</p></div>
-        <button class="button button-secondary cache-danger" type="button" :disabled="blocked" @click="requestCleanup('site')">清理下载内容</button>
-      </div>
-      <p v-if="feedback && !selected" class="cache-feedback" :class="{ 'cache-feedback-error': isError }" role="status">{{ feedback }}</p>
+    <div v-for="action in actions" :key="action.type" class="cache-action-row">
+      <div><h3>{{ action.title }}</h3><p>{{ action.description }}</p></div>
+      <button class="button button-secondary" type="button" :disabled="blocked" :aria-label="action.label" @click="requestCleanup(action.type)">清理</button>
     </div>
+    <div class="cache-action-row cache-reset-row">
+      <div><h3>全部下载内容</h3><p>清除音乐、语音包、GitHub 书籍正文、封面、歌词和旧版数据，保留本地书籍和新版用户数据。</p></div>
+      <button class="button button-secondary cache-danger" type="button" :disabled="blocked" aria-label="清理下载内容" @click="requestCleanup('site')">清理</button>
+    </div>
+    <p v-if="feedback && !selected" class="cache-feedback" :class="{ 'cache-feedback-error': isError }" role="status">{{ feedback }}</p>
     <AppDialog :open="selected !== null" :title="`确认${cleanupLabel}`" :busy="saving" @close="selected = null">
       <div class="cache-confirm">
         <p v-if="selected === 'site'">此操作会清除音乐、内置语音包、GitHub 书籍正文、封面、歌词和全部旧版数据，保留新版书架、进度、歌单、设置、Token 及本地导入的书籍。使用内置语音或 GitHub 正文的听书会停止，语音包和正文可重新下载。</p>
@@ -121,7 +113,7 @@ onMounted(refreshEstimate)
         </div>
       </div>
     </AppDialog>
-  </section>
+  </div>
 </template>
 
 <style scoped src="./CacheSettings.css"></style>

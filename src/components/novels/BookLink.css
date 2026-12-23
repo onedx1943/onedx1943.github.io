@@ -10,11 +10,9 @@ body > .book-cover:is(.opening-cover, .reader-cover) {
   border-radius: 2px 8px 8px 2px;
   view-transition-name: book-cover;
 }
-body > .book-cover:is(.opening-cover, .reader-cover) strong { right: 8%; bottom: 8%; left: 10%; font-size: clamp(30px, 11.5vw, 84px); }
 body > .book-cover.opening-cover img { object-fit: fill; }
 /* 保持书架封面的 3:4 裁切比例，让图片和书名落回原位。 */
 body > .book-cover.reader-cover { bottom: auto; width: min(100vw, 75dvh); height: auto; border-radius: 3% 8% 8% 3%; }
-body > .book-cover.reader-cover strong { bottom: 7%; font-size: min(12vw, 9dvh); }
 
 /* 书架留在原位，正文与封面共用同一条放大轨迹。 */
 :is(.opening-book, .closing-book)::view-transition-group(root),
@@ -59,3 +57,11 @@ body > .book-cover.reader-cover strong { bottom: 7%; font-size: min(12vw, 9dvh);
   from { transform: perspective(450vw) rotateY(0); }
   to { transform: perspective(450vw) rotateY(-94deg); }
 }
+
+.book-link-hold { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.book-link-hold img { -webkit-user-drag: none; }
+.book-link-hold .book-cover { transition: transform var(--motion-panel), box-shadow var(--motion-panel); }
+.book-link-hold:active .book-cover { transform: translateY(-3px) scale(1.018); box-shadow: 0 14px 28px -8px rgb(21 33 42 / 30%); }
+:is(.opening-book, .closing-book) .book-link-hold .book-cover { transition: none; transform: none; }
+:is(.opening-book, .closing-book) .shelf-mark { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .book-link-hold:active .book-cover { transform: none; } }

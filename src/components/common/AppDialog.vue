@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
+import IconButton from './IconButton.vue'
 
 const props = defineProps<{ open: boolean; title: string; busy?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -22,7 +23,10 @@ onMounted(syncDialog)
 
 <template>
   <dialog ref="dialog" class="app-dialog" :aria-labelledby="headingId" @cancel.prevent="requestClose">
-    <header class="dialog-heading"><h2 :id="headingId">{{ title }}</h2><button type="button" class="dialog-close" :disabled="busy" aria-label="关闭弹窗" @click="requestClose"><X :size="20" aria-hidden="true" /></button></header>
+    <header class="dialog-heading">
+      <h2 :id="headingId">{{ title }}</h2>
+      <IconButton plain label="关闭弹窗" :disabled="busy" @click="requestClose"><X :size="20" aria-hidden="true" /></IconButton>
+    </header>
     <slot />
   </dialog>
 </template>

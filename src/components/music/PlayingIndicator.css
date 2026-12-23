@@ -1,0 +1,16 @@
+.playing-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  width: .9em;
+  height: 1em;
+  color: currentColor;
+}
+.playing-indicator i { width: 18%; height: 60%; border-radius: 999px; background: currentColor; }
+.playing-indicator i:nth-child(2) { height: 100%; animation-delay: -.36s; }
+.playing-indicator i:nth-child(3) { height: 74%; animation-delay: -.17s; }
+@media (prefers-reduced-motion: no-preference) {
+  .playing-indicator i { animation: beat .58s ease-in-out infinite alternate; }
+  @keyframes beat { from { transform: scaleY(.42); } to { transform: scaleY(1); } }
+}

@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { Music2, Plus, Settings2 } from '@lucide/vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { ListMusic, Music2, Plus, Settings, Star } from '@lucide/vue'
+import AppActionMenu from '../components/common/AppActionMenu.vue'
+import IconButton from '../components/common/IconButton.vue'
+import RecentMusic from '../components/music/RecentMusic.vue'
 import EmptyState from '../components/common/EmptyState.vue'
 import AppDialog from '../components/common/AppDialog.vue'
 import AppInput from '../components/common/AppInput.vue'
@@ -21,7 +24,12 @@ const library = useMusicLibrary()
 const player = useMusicPlayer()
 const { activePanel, togglePanel } = usePlayerPanel()
 const { playlists, selectedId, selectedPlaylist, cachedTracks, loading, error, syncWarning, busy, syncingId } = library
-const { track, state } = player
+const { track, state, history, historyError } = player
+const knownTracks = computed(() => new Map([
+  ...playlists.value.flatMap(playlist => playlist.tracks), ...cachedTracks.value,
+  ...(track.value ? [track.value] : []),
+].map(item => [item.id, item])))
+const recentMusic = computed(() => history.value.map(entry => ({ ...entry.track, ...knownTracks.value.get(entry.track.id) })))
 const filter = ref('')
 const creating = ref<'local' | 'github' | null>(null)
 const collecting = ref<MusicTrack | null>(null)
@@ -40,16 +48,18 @@ const visibleTracks = computed(() => {
     return [info.title, info.artist, item.fileName].some((value) => value.toLocaleLowerCase().includes(query))
   })
 })
-const heading = computed(() => cacheView.value ? '已缓存音乐' : selectedPlaylist.value?.name ?? '我的音乐')
+const heading = computed(() => cacheView.value ? '已缓存' : selectedPlaylist.value?.name ?? '音乐')
 const isSyncing = computed(() => !!syncingId.value && syncingId.value === selectedId.value)
 
 onMounted(() => { void library.load() })
 
-function selectPlaylist(id: string) {
+let overviewScroll = 0
+watch(selectedId, (id, previous) => {
   filter.value = ''
   batchOpen.value = false
-  library.selectPlaylist(id)
-}
+  if (!previous) overviewScroll = window.scrollY
+  void nextTick(() => window.scrollTo({ top: id ? 0 : overviewScroll, behavior: 'instant' }))
+})
 
 function playTrack(item: MusicTrack) {
   if (track.value?.id === item.id && (state.value === 'playing' || state.value === 'paused')) player.toggle()
@@ -87,32 +97,40 @@ async function confirmRemove() {
 
 <template>
   <div class="music-layout">
-    <MusicLibrarySidebar :playlists="playlists" :selected-id="selectedId" :cached-count="cachedTracks.length" :cached-bytes="cachedBytes" :disabled="busy || loading" @select="selectPlaylist" @create="creating = $event" />
+    <MusicLibrarySidebar :playlists="playlists" :selected-id="selectedId" :cached-count="cachedTracks.length" :cached-bytes="cachedBytes" :disabled="busy || loading" @select="library.selectPlaylist" @create="creating = $event" />
     <section class="music-content" aria-label="我的音乐">
       <header v-if="!cacheView && !selectedPlaylist" class="music-page-heading">
-        <div><p class="music-eyebrow">音乐资料库 · LIBRARY</p><h1>我的音乐</h1><p class="music-page-description">{{ playlists.length }} 个歌单，{{ cachedTracks.length }} 首离线。挑一个，让房间有声音。</p></div>
+        <h1>音乐</h1>
         <div class="music-page-actions">
-          <button type="button" class="button music-create" :disabled="busy || loading" @click="creating = 'local'"><Plus :size="17" aria-hidden="true" />创建歌单</button>
-          <button type="button" class="music-settings" aria-label="音乐播放设置" title="音乐播放设置" :aria-expanded="activePanel === 'music-settings'" @click="togglePanel('music-settings')"><Settings2 :size="19" aria-hidden="true" /></button>
+          <IconButton plain label="音乐设置" :aria-expanded="activePanel === 'music-settings'" aria-controls="player-panel" @click="togglePanel('music-settings')">
+            <Settings :size="23" aria-hidden="true" />
+          </IconButton>
+          <AppActionMenu class="music-create glass-surface" label="添加歌单" :disabled="busy || loading">
+            <template #trigger><Plus :size="23" aria-hidden="true" /></template>
+            <button type="button" @click="creating = 'local'"><ListMusic :size="18" aria-hidden="true" />创建歌单</button>
+            <button type="button" @click="creating = 'github'"><Star :size="18" aria-hidden="true" />收藏 GitHub 歌单</button>
+          </AppActionMenu>
         </div>
       </header>
       <div v-if="error" class="music-page-error" role="alert"><p>{{ error }}</p><button v-if="!selectedPlaylist" type="button" class="button button-secondary" :disabled="loading" @click="cacheView ? library.refreshCache() : library.load()">重试</button></div>
       <p v-if="syncWarning" class="music-page-status" role="status">{{ syncWarning }}</p>
       <p v-if="loading" class="music-page-status" role="status">正在读取音乐库…</p>
       <p v-if="isSyncing" class="music-page-status" role="status">正在同步歌单…</p>
-      <div v-if="!cacheView && !selectedPlaylist && !loading" class="music-main-grid">
-        <MusicLibraryOverview :playlists="playlists" :cached-count="cachedTracks.length" :cached-bytes="cachedBytes" @select="selectPlaylist" />
-      </div>
+      <template v-if="!cacheView && !selectedPlaylist">
+        <RecentMusic :tracks="recentMusic" :active-track-id="track?.id" :playing="state === 'playing'" :error="historyError" @play="player.continueTrack" />
+        <MusicLibraryOverview v-if="!loading || playlists.length" :playlists="playlists" @select="library.selectPlaylist" />
+      </template>
       <template v-if="cacheView || selectedPlaylist">
-        <MusicPlaylistHero :title="heading" :count="tracks.length" :kind="cacheView ? 'cache' : selectedPlaylist!.kind" :syncing="isSyncing" :busy="busy" :sync-disabled="busy || !!syncingId" :artwork="tracks.find((item) => item.artwork)?.artwork" @batch="batchOpen = true" @play="player.playAll(tracks)" @sync="selectedPlaylist && library.syncPlaylist(selectedPlaylist.id)" @cancel-sync="library.cancelSync" @remove="askRemovePlaylist" />
-      <div class="music-main-grid">
+        <MusicPlaylistHero :title="heading" :count="tracks.length" :cached-bytes="cachedBytes"
+          :kind="cacheView ? 'cache' : selectedPlaylist!.kind" :artwork="tracks.find(item => item.artwork)?.artwork"
+          :syncing="isSyncing" :busy="busy" :sync-disabled="busy || !!syncingId"
+          @back="library.selectPlaylist('')" @batch="batchOpen = true" @play="player.playAll(tracks)"
+          @sync="selectedPlaylist && library.syncPlaylist(selectedPlaylist.id)" @cancel-sync="library.cancelSync" @remove="askRemovePlaylist" />
         <section class="music-song-panel" aria-label="歌单歌曲">
-          <div class="music-toolbar"><h3>歌曲 <span>{{ tracks.length }}</span></h3><div class="music-filter"><AppInput v-model="filter" type="search" aria-label="搜索歌曲或歌手" placeholder="搜索歌曲或歌手" /></div></div>
-          <div class="music-track-heading" aria-hidden="true"><span>歌曲</span><span>歌手</span><span>大小</span></div>
+          <AppInput v-model="filter" type="search" aria-label="搜索歌曲或歌手" placeholder="搜索歌曲或歌手" />
           <MusicTrackList v-if="visibleTracks.length" :tracks="visibleTracks" :active-track-id="track?.id" :cached-track-ids="cachedTrackIds" :cache-view="cacheView" :playing="state === 'playing'" :disabled="busy || isSyncing" @play="playTrack" @collect="collecting = $event" @remove="askRemoveTrack" />
-          <div v-else-if="!loading && !isSyncing" class="music-library-empty"><EmptyState :icon="Music2" :title="filter.trim() ? '没有找到歌曲' : cacheView ? '还没有缓存的音乐' : '歌单中还没有歌曲'" :description="filter.trim() ? '试试其他歌曲名称。' : cacheView ? '播放时缓存的歌曲会显示在这里。' : selectedPlaylist?.kind === 'github' ? '同步歌单，加载仓库中的音频。' : '从收藏的歌单中选择歌曲，收藏到这里。'" /></div>
+          <div v-else-if="!loading && !isSyncing" class="music-library-empty"><EmptyState :icon="Music2" :title="filter.trim() ? '没有找到歌曲' : cacheView ? '还没有缓存的音乐' : '歌单中还没有歌曲'" :description="filter.trim() ? '试试其他歌曲名称。' : cacheView ? '播放时缓存的歌曲会显示在这里。' : selectedPlaylist?.kind === 'github' ? '同步歌单，加载仓库中的音频。' : '从其他歌单选择歌曲并收藏到这里。'" /></div>
         </section>
-      </div>
       </template>
     </section>
   </div>
@@ -125,7 +143,7 @@ async function confirmRemove() {
     <p v-else-if="removing?.kind === 'cache'" class="music-remove-copy">移除「{{ removing.track.title }}」的音频缓存。歌单中的歌曲记录将保留，再次播放时需要联网。</p>
     <template v-else-if="removing?.kind === 'track'"><p class="music-remove-copy">从「{{ removing.playlist.name }}」移除「{{ removing.track.title }}」。</p><p v-if="removing.playlist.kind === 'github'" class="music-remove-note">再次同步此歌单时，仓库中仍存在的歌曲会重新加入。</p></template>
     <p v-if="removeError" class="music-remove-error" role="alert">{{ removeError }}</p>
-    <div class="music-remove-actions"><button type="button" class="button button-secondary" :disabled="removingBusy" @click="removing = null">取消</button><button type="button" class="button button-secondary music-remove-confirm" :disabled="removingBusy" @click="confirmRemove">{{ removingBusy ? '正在移除…' : '确认移除' }}</button></div>
+    <div class="music-remove-actions"><button type="button" class="button button-secondary" :disabled="removingBusy" @click="removing = null">取消</button><button type="button" class="button button-secondary music-remove-confirm" :disabled="removingBusy" @click="confirmRemove">{{ removingBusy ? '正在处理…' : removing?.kind === 'playlist' ? '删除歌单' : '移除' }}</button></div>
   </AppDialog>
 </template>
 

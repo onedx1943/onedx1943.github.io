@@ -4,4 +4,8 @@
 .app-slider-thumb { display: block; width: var(--slider-thumb-size, 12px); height: var(--slider-thumb-size, 12px); border-radius: 50%; background: var(--slider-color, var(--color-accent)); }
 .app-slider-thumb:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-accent-soft); }
 .app-slider[data-disabled] { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .app-slider:not(.is-reading *) .app-slider-thumb { transition: transform .18s cubic-bezier(.22,.82,.36,1.25), box-shadow .18s; }
+  .app-slider:not(.is-reading *, [data-disabled]):active .app-slider-thumb { transform: scale(1.3); box-shadow: 0 0 0 5px color-mix(in srgb, var(--slider-color, var(--color-accent)) 14%, transparent); }
+}
 @media (pointer: coarse) { .app-slider { height: 32px; } }

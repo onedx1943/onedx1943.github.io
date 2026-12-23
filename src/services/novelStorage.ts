@@ -1,5 +1,5 @@
 import type { NovelBook, NovelChapter, NovelSource, ShelfBook, StoredNovel } from '../types/novel'
-import { paginationKey } from './readerLayout'
+import { getReadingProgress, paginationKey } from './readerLayout'
 
 const DATABASE_NAME = 'onedx-novels-v1'
 export const NOVEL_CONTENTS_CLEARED_EVENT = 'onedx:novel-contents-cleared'
@@ -150,6 +150,7 @@ export function saveNovel(
     coverUrl,
     importedAt: Date.now(),
     lastReadAt: null,
+    progress: 0,
     chapterIndex: 0,
     chapterCount: chapters.length,
     chapterTitle: chapters[0].title,
@@ -200,6 +201,7 @@ export function restoreNovelContents(book: NovelBook, chapters: NovelChapter[], 
         offsetContext: samePosition ? current.offsetContext : undefined,
         listening: samePosition && current.listening,
       }
+      updated.progress = getReadingProgress(chapters, updated)
       books.put(updated)
       transaction.objectStore('contents').put({ id: book.id, chapters } satisfies NovelContentRecord)
       setResult({ book: updated, chapters })
@@ -265,6 +267,7 @@ export function updateNovelProgress(id: string, chapterIndex: number, chapterTit
   contentRevision?: number
   signal?: AbortSignal
   offset?: number
+  progress?: number
   listening?: boolean
   content?: string
 }): Promise<NovelBook> {
@@ -311,6 +314,7 @@ export function updateNovelProgress(id: string, chapterIndex: number, chapterTit
         chapterIndex,
         chapterTitle,
         offset,
+        progress: options?.progress,
         listening: options?.listening,
         offsetContext: book.source.kind === 'github' && offset >= 0 && options?.content
           ? positionContext(options.content, offset) : undefined,

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowLeft, ChevronLeft, ChevronRight, Minimize, X } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Minimize, X } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import type { NovelBook, NovelChapter } from '../../types/novel'
+import IconButton from '../common/IconButton.vue'
 import BookCover from './BookCover.vue'
+import ReaderBookMenu from './ReaderBookMenu.vue'
+import RemoveBookDialog from './RemoveBookDialog.vue'
 import ReaderPages from './ReaderPages.vue'
 import ReaderText from './ReaderText.vue'
 import MobileReaderMenu from './MobileReaderMenu.vue'
@@ -14,7 +17,7 @@ import { useReadingActivity } from '../../composables/useReadingActivity'
 import { useNowPlaying } from '../../composables/useNowPlaying'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
-import { chapterStarts, type TextSpan } from '../../services/readerLayout'
+import { getReadingProgress, type TextSpan } from '../../services/readerLayout'
 import { getReadingFont } from '../../services/readingSettings'
 import ReaderNavigation from './ReaderNavigation.vue'
 import NovelReaderToolbar from './NovelReaderToolbar.vue'
@@ -38,6 +41,7 @@ const emit = defineEmits<{
   follow: []
   dismissRestore: []
   retrySave: []
+  removed: [id: string]
 }>()
 
 const currentChapter = computed(() => props.chapters[props.book.chapterIndex])
@@ -51,6 +55,7 @@ const media = window.matchMedia('(max-width: 600px)')
 const mobile = ref(media.matches)
 const paged = computed(() => mobile.value && settings.value.mode === 'paged')
 const menuOpen = ref(false)
+const removing = ref<NovelBook | null>(null)
 const pages = ref<InstanceType<typeof ReaderPages> | null>(null)
 const pageLabel = computed(() => paged.value ? pages.value?.pageLabel ?? '分页中…' : `第 ${props.book.chapterIndex + 1}/${props.chapters.length} 章`)
 const player = useSpeechPlayer()
@@ -72,12 +77,7 @@ const bookmarkOffset = computed(() => {
   if (match.value) return match.value.start
   return page && page.index === props.book.chapterIndex ? page.start : displayOffset.value
 })
-const starts = computed(() => chapterStarts(props.chapters))
-const progress = computed(() => {
-  const total = starts.value[props.chapters.length]
-  const read = starts.value[props.book.chapterIndex] + Math.max(0, props.book.offset ?? -1)
-  return total ? Math.round(read / total * 1000) / 10 : 0
-})
+const progress = computed(() => getReadingProgress(props.chapters, props.book))
 const prose = ref<HTMLElement | null>(null)
 function move(index: number, offset: number) {
   chapterStop = false
@@ -150,7 +150,7 @@ const catalogOpen = ref(false)
 const catalogMounted = ref(false)
 const { visible: nowPlaying } = useNowPlaying()
 const { track } = useMusicPlayer()
-const covered = computed(() => menuOpen.value || catalogMounted.value || !!activePanel.value || nowPlaying.value)
+const covered = computed(() => menuOpen.value || !!removing.value || catalogMounted.value || !!activePanel.value || nowPlaying.value)
 const finalChapter = computed(() => {
   const last = props.chapters.length - 1
   if (!paged.value) {
@@ -252,11 +252,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="novel-reader" :class="{ 'is-mobile': mobile, 'is-paged': paged, 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b', 'is-paper': settings.bg_color === '#fbf8f0' }" :style="readerStyle">
+  <div class="novel-reader" :class="{ 'is-mobile': mobile, 'is-paged': paged, 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b' }" :style="readerStyle">
     <Transition v-if="!mobile" name="reader-bars" @before-leave="el => el.setAttribute('inert', '')" @after-leave="checkEnd">
       <div v-if="!immersive" class="reader-tools">
-        <header class="reader-heading">
-          <RouterLink class="reader-back" :to="{ name: 'novels' }" aria-label="返回书架"><ArrowLeft :size="18" aria-hidden="true" /><span>我的书架</span></RouterLink>
+        <header class="reader-heading glass-surface">
+          <RouterLink class="reader-back" :to="{ name: 'novels' }" aria-label="返回书架"><ChevronLeft :size="20" aria-hidden="true" /><span>书架</span></RouterLink>
           <div class="reader-book-title">
             <h1>{{ bookInfo.title }}</h1>
             <p v-if="bookInfo.author" class="reader-author">{{ bookInfo.author }} 著</p>
@@ -275,6 +275,7 @@ onBeforeUnmount(() => {
             <NovelListening :novel="{ book, chapters }" :detached="!following" @start="startListening()"
               @from-here="startListening(true)" @return="follow" @panel-change="checkEnd" />
           </template>
+          <template #book><ReaderBookMenu :book="book" @remove="removing = book" /></template>
         </NovelReaderToolbar>
       </div>
     </Transition>
@@ -289,11 +290,12 @@ onBeforeUnmount(() => {
       <MobileReaderMenu v-if="menuOpen" :book="book" :chapters="chapters" :page-label="pageLabel" :offset="bookmarkOffset" :following="following"
         :listening="listening" :paused="player.state.value === 'paused'"
         @close="menuOpen = false" @select-chapter="selectChapter" @listen="startListening()" @toggle-speech="player.toggle()"
-        @stop-speech="player.clear()" @follow="follow" @listen-here="startListening(true)"
+        @stop-speech="player.clear()" @follow="follow" @listen-here="startListening(true)" @remove="removing = book"
         @listening-settings="menuOpen = false; togglePanel('listening-settings')" />
     </template>
+    <RemoveBookDialog :book="removing" @close="removing = null" @removed="removing = null; emit('removed', $event)" />
     <Teleport to="body">
-      <BookCover hidden class="reader-cover" :title="bookInfo.title" :book-id="book.id" :cover-url="book.coverUrl" />
+      <BookCover hidden class="reader-cover" :title="bookInfo.title" :author="bookInfo.author" :book-id="book.id" :cover-url="book.coverUrl" />
     </Teleport>
     <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :book="book" :offset="displayOffset"
       :settings="settings" :highlight="highlight" @move="move" @menu="openMenu" @notice="notify" />
@@ -351,10 +353,10 @@ onBeforeUnmount(() => {
         @cancel.prevent="closeCatalog"
       >
         <div class="reader-dialog-heading">
-          <div><p>CONTENTS</p><h2 id="reader-mobile-catalog-heading">{{ bookInfo.title }}</h2></div>
-          <button class="button reader-dialog-close" type="button" aria-label="关闭章节目录" @click="closeCatalog">
+          <div><h2 id="reader-mobile-catalog-heading">{{ bookInfo.title }}</h2></div>
+          <IconButton plain label="关闭章节目录" @click="closeCatalog">
             <X :size="20" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
         <ReaderNavigation
           v-if="catalogMounted"

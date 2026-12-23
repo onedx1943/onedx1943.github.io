@@ -2,6 +2,7 @@ import { computed, readonly, ref, shallowRef, toRaw } from 'vue'
 import { DEFAULT_LISTENING_SETTINGS, isTinyVoice, loadListeningSettings, saveListeningSettings } from '../services/listeningSettings'
 import type { ListeningSettings } from '../services/listeningSettings'
 import { markNovelFinished, NOVEL_FINISHED_EVENT, updateNovelProgress } from '../services/novelStorage'
+import { getReadingProgress } from '../services/readerLayout'
 import { setListeningActivity } from '../services/readingActivity'
 import { chapterSpeechSegments, speechStartIndex, type SpeechSegment } from '../services/speechText'
 import { createTinyPlayer } from '../services/tinyVoice'
@@ -202,6 +203,7 @@ async function savePosition(current: NovelBook) {
       importedAt: current.importedAt,
       contentRevision: current.contentRevision,
       offset: current.offset,
+      progress: current.progress,
       content: chapters[current.chapterIndex].content,
       listening: true,
     })
@@ -216,7 +218,8 @@ function locateSegment({ start, end }: SpeechSegment) {
   const current = book.value!
   range.value = { chapterIndex: current.chapterIndex, start, end, cursor: start }
   // 片段开始即保存，不依赖页面关闭时仍可完成写入。逐词回调只带动画面。
-  book.value = { ...current, offset: start, listening: true, lastReadAt: Date.now() }
+  const progress = getReadingProgress(chapters, { chapterIndex: current.chapterIndex, offset: start })
+  book.value = { ...current, offset: start, progress, listening: true, lastReadAt: Date.now() }
   void savePosition(book.value)
 }
 

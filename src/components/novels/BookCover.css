@@ -1,6 +1,81 @@
-.book-cover { position: relative; isolation: isolate; width: 100%; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px 11px 11px 4px; color: #f5f2e9; background-color: #dcd8cd; background-size: 400% 100%; background-repeat: no-repeat; box-shadow: 0 22px 40px -22px rgb(12 24 20 / 58%), 0 2px 5px rgb(12 24 20 / 14%); }
-.book-cover::before { position: absolute; z-index: -1; inset: 0; content: ''; background: linear-gradient(180deg, transparent 42%, rgb(4 10 8 / 58%) 100%), linear-gradient(90deg, rgb(255 255 255 / 20%), transparent 16%); }
-.book-cover::after { position: absolute; inset: 0; content: ''; pointer-events: none; box-shadow: inset 2px 0 2px rgb(255 255 255 / 45%), inset 9px 0 6px rgb(10 18 15 / 16%), inset 0 0 0 1px rgb(255 255 255 / 14%); }
-.book-cover strong { position: absolute; right: 12px; bottom: 14px; left: 17px; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-family: var(--font-reading); font-size: clamp(14px, 1.3vw, 21px); font-weight: 600; line-height: 1.45; letter-spacing: .06em; text-shadow: 0 2px 14px rgb(0 0 0 / 35%); overflow-wrap: anywhere; }
+.book-cover {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 3% 5% 5% 3%;
+  color: #1d2d2c;
+  background: #dce5e8;
+  box-shadow: 0 6px 10px -5px rgb(21 33 42 / 32%), 0 1px 3px rgb(21 33 42 / 18%);
+}
+.book-cover[data-edition="1"] { background: #eae4d5; }
+.book-cover[data-edition="2"] { background: #b6c9c1; }
+.book-cover[data-edition="3"] { background: #c6d1df; }
+.book-cover::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 13%), rgb(255 255 255 / 10%) 3%, rgb(0 0 0 / 10%) 5%, transparent 7%);
+  box-shadow: inset 0 0 0 1px rgb(40 45 45 / 7%);
+}
 .book-cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 700px) { .book-cover strong { font-size: 15px; right: 9px; bottom: 11px; left: 12px; } }
+.binding { position: absolute; inset: 0; font-family: var(--font-reading); }
+.binding::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: url('../../assets/ink-pine.webp') 95% bottom / auto 80% no-repeat;
+  mix-blend-mode: multiply;
+  opacity: .72;
+}
+[data-edition="1"] .binding::before, [data-edition="2"] .binding::before {
+  background: url('../../assets/ink-bamboo.webp') 93% 100% / auto 106% no-repeat;
+}
+[data-edition="3"] .binding::before { background-position-x: 33%; }
+.binding::after {
+  content: '';
+  position: absolute;
+  inset: 7% auto 7% 0;
+  width: 7%;
+  border-right: .9cqw solid #f8f3df;
+  background: repeating-linear-gradient(to bottom, #f8f3df 0 .9cqw, transparent .9cqw 15%);
+  filter: drop-shadow(0 1px 1px rgb(26 37 38 / 32%));
+}
+/* 竖排文字的行内轴是高度，字号和描边始终相对书封宽度。 */
+.binding strong, .binding span {
+  position: absolute;
+  writing-mode: vertical-rl;
+  top: 8%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #1e2c28;
+}
+.binding strong {
+  left: 14%;
+  max-height: 85%;
+  padding: 6% 2%;
+  font-size: 12cqw;
+  letter-spacing: .08em;
+  font-weight: 600;
+  line-height: 1.45;
+  background: #f8f3e6;
+  outline: .6cqw solid #7f8176;
+  outline-offset: -2cqw;
+}
+.binding span {
+  left: 37%;
+  max-height: 68%;
+  padding: 4% 1%;
+  font-size: 7cqw;
+  line-height: 1.3;
+  background: rgb(248 243 230 / 84%);
+}
+@container (max-width: 80px) {
+  .binding strong { font-size: 15cqw; }
+  .binding span { left: 43%; font-size: 10cqw; }
+}

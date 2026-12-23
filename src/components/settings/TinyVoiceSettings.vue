@@ -81,7 +81,7 @@ defineExpose({ stopPreview })
         <template v-else-if="state === 'removing'">正在删除语音包…</template>
         <template v-else-if="state === 'loading'">正在下载 {{ count }}/{{ total }}</template>
         <template v-else-if="state === 'ready'">
-          <CircleCheck :size="16" aria-hidden="true" />已离线可用
+          <CircleCheck :size="16" aria-hidden="true" />可离线使用
         </template>
         <template v-else>约 26.7 MB<span v-if="count"> · {{ count }}/{{ total }}</span></template>
       </div>
@@ -107,7 +107,7 @@ defineExpose({ stopPreview })
       请重新下载语音包，或切换至系统语音并保存。
     </p>
     <div class="tiny-note">
-      <span>AI 合成 · 下载后可在本机离线使用</span>
+      <span>AI 合成 · 支持离线朗读</span>
       <a :href="voiceRoot + 'licenses/NOTICE.md'" target="_blank" rel="noopener">开源许可<ArrowUpRight :size="14" aria-hidden="true" /></a>
     </div>
     <AppDialog v-if="confirming" :open="confirming" title="删除语音包" :busy="state === 'removing'" @close="confirming = false">

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId, watch } from 'vue'
-import { ArrowUpRight, Music2 } from '@lucide/vue'
-import { RouterLink } from 'vue-router'
+import { Volume2, VolumeX } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { MUSIC_RATES, type MusicSettings } from '../../services/musicSettings'
+import SettingsForm from './SettingsForm.vue'
+import IconButton from '../common/IconButton.vue'
 import AppInput from '../common/AppInput.vue'
 import AppSelect from '../common/AppSelect.vue'
 import AppSlider from '../common/AppSlider.vue'
@@ -11,7 +12,7 @@ import AppSlider from '../common/AppSlider.vue'
 const props = defineProps<{ compact?: boolean }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
 const fieldId = useId()
-const { settings, settingsError, saveSettings } = useMusicPlayer()
+const { settings, settingsError, saveSettings, muted, toggleMuted } = useMusicPlayer()
 const draft = reactive({ ...settings.value })
 const feedback = ref('')
 const isError = ref(false)
@@ -46,47 +47,32 @@ function save() {
 </script>
 
 <template>
-  <section class="music-settings-panel" :class="{ 'is-compact': compact }" :aria-labelledby="compact ? undefined : `${fieldId}-heading`" :aria-label="compact ? '音乐设置' : undefined">
-    <div v-if="!compact" class="music-settings-heading-row">
-      <Music2 :size="21" aria-hidden="true" />
-      <div><h2 :id="`${fieldId}-heading`">音乐设置</h2><p>音量、倍速、播放模式与歌词来源。</p></div>
+  <SettingsForm label="音乐设置" hash="#settings-music" :compact="compact" :feedback="displayedFeedback"
+    :error="feedbackIsError" @save="save" @cancel="emit('cancel')">
+    <div class="settings-row">
+      <label class="field-label" :for="`${fieldId}-volume`">音量</label>
+      <div class="music-volume-control">
+        <IconButton v-if="compact" plain :label="muted ? '取消静音' : '静音'" :aria-pressed="muted" @click="toggleMuted">
+          <VolumeX v-if="muted" :size="19" aria-hidden="true" /><Volume2 v-else :size="19" aria-hidden="true" />
+        </IconButton>
+        <AppSlider :id="`${fieldId}-volume`" v-model="draft.volume" class="music-volume-slider" aria-label="音量" :min="0" :max="100" :step="1" :aria-valuetext="`${draft.volume}%`" />
+        <output :for="`${fieldId}-volume`">{{ draft.volume }}%</output>
+      </div>
     </div>
-    <form class="music-settings-form" @submit.prevent="save">
-      <div class="music-settings-body">
-        <div class="music-settings-controls">
-          <div>
-            <label class="field-label" :for="`${fieldId}-volume`">音量</label>
-            <div class="music-volume-control">
-              <AppSlider :id="`${fieldId}-volume`" v-model="draft.volume" class="music-volume-slider" aria-label="音量" :min="0" :max="100" :step="1" :aria-valuetext="`${draft.volume}%`" />
-              <output :for="`${fieldId}-volume`">{{ draft.volume }}%</output>
-            </div>
-            <p class="music-settings-description">0–100，0 为静音。</p>
-          </div>
-          <div>
-            <label class="field-label" :for="`${fieldId}-rate`">播放倍速</label>
-            <AppSelect :id="`${fieldId}-rate`" v-model="draft.rate" :options="rates" />
-          </div>
-          <div>
-            <label class="field-label" :for="`${fieldId}-mode`">播放模式</label>
-            <AppSelect :id="`${fieldId}-mode`" v-model="draft.mode" :options="modes" />
-          </div>
-        </div>
-        <div class="music-settings-source">
-          <label class="field-label" :for="`${fieldId}-lyrics-api`">歌词源</label>
-          <AppInput :id="`${fieldId}-lyrics-api`" v-model="draft.lyricsApi" type="url" spellcheck="false" required :aria-describedby="`${fieldId}-lyrics-description`" />
-          <p :id="`${fieldId}-lyrics-description`" class="music-settings-description">公开 GitHub 仓库的 Contents API 目录地址，支持 ?ref=分支名。</p>
-        </div>
-        <RouterLink v-if="compact" class="music-settings-link" :to="{ name: 'settings' }" @click="emit('cancel')">前往统一设置 <ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
-      </div>
-      <div class="music-settings-footer">
-        <div class="music-settings-actions">
-          <button v-if="compact" class="button music-settings-cancel" type="button" @click="emit('cancel')">取消</button>
-          <button class="button button-primary" type="submit">{{ compact ? '保存设置' : '保存音乐设置' }}</button>
-        </div>
-        <p v-if="displayedFeedback" class="music-settings-feedback" :class="{ 'music-settings-feedback-error': feedbackIsError }" role="status" aria-live="polite">{{ displayedFeedback }}</p>
-      </div>
-    </form>
-  </section>
+    <div class="settings-row">
+      <label class="field-label" :for="`${fieldId}-rate`">播放倍速</label>
+      <AppSelect class="settings-choice" :id="`${fieldId}-rate`" v-model="draft.rate" :options="rates" />
+    </div>
+    <div class="settings-row">
+      <label class="field-label" :for="`${fieldId}-mode`">播放模式</label>
+      <AppSelect class="settings-choice" :id="`${fieldId}-mode`" v-model="draft.mode" :options="modes" />
+    </div>
+    <div class="music-settings-source">
+      <label class="field-label" :for="`${fieldId}-lyrics-api`">歌词源</label>
+      <AppInput :id="`${fieldId}-lyrics-api`" v-model="draft.lyricsApi" type="url" spellcheck="false" required :aria-describedby="`${fieldId}-lyrics-description`" />
+      <p :id="`${fieldId}-lyrics-description`" class="settings-description">公开 GitHub 仓库的 Contents API 目录地址，支持 ?ref=分支名。</p>
+    </div>
+  </SettingsForm>
 </template>
 
 <style scoped src="./MusicSettings.css"></style>

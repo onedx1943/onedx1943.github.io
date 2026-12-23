@@ -7,6 +7,10 @@
 .app-select-trigger:disabled { color: var(--color-muted); background: var(--color-soft); opacity: .65; }
 .app-select-trigger[data-placeholder] { color: var(--color-muted); }
 .app-select-chevron { color: var(--color-muted); transition: transform 150ms; }
+.settings-choice .app-select-trigger { justify-content: flex-end; gap: 10px; min-height: 44px; padding: 6px 2px 6px 8px; border-color: transparent; color: var(--color-text); background: transparent; font-size: 15px; font-weight: 500; text-align: right; }
+.settings-choice .app-select-trigger:hover:not(:disabled) { border-color: transparent; color: var(--color-accent); }
+.settings-choice .app-select-trigger:focus-visible, .settings-choice .app-select-trigger[data-state='open'] { border-color: var(--color-accent); }
+.settings-choice .app-select-chevron { color: inherit; }
 .app-select-trigger[data-state='open'] .app-select-chevron { transform: rotate(180deg); }
 .app-select-content { z-index: 30; min-width: max(100px, var(--reka-select-trigger-width)); max-width: calc(100vw - 24px); max-height: min(300px, var(--reka-select-content-available-height)); overflow: hidden; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)); }
 .app-select-item { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 37px; padding: 8px 10px; border-radius: 4px; font-size: 14px; line-height: 1.45; cursor: pointer; outline: none; user-select: none; overflow-wrap: anywhere; }
@@ -16,6 +20,8 @@
 .app-select-item[data-disabled] { color: var(--color-muted); opacity: .5; cursor: not-allowed; }
 .app-select-item-indicator { display: flex; flex-shrink: 0; }
 .app-select-scroll { display: grid; place-items: center; height: 20px; color: var(--color-muted); }
+.app-select-content:not(.is-reading *) { border-color: var(--glass-border); border-radius: 18px; }
+.app-select-content:not(.is-reading *) .app-select-item { border-radius: 12px; }
 .app-select.is-compact .app-select-trigger { justify-content: center; gap: 3px; min-height: 36px; padding: 6px; border-color: transparent; background: transparent; font-size: 13px; }
 .app-select.is-compact .app-select-trigger:hover { background: var(--color-soft); }
 .app-select.is-compact .app-select-chevron { width: 12px; height: 12px; }

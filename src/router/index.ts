@@ -2,18 +2,19 @@ import { createRouter, createWebHashHistory, START_LOCATION, type RouteLocationR
 import { closeBook } from '../services/bookOpening'
 
 const lastPageKey = 'onedx:v1:last-page'
-const mainPages = ['home', 'novels', 'music', 'settings']
+const mainPages = ['novels', 'music', 'settings']
 
 function startPage(): RouteLocationRaw {
-  if (router.currentRoute.value !== START_LOCATION) return { name: 'home' }
+  if (router.currentRoute.value !== START_LOCATION) return { name: 'novels' }
   try {
     const page = JSON.parse(localStorage.getItem(lastPageKey) || 'null')
+    if (page?.name === 'home') return { name: 'novels' }
     if (mainPages.includes(page?.name)) return { name: page.name }
     if (page?.name === 'novel-reader' && typeof page.bookId === 'string' && page.bookId) {
       return router.resolve({ name: page.name, params: { bookId: page.bookId } }).path
     }
   } catch { /* 存储不可用或记录损坏时仍可启动。 */ }
-  return { name: 'home' }
+  return { name: 'novels' }
 }
 
 export const router = createRouter({
@@ -22,15 +23,13 @@ export const router = createRouter({
     { path: '/', redirect: startPage },
     {
       path: '/app',
-      name: 'home',
-      component: () => import('../pages/HomePage.vue'),
-      meta: { title: '首页', breadcrumb: '我的空间' },
+      redirect: { name: 'novels' },
     },
     {
       path: '/app/novel',
       name: 'novels',
       component: () => import('../pages/NovelsPage.vue'),
-      meta: { title: '小说', breadcrumb: '小说 / 我的书架' },
+      meta: { title: '书架', breadcrumb: '我的书架' },
     },
     {
       path: '/app/novel/read/:bookId',
@@ -61,7 +60,7 @@ export const router = createRouter({
 })
 
 router.beforeResolve((to, from) => {
-  if (from.name === 'novel-reader' && (to.name === 'novels' || to.name === 'home')) {
+  if (from.name === 'novel-reader' && to.name === 'novels') {
     return closeBook(String(from.params.bookId))
   }
 })

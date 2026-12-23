@@ -1,0 +1,27 @@
+.settings-form { min-width: 0; }
+.settings-form :deep(.settings-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-height: 56px;
+  padding: 6px 3px;
+  border-bottom: 1px solid var(--color-border);
+}
+.settings-form :deep(.field-label) { margin: 0; font-size: 15px; font-weight: 550; }
+.settings-form :deep(.settings-row .field-label) { flex: none; }
+.settings-form :deep(.settings-choice) { flex: 1; }
+.settings-form :deep(.settings-description) { flex-basis: 100%; margin: 10px 0 0; color: var(--color-muted); font-size: 13px; line-height: 1.65; }
+.settings-form :deep(.settings-row .settings-description) { margin-top: 0; }
+.settings-form-footer { margin-top: 20px; }
+.settings-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.settings-feedback { margin-top: 10px; color: var(--color-accent); font-size: 13px; text-align: right; overflow-wrap: anywhere; }
+.settings-feedback.is-error { color: var(--color-danger); }
+.settings-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 14px; color: var(--color-accent); }
+.settings-link:hover { text-decoration: underline; }
+.settings-form.is-compact { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.is-compact .settings-form-body { flex: 1; min-height: 0; padding: 4px 4px 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.is-compact .settings-form-footer { flex-shrink: 0; margin-top: 0; padding: 16px 4px 0; border-top: 1px solid var(--color-border); }
+.is-compact .settings-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.is-compact .settings-actions .button { padding-inline: 8px; }

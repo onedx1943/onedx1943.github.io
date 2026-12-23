@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppSidebar from './AppSidebar.vue'
 import SpeechPlayer from '../player/SpeechPlayer.vue'
@@ -25,6 +25,10 @@ const { activePanel, closePanel } = usePlayerPanel()
 const { expanded, visible: nowPlayingVisible, close: closeNowPlaying, finishClose: finishNowPlayingClose } = useNowPlaying()
 const { immersive, exit: exitReadingMode } = useReadingMode()
 const { settings: readingSettings } = useReadingSettings()
+// 书架只显示音乐标签的播放状态，播放器本身继续运行。
+const showMusic = computed(() => !!music.track.value && (nowPlayingVisible.value || route.name !== 'novels'))
+const reading = computed(() => route.name === 'novel-reader' && !nowPlayingVisible.value)
+const hasSpeech = computed(() => player.book.value !== null)
 const narrowPanel = ref(false)
 const panelMedia = window.matchMedia('(max-width: 1099px)')
 function updatePanelLayout() { narrowPanel.value = panelMedia.matches }
@@ -67,7 +71,21 @@ function focusMainContent() {
 
 <template>
   <a class="skip-link" href="#main-content" @click.prevent="focusMainContent">跳至主要内容</a>
-  <div class="app-shell" :style="{ '--reader-background': readingSettings.bg_color }" :class="{ 'is-immersive': immersive, 'is-now-playing': nowPlayingVisible, 'is-music': route.name === 'music', 'is-reading': route.name === 'novel-reader' && !nowPlayingVisible, 'reading-dark': route.name === 'novel-reader' && !nowPlayingVisible && readingSettings.bg_color === '#181a1b', 'reading-light': route.name === 'novel-reader' && !nowPlayingVisible && readingSettings.bg_color !== '#181a1b', 'has-player': player.book.value !== null || music.track.value !== null, 'has-speech-player': player.book.value !== null, 'has-music-player': music.track.value !== null, 'has-both-players': player.book.value !== null && music.track.value !== null, 'has-player-panel': activePanel !== null }">
+  <div class="app-shell" :style="{ '--reader-background': readingSettings.bg_color }"
+    :class="{
+      'is-immersive': immersive,
+      'is-now-playing': nowPlayingVisible,
+      'is-music': route.name === 'music',
+      'is-shelf': route.name === 'novels',
+      'is-reading': reading,
+      'reading-dark': reading && readingSettings.bg_color === '#181a1b',
+      'reading-light': reading && readingSettings.bg_color !== '#181a1b',
+      'has-player': hasSpeech || showMusic,
+      'has-speech-player': hasSpeech,
+      'has-music-player': showMusic,
+      'has-both-players': hasSpeech && showMusic,
+      'has-player-panel': activePanel !== null,
+    }">
     <div class="ambient" aria-hidden="true"></div>
     <AppSidebar v-show="!immersive && route.name !== 'novel-reader' && !nowPlayingVisible" />
     <div v-show="!nowPlayingVisible" class="workspace" :inert="activePanel !== null && narrowPanel">
@@ -80,7 +98,7 @@ function focusMainContent() {
     </Transition>
     <div v-show="!immersive">
       <SpeechPlayer />
-      <MusicPlayer />
+      <MusicPlayer v-if="showMusic" />
     </div>
     <PlayerPanel />
   </div>

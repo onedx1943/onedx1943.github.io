@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Headphones, Pause, Play, RotateCcw, Settings, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
@@ -10,6 +10,7 @@ import SleepTimer from './SleepTimer.vue'
 const { state, book, segmentIndex, segmentCount, error, availabilityError, preparing, toggle, clear } = useSpeechPlayer()
 const { activePanel, togglePanel, closePanel } = usePlayerPanel()
 const bookInfo = computed(() => book.value ? getNovelDisplayInfo(book.value.title) : null)
+const failedCover = ref<string>()
 const playing = computed(() => state.value === 'playing')
 const actionLabel = computed(() => {
   if (state.value === 'playing') return '暂停听书'
@@ -42,9 +43,12 @@ function closePlayer() {
 </script>
 
 <template>
-  <footer v-if="book" class="speech-player" aria-label="听书播放器">
+  <footer v-if="book" class="speech-player glass-surface" aria-label="听书播放器">
     <div class="speech-player-track">
-      <span class="speech-player-art"><Headphones :size="21" :stroke-width="1.5" aria-hidden="true" /></span>
+      <span class="speech-player-art" aria-hidden="true">
+        <Headphones :size="21" :stroke-width="1.5" />
+        <img v-if="book.coverUrl && book.coverUrl !== failedCover" :src="book.coverUrl" alt="" @error="failedCover = book?.coverUrl" />
+      </span>
       <div class="speech-player-copy">
         <RouterLink class="speech-player-title" :to="{ name: 'novel-reader', params: { bookId: book.id } }" :title="bookInfo?.title">{{ bookInfo?.title }}</RouterLink>
         <p class="speech-player-detail" :title="bookInfo?.author ? `${bookInfo.author} · ${book.chapterTitle}` : book.chapterTitle">
@@ -55,7 +59,7 @@ function closePlayer() {
         <p v-if="status" class="speech-player-status" :class="{ 'speech-player-error': problem }" :title="status" role="status">{{ status }}</p>
       </div>
     </div>
-    <div class="speech-player-controls" aria-label="听书播放控制">
+    <div class="speech-player-controls" role="group" aria-label="听书播放控制">
       <button class="speech-player-toggle" type="button" :aria-label="actionLabel" :title="actionLabel" :aria-busy="state === 'loading'" :disabled="actionDisabled" @click="toggle">
         <Pause v-if="playing" :size="20" aria-hidden="true" />
         <RotateCcw v-else-if="state === 'ended' || state === 'error'" :size="20" aria-hidden="true" />

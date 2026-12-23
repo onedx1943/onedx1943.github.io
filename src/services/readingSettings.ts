@@ -12,13 +12,16 @@ export interface ReadingSettings {
   page_margin: number
 }
 
+const WARM_BACKGROUND = '#cebfaa'
+const LEAF_BACKGROUND = '#b7c8bb'
+
 export const READING_SETTINGS_STORAGE_KEY = 'onedx:v1:reading-settings'
 export const DEFAULT_READING_SETTINGS: ReadingSettings = {
   font_size: '18.7px',
   font_family: 'Noto Serif SC',
-  bg_color: '#fbf8f0',
+  bg_color: WARM_BACKGROUND,
   color: '#26221c',
-  day_bg: '#fbf8f0',
+  day_bg: WARM_BACKGROUND,
   mode: 'paged',
   animation: 'cover',
   line_height: 1.8,
@@ -62,8 +65,8 @@ export const READING_FONT_SIZE_OPTIONS = [
 ]
 export const READING_THEMES = [
   { value: 'legacy-light', label: '纯白', bg_color: '#ffffff', color: '#262626' },
-  { value: 'light', label: '暖白', bg_color: '#fbf8f0', color: '#26221c' },
-  { value: 'leaf', label: '浅绿', bg_color: '#e6efdf', color: '#252f26' },
+  { value: 'light', label: '暖白', bg_color: WARM_BACKGROUND, color: '#26221c' },
+  { value: 'leaf', label: '浅绿', bg_color: LEAF_BACKGROUND, color: '#252f26' },
   { value: 'dark', label: '夜间', bg_color: '#181a1b', color: '#c8c9cc' },
 ]
 export const READING_SPACING = [
@@ -97,6 +100,13 @@ export function isReadingSettings(value: unknown): value is ReadingSettings {
     && READING_SPACING.every(({ key, values }) => values.some(item => item === settings[key]))
 }
 
+function findSavedTheme(background: string | undefined) {
+  // 旧版按色值保存主题，日间配色和夜间切回的配色都需要兼容。
+  if (background === '#fbf8f0') background = WARM_BACKGROUND
+  if (background === '#e6efdf') background = LEAF_BACKGROUND
+  return READING_THEMES.find(theme => theme.bg_color === background)
+}
+
 export function loadReadingSettings(): LoadResult {
   let stored: string | null
   try {
@@ -111,14 +121,12 @@ export function loadReadingSettings(): LoadResult {
       // 旧记录只有字体、字号和配色，保留有效偏好并补齐新增项。
       const saved = value as Partial<ReadingSettings>
       const settings = { ...DEFAULT_READING_SETTINGS, font_size: value.font_size, font_family: value.font_family }
-      const theme = READING_THEMES.find(item => item.bg_color === saved.bg_color && item.color === saved.color)
-      if (theme) {
+      const theme = findSavedTheme(saved.bg_color)
+      if (theme && theme.color === saved.color) {
         settings.bg_color = theme.bg_color
         settings.color = theme.color
-        const day = theme.value === 'dark'
-          ? READING_THEMES.find(item => item.bg_color === saved.day_bg && item.value !== 'dark')
-          : theme
-        if (day) settings.day_bg = day.bg_color
+        const day = theme.value === 'dark' ? findSavedTheme(saved.day_bg) : theme
+        if (day && day.value !== 'dark') settings.day_bg = day.bg_color
       }
       if (saved.mode === 'scroll') settings.mode = saved.mode
       if (isReadingAnimation(saved.animation)) settings.animation = saved.animation

@@ -16,7 +16,7 @@ const entries = computed(() => props.books.flatMap(book => {
   if (book.lastReadAt === null) return []
   const time = times.value.get(book.id)
   return [{
-    book, title: getNovelDisplayInfo(book.title).title, lastRead: date.format(book.lastReadAt),
+    book, ...getNovelDisplayInfo(book.title), lastRead: date.format(book.lastReadAt),
     time: time?.importedAt === book.importedAt ? time : undefined,
   }]
 }))
@@ -64,9 +64,9 @@ onUnmounted(() => window.clearInterval(timer))
     </dl>
     <p class="history-note">仅统计本机时长。边听边看时只计入听书。</p>
     <ul class="history-books">
-      <li v-for="{ book, title, lastRead, time } in entries" :key="book.id">
+      <li v-for="{ book, title, author, lastRead, time } in entries" :key="book.id">
         <BookLink :book-id="book.id">
-          <BookCover :title="title" :book-id="book.id" :cover-url="book.coverUrl" />
+          <BookCover :title="title" :author="author" :book-id="book.id" :cover-url="book.coverUrl" />
           <div class="history-copy">
             <h3>{{ title }}</h3>
             <p>{{ lastRead }} · {{ book.finished ? '已读完' : '在读' }}</p>

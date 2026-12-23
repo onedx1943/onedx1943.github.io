@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useAttrs, type StyleValue } from 'vue'
+import { computed, ref, useAttrs, type StyleValue } from 'vue'
 import { Minus, Plus } from '@lucide/vue'
 
 defineOptions({ inheritAttrs: false })
@@ -14,6 +14,12 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 const attrs = useAttrs()
 const input = ref<HTMLInputElement | null>(null)
+const editing = ref(false)
+const displayValue = computed(() => {
+  if (Number.isNaN(props.modelValue)) return ''
+  if (!editing.value && props.step === 0.1 && Number.isInteger(props.modelValue)) return props.modelValue.toFixed(1)
+  return props.modelValue
+})
 
 function inputAttrs() {
   const forwarded = Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))
@@ -32,7 +38,6 @@ function adjust(direction: 1 | -1) {
   if (direction === 1) control.stepUp()
   else control.stepDown()
   control.dispatchEvent(new Event('input', { bubbles: true }))
-  control.focus()
 }
 
 defineExpose({ focus: (options?: FocusOptions) => input.value?.focus(options) })
@@ -40,9 +45,9 @@ defineExpose({ focus: (options?: FocusOptions) => input.value?.focus(options) })
 
 <template>
   <div class="app-number-input" :class="[attrs.class, { 'is-disabled': disabled, 'is-invalid': invalid }]" :style="attrs.style as StyleValue">
-    <button type="button" class="number-step" aria-label="减小数值" :disabled="disabled || (min !== undefined && modelValue <= min)" @click="adjust(-1)"><Minus :size="15" aria-hidden="true" /></button>
-    <input ref="input" v-bind="inputAttrs()" type="number" :value="Number.isNaN(modelValue) ? '' : modelValue" :min="min" :max="max" :step="step" :disabled="disabled" @input="update" />
-    <button type="button" class="number-step" aria-label="增大数值" :disabled="disabled || (max !== undefined && modelValue >= max)" @click="adjust(1)"><Plus :size="15" aria-hidden="true" /></button>
+    <button type="button" class="number-step" aria-label="减小数值" :disabled="disabled || (min !== undefined && modelValue <= min)" @click="adjust(-1)"><Minus :size="18" aria-hidden="true" /></button>
+    <input ref="input" v-bind="inputAttrs()" type="number" :value="displayValue" :min="min" :max="max" :step="step" :disabled="disabled" @focus="editing = true" @blur="editing = false" @input="update" />
+    <button type="button" class="number-step" aria-label="增大数值" :disabled="disabled || (max !== undefined && modelValue >= max)" @click="adjust(1)"><Plus :size="18" aria-hidden="true" /></button>
   </div>
 </template>
 

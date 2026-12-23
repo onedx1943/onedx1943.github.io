@@ -5,6 +5,9 @@
 .app-input.is-search { min-height: 36px; border-color: transparent; border-radius: 20px; background: var(--color-soft); }
 .app-input.is-search input { min-height: 34px; padding-block: 6px; font-size: 13px; }
 .app-input.is-search > svg { color: var(--color-muted); }
+.app-input:where(:not(.is-reading *)) { box-shadow: none; }
+.app-input.is-search:where(:not(.is-reading *)) { background: color-mix(in srgb, var(--color-text) 7%, transparent); border-radius: 999px; padding-inline: 15px; }
+.app-input.is-search:where(:not(.is-reading *)) input { min-height: 40px; font-size: 15px; }
 .app-input input::-webkit-search-cancel-button, .app-input input::-webkit-search-decoration { appearance: none; }
 .input-clear { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; margin-right: -5px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
 .input-clear:hover { color: var(--color-text); background: var(--color-hover); }

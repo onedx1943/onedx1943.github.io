@@ -1,5 +1,6 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { getNovel, markNovelFinished, NOVEL_CONTENTS_CLEARED_EVENT, updateNovelProgress } from '../services/novelStorage'
+import { getReadingProgress } from '../services/readerLayout'
 import type { StoredNovel } from '../types/novel'
 import { useSpeechPlayer } from './useSpeechPlayer'
 
@@ -51,13 +52,14 @@ export function useNovelReader(bookId: () => string, onMissing: () => void) {
     if (!value || !value.chapters.length || listening.value) return
     const { book } = value
     const chapter = value.chapters[book.chapterIndex]!
+    book.progress = getReadingProgress(value.chapters, book)
     const current = ++write
     saving.value = true
     saveError.value = ''
     try {
       await updateNovelProgress(book.id, book.chapterIndex, chapter.title, {
         importedAt: book.importedAt, contentRevision: book.contentRevision, offset: book.offset,
-        listening: book.listening, content: chapter.content,
+        progress: book.progress, listening: book.listening, content: chapter.content,
       })
     } catch (cause) {
       if (current === write && value === novel.value && !(cause instanceof DOMException && cause.name === 'AbortError')) {

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Headphones, List, Moon, Music2, Pause, Play, RotateCcw, SlidersHorizontal, Sun, X } from '@lucide/vue'
+import { Bookmark, ChevronLeft, ChevronRight, Headphones, List, Moon, Music2, Pause, Play, RotateCcw, Settings, Sun, X } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { getMusicDisplayInfo } from '../../services/musicDisplay'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import type { NovelBook, NovelChapter } from '../../types/novel'
+import IconButton from '../common/IconButton.vue'
 import ReadingSettings from '../settings/ReadingSettings.vue'
+import ReaderBookMenu from './ReaderBookMenu.vue'
 import ReaderNavigation from './ReaderNavigation.vue'
 import SleepTimer from '../player/SleepTimer.vue'
 
@@ -30,6 +32,7 @@ const emit = defineEmits<{
   follow: []
   listenHere: []
   listeningSettings: []
+  remove: []
 }>()
 const dialog = ref<HTMLDialogElement | null>(null)
 const sheet = ref<HTMLElement | null>(null)
@@ -98,13 +101,16 @@ onBeforeUnmount(() => dialog.value?.close())
   <Transition name="reader-menu" appear @after-leave="finishClose">
     <dialog v-show="visible" ref="dialog" class="mobile-reader-menu" :inert="!visible" aria-label="阅读菜单" @cancel.prevent="pane === 'menu' ? visible = false : show('menu')" @keydown.stop @click.stop @pointerdown.stop @pointerup.stop>
       <header class="reader-menu-heading">
-        <RouterLink :to="{ name: 'novels' }" aria-label="返回书架"><ArrowLeft :size="22" aria-hidden="true" /></RouterLink>
+        <RouterLink class="reader-menu-back glass-surface" :to="{ name: 'novels' }" aria-label="返回书架"><ChevronLeft :size="24" aria-hidden="true" /></RouterLink>
         <h2>{{ title }}</h2>
-        <button type="button" aria-label="听书设置" aria-controls="player-panel" @click="openListeningSettings"><SlidersHorizontal :size="21" aria-hidden="true" /></button>
+        <div class="reader-menu-options glass-surface">
+          <IconButton plain label="听书设置" aria-controls="player-panel" @click="openListeningSettings"><Settings :size="23" aria-hidden="true" /></IconButton>
+          <ReaderBookMenu :book="book" @remove="emit('remove')" />
+        </div>
       </header>
       <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="visible = false" />
       <Transition name="reader-pane" @before-leave="el => el.setAttribute('inert', '')">
-        <div :key="pane" ref="sheet" class="reader-sheet" :class="{ 'is-settings': pane === 'settings', 'is-submenu': pane !== 'menu' }">
+        <div :key="pane" ref="sheet" class="reader-sheet glass-surface" :class="{ 'is-settings': pane === 'settings', 'is-submenu': pane !== 'menu' }">
           <section v-if="pane === 'catalog' || pane === 'bookmarks'" class="reader-menu-catalog" aria-label="书内导航">
             <div class="catalog-heading">
               <h3>{{ chapters[book.chapterIndex].title }}</h3>
@@ -119,10 +125,10 @@ onBeforeUnmount(() => dialog.value?.close())
             <div v-if="track" class="menu-audio">
               <Music2 :size="17" aria-hidden="true" />
               <span class="menu-audio-title">{{ getMusicDisplayInfo(track).title }}</span>
-              <button type="button" :disabled="musicState === 'loading'" :aria-label="musicState === 'playing' ? '暂停音乐' : '播放音乐'" @click="toggleMusic">
+              <IconButton plain :disabled="musicState === 'loading'" :label="musicState === 'playing' ? '暂停音乐' : '播放音乐'" @click="toggleMusic">
                 <Pause v-if="musicState === 'playing'" :size="18" aria-hidden="true" />
                 <Play v-else :size="18" aria-hidden="true" />
-              </button>
+              </IconButton>
             </div>
             <div v-if="problem" class="menu-audio">
               <p class="menu-error" role="status">{{ problem }}</p>
@@ -135,7 +141,7 @@ onBeforeUnmount(() => dialog.value?.close())
                 <button type="button" @click="emit('follow'); visible = false">回到朗读处</button>
                 <button type="button" :disabled="!!availabilityError" @click="emit('listenHere'); visible = false">从这里听</button>
               </template>
-              <button type="button" aria-label="关闭听书" @click="emit('stopSpeech')"><X :size="19" aria-hidden="true" /></button>
+              <IconButton plain label="关闭听书" @click="emit('stopSpeech')"><X :size="19" aria-hidden="true" /></IconButton>
             </div>
             <SleepTimer v-if="listening" />
             <div class="menu-chapters">

@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId, watch } from 'vue'
-import { ArrowUpRight, AudioLines, Smartphone } from '@lucide/vue'
-import { RouterLink } from 'vue-router'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { useVoicePack } from '../../composables/useVoicePack'
 import { isTinyVoice, tinyVoices, type ListeningSettings } from '../../services/listeningSettings'
 import AppSelect from '../common/AppSelect.vue'
 import AppNumberInput from '../common/AppNumberInput.vue'
+import SettingsForm from './SettingsForm.vue'
 import TinyVoiceSettings from './TinyVoiceSettings.vue'
 
 const props = defineProps<{ compact?: boolean }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
 const fieldId = useId()
-const { supported, voices, settings, settingsError, saveSettings } = useSpeechPlayer()
+const { supported, voices, settings, settingsError, saveSettings, state } = useSpeechPlayer()
 const pack = useVoicePack()
 const tiny = ref(isTinyVoice(settings.value.voiceURI))
 const voicePanel = ref<InstanceType<typeof TinyVoiceSettings>>()
@@ -25,14 +24,17 @@ const systemDraft = reactive(createDraft(settings.value, false))
 const tinyDraft = reactive(createDraft(settings.value, true))
 const draft = computed(() => tiny.value ? tinyDraft : systemDraft)
 const canSave = computed(() => tiny.value ? pack.state.value === 'ready' : supported.value)
-const rateRange = computed(() => tiny.value ? '0.7–1.5' : '0.1–10')
+const numberFields = computed(() => [
+  { key: 'rate', label: '语速', min: tiny.value ? 0.7 : 0.1, max: tiny.value ? 1.5 : 10 },
+  { key: 'pitch', label: '音高', min: 0, max: 2 },
+] as const)
 const feedback = ref('')
 const isError = ref(false)
 const unavailableVoice = computed(() => (
   systemDraft.voiceURI !== '' && !voices.value.some((voice) => voice.voiceURI === systemDraft.voiceURI)
 ))
 const voiceOptions = computed(() => [
-  { value: '', label: '首个可用的本机中文语音' },
+  { value: '', label: '自动选择中文人声' },
   ...(unavailableVoice.value ? [{ value: systemDraft.voiceURI, label: '已保存的人声（当前不可用）', disabled: true }] : []),
   ...voices.value.map(voice => ({ value: voice.voiceURI, label: `${voice.name} · ${voice.lang}` })),
 ])
@@ -70,100 +72,52 @@ function save() {
 </script>
 
 <template>
-  <section class="listening-panel" :class="{ 'is-compact': compact }" :aria-labelledby="compact ? undefined : `${fieldId}-heading`" :aria-label="compact ? '听书设置' : undefined">
-    <div v-if="!compact" class="listening-heading-row">
-      <div class="listening-heading-icon"><AudioLines :size="19" aria-hidden="true" /></div>
-      <div class="listening-heading-copy">
-        <h2 :id="`${fieldId}-heading`">听书设置</h2>
-        <p>选择人声、语速和音高。</p>
-      </div>
+  <SettingsForm label="听书设置" hash="#settings-listening" :compact="compact"
+    :disabled="!canSave" :feedback="displayedFeedback" :error="feedbackIsError"
+    @save="save" @cancel="emit('cancel')">
+    <div class="listening-source" role="group" aria-label="人声来源">
+      <button type="button" :aria-pressed="!tiny" @click="tiny = false">系统语音</button>
+      <button type="button" :aria-pressed="tiny" @click="tiny = true">内置 TinyVoca</button>
+    </div>
+    <p v-if="!tiny && (!supported || !voices.length)" class="settings-description" role="status">
+      {{ supported ? '暂未检测到本机中文语音。' : '当前浏览器不支持系统语音。' }}
+      {{ pack.supported ? '可切换至内置 TinyVoca，下载普通话语音包。' : '请检查系统语音或更换浏览器。' }}
+    </p>
+
+    <TinyVoiceSettings v-if="tiny" ref="voicePanel" :draft="tinyDraft" @select="tinyDraft.voiceURI = $event" />
+    <div v-else class="settings-row">
+      <label class="field-label" :for="`${fieldId}-voice`">朗读人声</label>
+      <AppSelect
+        :id="`${fieldId}-voice`"
+        v-model="systemDraft.voiceURI"
+        class="settings-choice"
+        :options="voiceOptions"
+        :disabled="!supported"
+        :aria-describedby="unavailableVoice ? `${fieldId}-voice-description` : undefined"
+      />
+      <p v-if="unavailableVoice" :id="`${fieldId}-voice-description`" class="settings-description">
+        此人声不可用，请重新选择后保存。
+      </p>
     </div>
 
-    <form class="listening-form" @submit.prevent="save">
-      <div class="listening-form-body" :class="{ 'using-tiny': tiny }">
-        <div class="listening-source" role="group" aria-label="人声来源">
-          <button type="button" :aria-pressed="!tiny" @click="tiny = false">
-            <Smartphone :size="16" aria-hidden="true" />系统语音
-          </button>
-          <button type="button" :aria-pressed="tiny" @click="tiny = true">
-            <AudioLines :size="16" aria-hidden="true" />内置 TinyVoca
-          </button>
-        </div>
-        <p v-if="!tiny && (!supported || !voices.length)" class="listening-availability" role="status">
-          {{ supported ? '暂未检测到本机中文语音。' : '当前浏览器不支持系统语音。' }}
-          {{ pack.supported ? '可切换至内置 TinyVoca，下载普通话语音包。' : '请检查系统语音设置或更换浏览器。' }}
-        </p>
-
-        <TinyVoiceSettings v-if="tiny" ref="voicePanel" :draft="tinyDraft" @select="tinyDraft.voiceURI = $event" />
-        <div v-else class="listening-voice-field">
-          <label class="field-label" :for="`${fieldId}-voice`">朗读人声</label>
-          <AppSelect
-            :id="`${fieldId}-voice`"
-            v-model="systemDraft.voiceURI"
-            :options="voiceOptions"
-            :disabled="!supported"
-            :aria-describedby="unavailableVoice ? `${fieldId}-voice-description` : undefined"
-          />
-          <p v-if="unavailableVoice" :id="`${fieldId}-voice-description`" class="listening-description">
-            已保存的人声在此浏览器中不可用，请重新选择后保存。
-          </p>
-        </div>
-
-        <div class="listening-number-fields">
-          <div>
-            <label class="field-label" :for="`${fieldId}-rate`">语速</label>
-            <div class="listening-number-row">
-              <AppNumberInput
-                :id="`${fieldId}-rate`"
-                v-model="draft.rate"
-                class="listening-number-control"
-                :min="tiny ? 0.7 : 0.1"
-                :max="tiny ? 1.5 : 10"
-                :step="0.1"
-                required
-                :disabled="tiny ? !pack.supported : !supported"
-                :aria-describedby="`${fieldId}-rate-description`"
-              />
-              <p :id="`${fieldId}-rate-description`" class="listening-description">{{ compact ? rateRange : `范围 ${rateRange}，正常语速为 1。` }}</p>
-            </div>
-          </div>
-          <div>
-            <label class="field-label" :for="`${fieldId}-pitch`">音高</label>
-            <div class="listening-number-row">
-              <AppNumberInput
-                :id="`${fieldId}-pitch`"
-                v-model="draft.pitch"
-                class="listening-number-control"
-                :min="0"
-                :max="2"
-                :step="0.1"
-                required
-                :disabled="tiny ? !pack.supported : !supported"
-                :aria-describedby="`${fieldId}-pitch-description`"
-              />
-              <p :id="`${fieldId}-pitch-description`" class="listening-description">{{ compact ? '0–2' : '范围 0–2，正常音高为 1。' }}</p>
-            </div>
-          </div>
-        </div>
-
-        <p class="listening-description listening-save-description">播放中保存后，将重读当前片段。</p>
-        <RouterLink v-if="compact" class="listening-settings-link" :to="{ name: 'settings' }" @click="emit('cancel')">前往统一设置 <ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
+    <div v-for="field in numberFields" :key="field.key" class="settings-row">
+      <label class="field-label" :for="`${fieldId}-${field.key}`">{{ field.label }}</label>
+      <div class="listening-number-row" role="group" :aria-label="field.label">
+        <AppNumberInput
+          :id="`${fieldId}-${field.key}`"
+          v-model="draft[field.key]"
+          :min="field.min"
+          :max="field.max"
+          :step="0.1"
+          required
+          :disabled="tiny ? !pack.supported : !supported"
+          :aria-describedby="`${fieldId}-${field.key}-description`"
+        />
+        <span :id="`${fieldId}-${field.key}-description`" class="listening-range">范围 {{ field.min }}–{{ field.max }}</span>
       </div>
-      <div class="listening-form-footer">
-        <div class="listening-actions">
-          <button v-if="compact" class="button listening-cancel" type="button" @click="emit('cancel')">取消</button>
-          <button class="button button-primary" type="submit" :disabled="!canSave">{{ compact ? '保存设置' : '保存听书设置' }}</button>
-        </div>
-        <p
-          v-if="displayedFeedback"
-          class="listening-feedback"
-          :class="{ 'listening-feedback-error': feedbackIsError }"
-          role="status"
-          aria-live="polite"
-        >{{ displayedFeedback }}</p>
-      </div>
-    </form>
-  </section>
+    </div>
+    <p v-if="state === 'playing'" class="settings-description">保存更改后将重读当前片段。</p>
+  </SettingsForm>
 </template>
 
 <style scoped src="./ListeningSettings.css"></style>

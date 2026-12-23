@@ -1,64 +1,41 @@
 .app-dialog {
-  width: min(680px, calc(100% - 40px));
-  max-height: calc(100dvh - 48px);
-  padding: 32px;
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px);
+  padding: clamp(18px, 4vw, 28px);
   border: 1px solid var(--glass-border);
-  border-radius: 28px;
+  border-radius: var(--radius-panel);
   background: var(--glass-thick);
-  backdrop-filter: blur(44px) saturate(190%);
+  backdrop-filter: blur(var(--glass-blur));
   color: var(--color-text);
-  box-shadow: var(--glass-shadow), 0 50px 120px -40px rgb(7 13 11 / 50%);
+  box-shadow: var(--glass-shadow), 0 28px 70px -30px rgb(7 16 26 / 31%);
+  overscroll-behavior: contain;
 }
 
 .app-dialog::backdrop {
-  background: rgb(19 35 27 / 26%);
-  backdrop-filter: blur(9px);
+  background: rgb(16 30 44 / 23%);
+  backdrop-filter: blur(4px);
 }
 
 .dialog-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 26px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--color-border);
+  gap: 16px;
+  margin: -6px -6px 18px 0;
 }
 
 .dialog-heading h2 {
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -.5px;
+  font-family: var(--font-display);
+  font-size: clamp(21px, 3vw, 24px);
+  font-weight: 700;
 }
 
-.dialog-close {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 50%;
-  color: var(--color-muted);
-  background: var(--color-soft);
+@media (prefers-reduced-motion: no-preference) {
+  .app-dialog[open] { animation: reveal-dialog var(--motion-panel); }
+  .app-dialog[open]::backdrop { animation: dim-backdrop var(--motion-press); }
 }
-
-.dialog-close:hover:not(:disabled) {
-  color: var(--color-text);
-  background: var(--color-hover);
+@media (prefers-reduced-transparency: reduce) {
+  .app-dialog::backdrop { backdrop-filter: none; }
 }
-
-.dialog-close:disabled {
-  opacity: .5;
-}
-
-@media (max-width: 480px) {
-  .app-dialog {
-    width: calc(100% - 24px);
-    padding: 22px;
-  }
-
-  .dialog-heading h2 {
-    font-size: 21px;
-  }
-}
+@keyframes reveal-dialog { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes dim-backdrop { from { opacity: 0; } }

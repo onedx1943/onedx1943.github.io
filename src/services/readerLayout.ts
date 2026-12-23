@@ -1,4 +1,4 @@
-import type { NovelChapter } from '../types/novel'
+import type { NovelBook, NovelChapter } from '../types/novel'
 
 export interface TextSpan { start: number; end: number }
 
@@ -18,10 +18,23 @@ export function paragraphs(content: string) {
   return result
 }
 
-export function chapterStarts(chapters: NovelChapter[]) {
+// 每次导入或恢复都会得到新的章节数组，翻页和朗读片段切换只需查一次索引。
+const chapterOffsets = new WeakMap<NovelChapter[], number[]>()
+
+function chapterStarts(chapters: NovelChapter[]) {
+  const cached = chapterOffsets.get(chapters)
+  if (cached) return cached
   const starts = [0]
   for (const chapter of chapters) starts.push(starts[starts.length - 1] + chapter.content.length)
+  chapterOffsets.set(chapters, starts)
   return starts
+}
+
+export function getReadingProgress(chapters: NovelChapter[], book: Pick<NovelBook, 'chapterIndex' | 'offset'>): number {
+  const starts = chapterStarts(chapters)
+  const total = starts[chapters.length]
+  const read = starts[book.chapterIndex] + Math.max(0, book.offset ?? -1)
+  return total ? Math.min(100, Math.round(read / total * 1000) / 10) : 0
 }
 
 function lowerBound(length: number, matches: (index: number) => boolean) {

@@ -1,28 +1,41 @@
 <script setup lang="ts">
-import { BookOpen, Headphones, House, Settings2 } from '@lucide/vue'
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { BookOpen, Headphones, Settings } from '@lucide/vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useMusicPlayer } from '../../composables/useMusicPlayer'
+import PlayingIndicator from '../music/PlayingIndicator.vue'
 
+const route = useRoute()
+const { state } = useMusicPlayer()
 const navigation = [
-  { name: 'home', label: '首页', icon: House },
   { name: 'novels', label: '书架', icon: BookOpen },
   { name: 'music', label: '音乐', icon: Headphones },
-  { name: 'settings', label: '设置', icon: Settings2 },
+  { name: 'settings', label: '设置', icon: Settings },
 ]
+const selected = computed(() => navigation.findIndex(item => item.name === route.name))
 </script>
 
 <template>
-  <header class="app-header">
-    <RouterLink :to="{ name: 'home' }" class="brand" aria-label="onedx 首页">
-      onedx<span aria-hidden="true">.</span>
-    </RouterLink>
-    <nav class="navigation" aria-label="主导航">
-      <RouterLink v-for="item in navigation" :key="item.name" :to="{ name: item.name }" class="navigation-link" :class="{ 'mobile-settings': item.name === 'settings' }" exact-active-class="is-active">
-        <component :is="item.icon" :size="19" :stroke-width="1.6" aria-hidden="true" />
-        <span>{{ item.label }}</span>
+  <div class="site-navigation">
+    <header class="app-header" :class="{ 'nav-only': route.name !== 'novels' }">
+      <RouterLink :to="{ name: 'novels' }" class="brand" aria-label="onedx 书架">
+        <img src="/icons/onedx-192.png" width="46" height="46" alt="" />onedx
+      </RouterLink>
+      <div id="shelf-actions"></div>
+    </header>
+    <nav class="navigation glass-surface" aria-label="主导航" :style="{ '--active-tab': selected }">
+      <span v-if="selected >= 0" class="selection" aria-hidden="true"></span>
+      <RouterLink v-for="item in navigation" :key="item.name" :to="{ name: item.name }"
+        class="navigation-link" exact-active-class="is-active"
+        :aria-label="item.name === 'music' && state === 'playing' ? '音乐，正在播放' : item.label">
+        <span class="nav-icon">
+          <component :is="item.icon" :size="23" :stroke-width="1.85" aria-hidden="true" />
+          <PlayingIndicator v-if="item.name === 'music' && state === 'playing'" />
+        </span>
+        {{ item.label }}
       </RouterLink>
     </nav>
-    <RouterLink :to="{ name: 'settings' }" class="navigation-settings" exact-active-class="is-active" aria-label="设置" title="设置"><Settings2 :size="20" :stroke-width="1.6" aria-hidden="true" /></RouterLink>
-  </header>
+  </div>
 </template>
 
 <style scoped src="./AppSidebar.css"></style>

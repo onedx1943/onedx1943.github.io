@@ -1,0 +1,8 @@
+.reader-book-menu :deep(.action-menu-trigger) { width: 44px; height: 44px; color: var(--color-text); }
+.reader-book-menu :deep(.action-menu-trigger svg) { width: 23px; height: 23px; }
+.reader-book-menu :deep(.action-menu-content) { width: min(222px, calc(100vw - 32px)); padding: 6px 9px; border-radius: 22px; }
+.reader-book-summary { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: center; padding: 9px 7px 12px; border-bottom: 1px solid var(--color-border); }
+.reader-book-summary strong, .reader-book-summary span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.reader-book-summary strong { font: 600 18px/1.4 var(--font-reading); }
+.reader-book-summary span { margin-top: 4px; color: var(--color-muted); font-size: 14px; -webkit-line-clamp: 1; }
+.reader-book-menu .reader-remove-book { justify-content: space-between; min-height: 44px; margin-top: 4px; padding: 0 7px; color: var(--color-danger); font-size: 16px; }

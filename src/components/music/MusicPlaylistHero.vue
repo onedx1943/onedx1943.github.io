@@ -1,29 +1,36 @@
 <script setup lang="ts">
-import { Download, ListChecks, Play, RefreshCw, Trash2, X } from '@lucide/vue'
+import { ChevronLeft, Download, ListChecks, Play, RefreshCw, Trash2, X } from '@lucide/vue'
+import { RouterLink } from 'vue-router'
 import AppActionMenu from '../common/AppActionMenu.vue'
+import IconButton from '../common/IconButton.vue'
 import MusicArtwork from './MusicArtwork.vue'
 
-defineProps<{ title: string; count: number; kind: 'local' | 'github' | 'cache'; syncing: boolean; busy: boolean; syncDisabled: boolean; artwork?: string }>()
-defineEmits<{ play: []; sync: []; cancelSync: []; remove: []; batch: [] }>()
+defineProps<{ title: string; count: number; kind: 'local' | 'github' | 'cache'; syncing: boolean; busy: boolean; syncDisabled: boolean; artwork?: string; cachedBytes: number }>()
+defineEmits<{ back: []; play: []; sync: []; cancelSync: []; remove: []; batch: [] }>()
 </script>
 
 <template>
-  <header class="playlist-hero" :class="`playlist-hero-${kind}`">
-    <div class="playlist-cover-wrap"><div v-if="kind === 'cache'" class="playlist-cache-cover"><Download :size="58" aria-hidden="true" /></div><MusicArtwork v-else class="playlist-cover" :src="artwork" /><span class="playlist-cover-badge">{{ kind === 'cache' ? 'OFFLINE' : kind === 'github' ? 'GITHUB' : 'LOCAL' }}</span></div>
-    <div class="playlist-info">
-      <p class="playlist-kind">{{ kind === 'cache' ? '离线音乐 · OFFLINE' : kind === 'github' ? '收藏的歌单 · GITHUB PLAYLIST' : '我的歌单 · LOCAL PLAYLIST' }}</p>
-      <h2 :title="title">{{ title }}</h2>
-      <p class="playlist-count">{{ count }} 首歌曲</p>
-      <div class="playlist-actions">
-        <button type="button" class="button button-primary playlist-play" :disabled="!count" @click="$emit('play')"><Play :size="18" fill="currentColor" aria-hidden="true" />播放全部</button>
+  <header class="playlist-hero">
+    <div class="playlist-actions">
+      <IconButton label="返回歌单列表" @click="$emit('back')"><ChevronLeft :size="23" aria-hidden="true" /></IconButton>
+      <RouterLink v-if="kind === 'cache'" :to="{ name: 'settings', hash: '#settings-cache' }">管理缓存</RouterLink>
+      <AppActionMenu v-else class="playlist-menu glass-surface" label="更多歌单操作">
         <template v-if="kind === 'github'">
-          <button v-if="syncing" type="button" class="button playlist-secondary" @click="$emit('cancelSync')"><X :size="18" aria-hidden="true" />取消同步</button>
-          <button v-else type="button" class="button playlist-secondary" :disabled="syncDisabled" @click="$emit('sync')"><RefreshCw :size="19" aria-hidden="true" />同步歌单</button>
+          <button v-if="syncing" type="button" @click="$emit('cancelSync')"><X :size="17" aria-hidden="true" />取消同步</button>
+          <button v-else type="button" :disabled="syncDisabled" @click="$emit('sync')"><RefreshCw :size="17" aria-hidden="true" />同步歌单</button>
         </template>
-        <button v-if="kind !== 'cache'" type="button" class="button playlist-secondary" :disabled="busy || syncing || !count" @click="$emit('batch')"><ListChecks :size="18" aria-hidden="true" />批量操作</button>
-        <AppActionMenu v-if="kind !== 'cache'" label="更多歌单操作">
-          <button type="button" class="playlist-remove" :disabled="busy || syncing" @click="$emit('remove')"><Trash2 :size="16" aria-hidden="true" />删除歌单</button>
-        </AppActionMenu>
+        <button type="button" :disabled="busy || syncing || !count" @click="$emit('batch')"><ListChecks :size="17" aria-hidden="true" />批量操作</button>
+        <button type="button" class="playlist-remove" :disabled="busy || syncing" @click="$emit('remove')"><Trash2 :size="17" aria-hidden="true" />删除歌单</button>
+      </AppActionMenu>
+    </div>
+    <div class="playlist-summary">
+      <div v-if="kind === 'cache'" class="playlist-cover playlist-cache-cover"><Download :size="40" aria-hidden="true" /></div>
+      <MusicArtwork v-else class="playlist-cover" :src="artwork" :bamboo="kind === 'github'" />
+      <div class="playlist-info">
+        <h1 :title="title">{{ title }}</h1>
+        <p v-if="kind === 'cache'">{{ count }} 首 · {{ (cachedBytes / 1024 / 1024).toFixed(1) }} MB</p>
+        <p v-else>{{ kind === 'github' ? 'GitHub' : '本地' }} · {{ count }} 首</p>
+        <button type="button" class="button button-primary" :disabled="!count" @click="$emit('play')"><Play :size="16" fill="currentColor" aria-hidden="true" />播放全部</button>
       </div>
     </div>
   </header>

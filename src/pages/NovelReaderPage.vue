@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import NovelReader from '../components/novels/NovelReader.vue'
 import NovelRestore from '../components/novels/NovelRestore.vue'
@@ -22,6 +22,14 @@ function onRestored(positionLost: boolean) {
   restoredAtStart.value = positionLost
   void load()
 }
+
+async function onRemoved(id: string) {
+  if (novel.value?.book.id !== id) return
+  // 先卸载正文与封面，避免写回已移除的书或向不存在的封面合书。
+  novel.value = null
+  await nextTick()
+  await router.replace({ name: 'novels' })
+}
 </script>
 
 <template>
@@ -30,7 +38,7 @@ function onRestored(positionLost: boolean) {
   <NovelRestore v-else-if="novel && !novel.chapters.length" :book="novel.book" @restored="onRestored" />
   <NovelReader v-else-if="novel" :book="novel.book" :chapters="novel.chapters" :saving="saving" :save-error="saveError"
     :following="following" :restored-at-start="restoredAtStart" @move="move" @follow="follow" @retry-save="retrySave"
-    @finish="finish" @dismiss-restore="restoredAtStart = false" />
+    @finish="finish" @removed="onRemoved" @dismiss-restore="restoredAtStart = false" />
 </template>
 
 <style scoped src="./NovelReaderPage.css"></style>

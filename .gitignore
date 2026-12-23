@@ -11,6 +11,7 @@ npm-debug.log*
 .design-profile/
 .screens-profile/
 .reader-profile/
-design/
+design/*
+!design/UI_STYLE_GUIDE.md
 screenshots/
 *.log

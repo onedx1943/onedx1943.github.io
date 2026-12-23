@@ -18,6 +18,8 @@ export interface NovelBook {
   contentRevision?: number
   lastReadAt: number | null
   finished?: boolean
+  /** 续读或续听位置占全书正文的百分比，旧书可能尚未计算。 */
+  progress?: number
   chapterIndex: number
   chapterCount: number
   chapterTitle: string

@@ -10,7 +10,7 @@ defineEmits<{ click: [] }>()
 const { collectedTrackIds, busy, loading } = useMusicLibrary()
 const collected = computed(() => !!props.track && collectedTrackIds.value.has(props.track.id))
 const action = computed(() => collected.value ? '取消收藏' : '收藏')
-const label = computed(() => props.track ? `${action.value} ${getMusicDisplayInfo(props.track.title).title}` : action.value)
+const label = computed(() => props.track ? `${action.value} ${getMusicDisplayInfo(props.track).title}` : action.value)
 </script>
 
 <template>

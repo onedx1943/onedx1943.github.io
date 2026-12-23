@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue'
-import { CircleAlert, Headphones, Pause, Play, RotateCcw, Settings2, X } from '@lucide/vue'
+import { CircleAlert, Headphones, Pause, Play, RotateCcw, Settings, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import type { StoredNovel } from '../../types/novel'
+import IconButton from '../common/IconButton.vue'
 import SleepTimer from '../player/SleepTimer.vue'
 
 const props = defineProps<{ novel: StoredNovel; disabled?: boolean; detached?: boolean }>()
@@ -45,6 +46,7 @@ function closePanel() {
 
 function onEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented || !panelOpen.value) return
+  if (document.querySelector('dialog:modal, [popover]:popover-open, [data-app-select-content]')) return
   event.preventDefault()
   closePanel()
 }
@@ -85,9 +87,9 @@ function handleAction() {
       <div v-show="panelOpen" :id="panelId" class="novel-listening-panel" :inert="!panelOpen">
         <div class="novel-listening-heading">
           <h2>听书</h2>
-          <button class="button novel-listening-close" type="button" aria-label="关闭听书控制" @click="closePanel">
+          <IconButton plain label="关闭听书控制" @click="closePanel">
             <X :size="18" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
         <SleepTimer v-if="active" />
         <p :id="descriptionId" class="novel-listening-description" :class="{ 'novel-listening-error': message }" role="status">{{ description }}</p>
@@ -110,7 +112,7 @@ function handleAction() {
             {{ actionLabel }}
           </button>
           <button class="button novel-listening-settings" type="button" aria-label="打开听书设置" :aria-expanded="activePanel === 'listening-settings'" aria-controls="player-panel" @click="openSettings">
-            <Settings2 :size="16" aria-hidden="true" />听书设置
+            <Settings :size="16" aria-hidden="true" />听书设置
           </button>
         </div>
       </div>
