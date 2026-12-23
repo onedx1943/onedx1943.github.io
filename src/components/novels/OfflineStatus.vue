@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { CircleCheck, WifiOff } from '@lucide/vue'
-import { prepareOffline, shellRevision, shellState, useOffline } from '../../composables/useOffline'
+import { prepareOffline, shellState, useOffline } from '../../composables/useOffline'
 
 const production = import.meta.env.PROD
+const commit = import.meta.env.BUILD_COMMIT
 const offline = useOffline()
 </script>
 
@@ -10,9 +11,9 @@ const offline = useOffline()
   <div v-if="production" class="offline-status" role="status">
     <WifiOff v-if="offline" :size="14" aria-hidden="true" />
     <CircleCheck v-else-if="shellState === 'ready'" :size="14" aria-hidden="true" />
-    <span v-if="shellState === 'ready'" :title="'离线版本 ' + shellRevision">
+    <span v-if="shellState === 'ready'" :title="commit ? '离线版本 ' + commit : undefined">
       {{ offline ? '当前离线，可阅读已保存正文' : '已可离线启动' }}
-      <small>{{ shellRevision.slice(0, 7) }}</small>
+      <small v-if="commit">{{ commit }}</small>
     </span>
     <span v-else-if="shellState === 'preparing'">正在准备离线启动…</span>
     <span v-else-if="shellState === 'unsupported'">当前浏览器环境不支持离线启动</span>

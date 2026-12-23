@@ -1,3 +1,20 @@
-.remove-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-.remove-error { margin-top: 12px; color: var(--color-danger); }
-.remove-actions .remove-confirm { color: var(--color-danger); background: color-mix(in srgb, currentColor 8%, transparent); }
+dialog.remove-dialog {
+  width: min(362px, calc(100% - 40px));
+  padding: 22px 20px 20px;
+}
+.remove-summary {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-regular);
+  overflow-wrap: anywhere;
+}
+.remove-summary h2 { font: 650 21px/1.4 var(--font-display); }
+.remove-summary p { margin-top: 4px; color: var(--color-muted); }
+.remove-description { margin-block: 18px 20px; font-size: 15px; line-height: 1.65; }
+.remove-error { margin-bottom: 16px; color: var(--color-danger); }
+.remove-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.remove-actions .button { min-height: 46px; border: 0; font-size: 16px; background: var(--color-soft); }
+.remove-actions .remove-confirm { color: var(--color-danger); background: color-mix(in srgb, currentColor 9%, transparent); }
+.remove-actions .button:not(:disabled):hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.remove-actions .button:disabled { opacity: .6; }

@@ -77,6 +77,7 @@ function focusMainContent() {
       'is-now-playing': nowPlayingVisible,
       'is-music': route.name === 'music',
       'is-shelf': route.name === 'novels',
+      'is-settings': route.name === 'settings',
       'is-reading': reading,
       'reading-dark': reading && readingSettings.bg_color === '#181a1b',
       'reading-light': reading && readingSettings.bg_color !== '#181a1b',

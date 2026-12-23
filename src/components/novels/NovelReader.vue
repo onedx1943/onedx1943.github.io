@@ -134,7 +134,19 @@ function readSelection() {
   window.getSelection()?.removeAllRanges()
 }
 
+// Safari 可能忽略横向越界限制，在原有的非翻页边缘提前取消浏览器手势。
+const edgeInset = 16
+function preventHistorySwipe(event: TouchEvent) {
+  if (!event.cancelable || event.defaultPrevented || event.touches.length !== 1) return
+  const x = event.touches[0].clientX
+  if (x >= edgeInset && x <= window.innerWidth - edgeInset) return
+  if (!window.getSelection()?.isCollapsed) return
+  if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [contenteditable], [role="slider"], [role="combobox"]')) return
+  event.preventDefault()
+}
+
 const readerStyle = computed(() => ({
+  '--reader-edge': `${edgeInset}px`,
   '--reader-font': getReadingFont(settings.value.font_family),
   '--reader-leading': settings.value.line_height,
   '--reader-spacing': `${settings.value.paragraph_spacing}em`,
@@ -252,7 +264,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="novel-reader" :class="{ 'is-mobile': mobile, 'is-paged': paged, 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b' }" :style="readerStyle">
+  <div class="novel-reader" :class="{ 'is-mobile': mobile, 'is-paged': paged, 'is-immersive': immersive, 'is-dark': settings.bg_color === '#181a1b' }"
+    :style="readerStyle" @touchstart.capture="preventHistorySwipe">
     <Transition v-if="!mobile" name="reader-bars" @before-leave="el => el.setAttribute('inert', '')" @after-leave="checkEnd">
       <div v-if="!immersive" class="reader-tools">
         <header class="reader-heading glass-surface">

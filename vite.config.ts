@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
@@ -6,6 +7,12 @@ import vue from '@vitejs/plugin-vue'
 const offlineShell: Plugin = {
   name: 'onedx-offline-shell',
   apply: 'build',
+  config() {
+    // 版本号随页面脚本发布，缓存仍按实际资源内容更新。
+    const git = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', windowsHide: true })
+    const commit = git.status === 0 ? git.stdout.slice(0, 7) : ''
+    return { define: { 'import.meta.env.BUILD_COMMIT': JSON.stringify(commit) } }
+  },
   generateBundle: {
     order: 'post',
     handler(_, bundle) {

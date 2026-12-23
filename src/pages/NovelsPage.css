@@ -1,5 +1,3 @@
-.resume-region { position: relative; }
-.resume-edge { position: absolute; bottom: var(--app-header-height); width: 1px; height: 1px; pointer-events: none; }
 .shelf-heading {
   display: flex;
   align-items: center;
@@ -18,7 +16,7 @@
 .shelf-loading, .shelf-error { text-align: center; padding-block: 80px; color: var(--color-muted); }
 .shelf-error { color: var(--color-danger); }
 .shelf-empty { position: relative; isolation: isolate; padding: clamp(90px,19vh,200px) 0 clamp(150px,37vh,390px); text-align: center; }
-.shelf-empty:not(.compact)::before {
+.shelf-empty::before {
   position: absolute;
   content: '';
   inset: 0 calc(0px - var(--shelf-gutter));
@@ -27,14 +25,13 @@
   mask-image: linear-gradient(transparent 20%, #000 84%);
   z-index: -1;
 }
-.shelf-empty.compact { padding: 32px 0; }
 .shelf-empty p { margin: 14px auto 0; max-width: 23em; color: var(--color-muted); }
 @media (prefers-color-scheme: dark) {
-  .shelf-empty:not(.compact)::before { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: .7; }
+  .shelf-empty::before { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: .7; }
 }
 @media (max-width: 700px) {
   .shelf-heading { padding: 7px 0; gap: 16px; }
   .shelf-heading h1 { font-size: 22px; }
   .shelf-heading button { font-size: 15px; }
-  .shelf-empty:not(.compact)::before { background-size: auto 68%; background-position: 85% bottom; }
+  .shelf-empty::before { background-size: auto 68%; background-position: 85% bottom; }
 }

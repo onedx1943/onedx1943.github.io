@@ -60,8 +60,4 @@ body > .book-cover.reader-cover { bottom: auto; width: min(100vw, 75dvh); height
 
 .book-link-hold { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .book-link-hold img { -webkit-user-drag: none; }
-.book-link-hold .book-cover { transition: transform var(--motion-panel), box-shadow var(--motion-panel); }
-.book-link-hold:active .book-cover { transform: translateY(-3px) scale(1.018); box-shadow: 0 14px 28px -8px rgb(21 33 42 / 30%); }
-:is(.opening-book, .closing-book) .book-link-hold .book-cover { transition: none; transform: none; }
 :is(.opening-book, .closing-book) .shelf-mark { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .book-link-hold:active .book-cover { transform: none; } }

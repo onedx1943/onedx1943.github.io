@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ChevronDown, Database, Headphones, KeyRound, Music2 } from '@lucide/vue'
+import { ChevronDown, Database, Headphones, KeyRound, Music2, RefreshCw } from '@lucide/vue'
+import IconButton from '../components/common/IconButton.vue'
 import TokenSettings from '../components/settings/TokenSettings.vue'
 import ListeningSettings from '../components/settings/ListeningSettings.vue'
 import MusicSettings from '../components/settings/MusicSettings.vue'
@@ -17,6 +18,10 @@ const route = useRoute()
 const activeSection = ref(sections[0].id)
 const collapsed = ref(false)
 
+function refreshPage() {
+  window.location.reload()
+}
+
 function selectSection(id: string, toggle = false) {
   collapsed.value = toggle && activeSection.value === id && !collapsed.value
   activeSection.value = id
@@ -29,7 +34,10 @@ watch(() => route.hash, hash => {
 
 <template>
   <section class="settings-page" aria-labelledby="settings-heading">
-    <h1 id="settings-heading">设置</h1>
+    <header class="settings-heading">
+      <h1 id="settings-heading">设置</h1>
+      <IconButton label="刷新页面" @click="refreshPage"><RefreshCw :size="21" aria-hidden="true" /></IconButton>
+    </header>
     <div class="settings-layout">
       <nav class="settings-navigation" aria-label="设置分类">
         <button v-for="section in sections" :key="section.id" type="button"

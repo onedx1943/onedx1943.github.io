@@ -2,6 +2,17 @@
   box-sizing: border-box;
 }
 
+/* 保留窗口滚动和路由位置恢复，只关闭主页面纵向越界反馈。 */
+:root:has(.app-shell:is(.is-shelf, .is-music, .is-settings):not(.is-now-playing)) {
+  overscroll-behavior-y: none;
+}
+
+@media (max-width: 600px), (any-pointer: coarse) {
+  :root:has(.app-shell.is-reading) {
+    overscroll-behavior-x: none;
+  }
+}
+
 body {
   margin: 0;
   min-width: 0;

@@ -32,6 +32,7 @@
 .current-progress { display: flex; gap: 14px; align-items: center; margin-top: 20px; font: 600 30px/1.15 var(--font-body); font-variant-numeric: tabular-nums; }
 .current-progress .reading-progress { width: min(45%,160px); height: 8px; }
 .current-copy .button { margin-top: 18px; padding-inline: 24px; font-size: 16px; gap: 12px; }
+.current-copy .button:active { scale: none; }
 @container workspace (max-width: 700px) {
   .continue-reading { min-height: clamp(246px, 75vw, 346px); padding-block: 32px 72px; gap: 5vw; }
   .current-cover { width: min(31vw, 154px); }

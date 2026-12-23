@@ -1,7 +1,6 @@
 import { onUnmounted, ref } from 'vue'
 
 export const shellState = ref<'preparing' | 'ready' | 'failed' | 'unsupported'>('preparing')
-export const shellRevision = ref('')
 let attempt = 0
 
 export async function prepareOffline(retry = false) {
@@ -13,12 +12,11 @@ export async function prepareOffline(retry = false) {
   shellState.value = 'preparing'
   const service = navigator.serviceWorker
   let port: MessagePort | undefined
-  function finish(ready = false, revision = '') {
+  function finish(ready = false) {
     window.clearTimeout(timeout)
     port?.close()
     service.removeEventListener('controllerchange', check)
     if (current !== attempt) return
-    shellRevision.value = revision
     shellState.value = ready ? 'ready' : 'failed'
   }
   function check() {
@@ -26,7 +24,7 @@ export async function prepareOffline(retry = false) {
     service.removeEventListener('controllerchange', check)
     const channel = new MessageChannel()
     port = channel.port1
-    port.onmessage = ({ data }) => finish(data.ready, data.revision)
+    port.onmessage = ({ data }) => finish(data.ready)
     service.controller.postMessage({ type: 'check-shell', retry }, [channel.port2])
   }
   const timeout = window.setTimeout(() => finish(), 60000)

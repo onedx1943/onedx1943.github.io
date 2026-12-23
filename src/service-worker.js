@@ -30,7 +30,7 @@ self.addEventListener('message', (event) => {
       if (missing.length && event.data.retry) {
         await cache.addAll(missing.map(path => new Request(path, { cache: 'reload' })))
       }
-      event.ports[0].postMessage({ revision, ready: !missing.length || !!event.data.retry })
+      event.ports[0].postMessage({ ready: !missing.length || !!event.data.retry })
     } catch {
       event.ports[0].postMessage({ ready: false })
     }
