@@ -3,6 +3,7 @@ import { computed, reactive, ref, useId, watch } from 'vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { useVoicePack } from '../../composables/useVoicePack'
 import { isTinyVoice, tinyVoices, type ListeningSettings } from '../../services/listeningSettings'
+import AppSegments from '../common/AppSegments.vue'
 import AppSelect from '../common/AppSelect.vue'
 import AppNumberInput from '../common/AppNumberInput.vue'
 import SettingsForm from './SettingsForm.vue'
@@ -75,10 +76,10 @@ function save() {
   <SettingsForm label="听书设置" hash="#settings-listening" :compact="compact"
     :disabled="!canSave" :feedback="displayedFeedback" :error="feedbackIsError"
     @save="save" @cancel="emit('cancel')">
-    <div class="listening-source" role="group" aria-label="人声来源">
+    <AppSegments class="listening-source" label="人声来源" :index="tiny ? 1 : 0" :count="2">
       <button type="button" :aria-pressed="!tiny" @click="tiny = false">系统语音</button>
       <button type="button" :aria-pressed="tiny" @click="tiny = true">内置 TinyVoca</button>
-    </div>
+    </AppSegments>
     <p v-if="!tiny && (!supported || !voices.length)" class="settings-description" role="status">
       {{ supported ? '暂未检测到本机中文语音。' : '当前浏览器不支持系统语音。' }}
       {{ pack.supported ? '可切换至内置 TinyVoca，下载普通话语音包。' : '请检查系统语音或更换浏览器。' }}

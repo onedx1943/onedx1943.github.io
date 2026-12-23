@@ -23,21 +23,11 @@
   inset-inline: 0;
   margin-inline: auto;
   top: calc(9px + env(safe-area-inset-top));
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-radius: 999px;
+  --segment-inset: 4px;
+  --segment-fill: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --segment-shadow: none;
   width: clamp(322px, 34vw, 430px);
   height: 54px;
-  padding: 4px;
-}
-.selection {
-  position: absolute;
-  inset: 4px auto 4px 4px;
-  width: calc((100% - 8px) / 3);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  border-radius: inherit;
-  transform: translateX(calc(var(--active-tab) * 100%));
-  transition: transform var(--motion-spring);
 }
 .navigation-link { display: flex; align-items: center; justify-content: center; gap: 9px; position: relative; font-size: 16px; border-radius: inherit; transition: color var(--motion-press), scale var(--motion-spring); }
 .navigation-link:hover,.navigation-link.is-active { color: var(--color-accent); }

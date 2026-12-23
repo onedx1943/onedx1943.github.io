@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { Bookmark, List, Search } from '@lucide/vue'
 import type { NovelBook, NovelChapter } from '../../types/novel'
+import AppSegments from '../common/AppSegments.vue'
 import NovelCatalog from './NovelCatalog.vue'
 import ReaderBookmarks from './ReaderBookmarks.vue'
 import ReaderSearch from './ReaderSearch.vue'
@@ -28,11 +29,11 @@ defineExpose({ scrollToCurrent: () => catalog.value?.scrollToCurrent() })
 
 <template>
   <div class="reader-navigation">
-    <div class="navigation-tabs" role="group" aria-label="书内导航">
+    <AppSegments class="navigation-tabs" label="书内导航" :count="tabs.length" :index="tabs.findIndex(tab => tab.id === active)">
       <button v-for="tab in tabs" :key="tab.id" type="button" :aria-pressed="active === tab.id" @click="active = tab.id">
         <component :is="tab.icon" :size="16" aria-hidden="true" />{{ tab.label }}
       </button>
-    </div>
+    </AppSegments>
     <NovelCatalog v-if="active === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
       :disabled="disabled" @select="emit('jump', $event, -1)" />
     <ReaderBookmarks v-else-if="active === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"

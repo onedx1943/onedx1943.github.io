@@ -81,18 +81,12 @@ function animateBook(bookId: string, navigate: Navigate, source?: HTMLElement) {
     return
   }
   root.classList.add(direction)
-  // 按视口尺寸捕获封面，避免放大最近阅读里的小缩略图。
-  const snapshot = source?.cloneNode(true) as HTMLElement | undefined
-  if (snapshot && source) {
-    snapshot.classList.add('opening-cover')
-    document.body.append(snapshot)
-    source.style.visibility = 'hidden'
-  }
+  // 直接捕获被点击的书封，避免过渡开始前绘制全屏副本。
+  source?.classList.add('opening-cover')
   let ready!: BookTransition['ready']
   const loaded = new Promise<boolean>(resolve => { ready = resolve })
   const transition = document.startViewTransition(async () => {
-    snapshot?.remove()
-    source?.style.removeProperty('visibility')
+    source?.classList.remove('opening-cover')
     const failure = await navigate()
     if (failure || !(await loaded)) return transition.skipTransition()
     if (!source && !positionCover(destinationCover(bookId))) transition.skipTransition()

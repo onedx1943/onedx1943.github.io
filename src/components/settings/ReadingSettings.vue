@@ -4,6 +4,7 @@ import { Check } from '@lucide/vue'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import { getReadingFont, READING_ANIMATIONS, READING_FONT_OPTIONS, READING_FONT_SIZE_OPTIONS, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
+import AppSegments from '../common/AppSegments.vue'
 import AppSlider from '../common/AppSlider.vue'
 
 const props = defineProps<{ compact?: boolean }>()
@@ -19,6 +20,8 @@ const activeTab = ref<typeof tabs[number]>('排版')
 const panels = computed(() => props.compact ? tabs : tabs.slice(0, 1))
 const lineSpacing = READING_SPACING.slice(0, 1)
 const modes = { paged: '左右翻页', scroll: '上下滚动' }
+const modeKeys = Object.keys(modes)
+const animationKeys = Object.keys(READING_ANIMATIONS)
 const previewStyle = computed(() => ({
   backgroundColor: settings.value.bg_color,
   color: settings.value.color,
@@ -35,9 +38,9 @@ initialize()
 <template>
   <section class="reading-settings" :class="{ 'is-compact': compact }" aria-label="阅读设置">
     <header v-if="compact" class="reading-settings-heading">
-      <div role="group" aria-label="阅读设置分类">
+      <AppSegments class="reading-tabs" label="阅读设置分类" :count="tabs.length" :index="tabs.indexOf(activeTab)">
         <button v-for="tab in tabs" :key="tab" type="button" :aria-pressed="activeTab === tab" @click="activeTab = tab">{{ tab }}</button>
-      </div>
+      </AppSegments>
       <button class="reading-done" type="button" @click="emit('done')">完成</button>
     </header>
     <div v-for="tab in panels" :key="tab" class="reading-settings-body" :inert="tab !== activeTab">
@@ -58,9 +61,10 @@ initialize()
         </div>
         <fieldset class="reading-settings-fonts">
           <legend class="field-label">字体</legend>
-          <div class="reading-font-options">
+          <AppSegments class="reading-font-options" label="字体" :count="READING_FONT_OPTIONS.length" :columns="compact ? undefined : 3"
+            :index="READING_FONT_OPTIONS.findIndex(font => font.value === settings.font_family)">
             <button v-for="font in READING_FONT_OPTIONS" :key="font.value" type="button" :style="{ fontFamily: font.family }" :aria-label="font.label" :aria-pressed="settings.font_family === font.value" @click="update({ font_family: font.value })">{{ compact ? font.label.slice(0, 2) : font.label }}</button>
-          </div>
+          </AppSegments>
         </fieldset>
         <div v-if="!compact">
           <label class="field-label reading-size-label" :for="`${fieldId}-size`">字号 <output>{{ fontSizes[sizeIndex]?.label }}</output></label>
@@ -87,23 +91,23 @@ initialize()
       <template v-if="tab !== '翻页'">
         <div v-for="item in compact && tab === '排版' ? lineSpacing : READING_SPACING" :key="item.key" class="reading-setting-row">
           <span>{{ item.label }}</span>
-          <div class="reading-option-group" role="group" :aria-label="item.label">
+          <AppSegments :label="item.label" :count="item.values.length" :index="item.values.findIndex(value => value === settings[item.key])">
             <button v-for="(value, index) in item.values" :key="value" type="button" :aria-pressed="settings[item.key] === value" @click="update({ [item.key]: value })">{{ ['紧凑', '适中', '宽松'][index] }}</button>
-          </div>
+          </AppSegments>
         </div>
       </template>
       <template v-else>
         <div class="reading-setting-row">
           <span>模式</span>
-          <div class="reading-option-group" role="group" aria-label="阅读模式">
+          <AppSegments label="阅读模式" :count="modeKeys.length" :index="modeKeys.indexOf(settings.mode)">
             <button v-for="(label, mode) in modes" :key="mode" type="button" :aria-pressed="settings.mode === mode" @click="update({ mode })">{{ label }}</button>
-          </div>
+          </AppSegments>
         </div>
         <div v-if="settings.mode === 'paged'" class="reading-setting-row">
           <span>动画</span>
-          <div class="reading-option-group" role="group" aria-label="翻页动画">
+          <AppSegments label="翻页动画" :count="animationKeys.length" :index="animationKeys.indexOf(settings.animation)">
             <button v-for="(label, animation) in READING_ANIMATIONS" :key="animation" type="button" :aria-pressed="settings.animation === animation" @click="update({ animation })">{{ label }}</button>
-          </div>
+          </AppSegments>
         </div>
         <p v-if="settings.mode === 'paged'" class="reading-motion-hint">已跟随系统关闭动画。</p>
       </template>

@@ -142,19 +142,46 @@ function sheetStyle(index: number) {
   return { transform: `translate3d(${shift}%,0,0)`, zIndex: below ? 0 : 1 }
 }
 
-let drag: { id: number; x: number; y: number; time: number; moved: boolean } | null = null
+// iPhone 主屏幕应用可能在手指移入正文前开始历史导航。按起点拦截，保留翻页的 Pointer 事件。
+function nearEdge(x: number) {
+  const view = window.visualViewport
+  const left = view?.offsetLeft ?? 0
+  const right = left + (view?.width ?? window.innerWidth)
+  return Math.min(x - left, right - x) <= 44
+}
+
+let edgeTouch: number | undefined
+function guardEdgeSwipe(event: TouchEvent) {
+  if (event.touches.length !== 1 || !window.getSelection()?.isCollapsed) {
+    edgeTouch = undefined
+    return
+  }
+  const touch = event.touches[0]
+  if (event.type === 'touchstart') {
+    edgeTouch = undefined
+    if (!(event.target instanceof Node) || !viewport.value?.contains(event.target)) return
+    if (!nearEdge(touch.clientX)) return
+    edgeTouch = touch.identifier
+    // 正文延迟到首次移动再拦截，保留行首和行尾的长按选字。
+    if (event.target instanceof Element && event.target.closest('p[data-offset]')) return
+  }
+  if (edgeTouch === touch.identifier && event.cancelable) event.preventDefault()
+}
+
+let drag: { id: number; x: number; y: number; time: number; moved: boolean; allowTap: boolean } | null = null
 let tap: { x: number; y: number } | undefined
 function press(event: PointerEvent) {
   tap = undefined
   const edges = getComputedStyle(viewport.value!)
+  const allowTap = event.clientX >= parseFloat(edges.paddingLeft) && event.clientX <= window.innerWidth - parseFloat(edges.paddingRight)
   if (!event.isPrimary || !window.getSelection()?.isCollapsed || event.button !== 0 ||
-    event.clientX < parseFloat(edges.paddingLeft) || event.clientX > window.innerWidth - parseFloat(edges.paddingRight) ||
+    (!allowTap && event.pointerType !== 'touch') ||
     event.clientY < parseFloat(edges.paddingTop) || event.clientY > window.innerHeight - parseFloat(edges.paddingBottom)) {
     cancel()
     return
   }
   // 在 pointerdown 替换书页会让 WebKit 取消本次触摸，等确定点按或滑动后再收尾。
-  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, moved: false }
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, moved: false, allowTap }
 }
 async function swipe(event: PointerEvent) {
   if (!drag || drag.id !== event.pointerId || !viewport.value) return
@@ -180,14 +207,16 @@ async function swipe(event: PointerEvent) {
 }
 function release(event: PointerEvent) {
   if (!drag || drag.id !== event.pointerId || !viewport.value) return
-  const { x, time, moved } = drag
+  const { x, time, moved, allowTap } = drag
   drag = null
   const dx = event.clientX - x
   const elapsed = event.timeStamp - time
   if (moved) {
     settle(-direction.value * dx > viewport.value.clientWidth * .22 || (-direction.value * dx > 32 && elapsed < 280))
-  } else if (elapsed < 400 && Math.abs(dx) < 10 && window.getSelection()?.isCollapsed) {
-    tap = { x: x / window.innerWidth, y: event.clientY }
+  } else if (allowTap && elapsed < 400 && Math.abs(dx) < 10 && window.getSelection()?.isCollapsed) {
+    // 边缘 touchstart 被取消后不会合成 click，侧边轻点在抬手时完成。
+    if (event.pointerType === 'touch' && nearEdge(x)) void turn(x < window.innerWidth / 2 ? -1 : 1, event.clientY)
+    else tap = { x: x / window.innerWidth, y: event.clientY }
   }
 }
 // 触屏的 click 晚于 pointerup，等 click 再打开弹窗，避免同一次轻点落在遮罩上。
@@ -207,12 +236,16 @@ function cancel() {
 const resize = new ResizeObserver(() => layout())
 function onFontsLoaded() { layout(true) }
 onMounted(() => {
+  window.addEventListener('touchstart', guardEdgeSwipe, { capture: true, passive: false })
+  window.addEventListener('touchmove', guardEdgeSwipe, { capture: true, passive: false })
   reduced.addEventListener('change', syncMotion)
   resize.observe(probes.value!)
   document.fonts.addEventListener('loadingdone', onFontsLoaded)
   layout()
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('touchstart', guardEdgeSwipe, true)
+  window.removeEventListener('touchmove', guardEdgeSwipe, true)
   reduced.removeEventListener('change', syncMotion)
   resize.disconnect()
   document.fonts.removeEventListener('loadingdone', onFontsLoaded)

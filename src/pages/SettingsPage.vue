@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ChevronDown, Database, Headphones, KeyRound, Music2, RefreshCw } from '@lucide/vue'
 import IconButton from '../components/common/IconButton.vue'
+import OfflineStatus from '../components/common/OfflineStatus.vue'
 import TokenSettings from '../components/settings/TokenSettings.vue'
 import ListeningSettings from '../components/settings/ListeningSettings.vue'
 import MusicSettings from '../components/settings/MusicSettings.vue'
@@ -65,6 +66,7 @@ watch(() => route.hash, hash => {
             </div>
           </div>
         </section>
+        <OfflineStatus show-version />
       </div>
     </div>
   </section>

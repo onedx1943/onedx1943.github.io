@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { BookOpen, Headphones, Settings } from '@lucide/vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
+import AppSegments from '../common/AppSegments.vue'
 import PlayingIndicator from '../music/PlayingIndicator.vue'
 
 const route = useRoute()
@@ -23,8 +24,7 @@ const selected = computed(() => navigation.findIndex(item => item.name === route
       </RouterLink>
       <div id="shelf-actions"></div>
     </header>
-    <nav class="navigation glass-surface" aria-label="主导航" :style="{ '--active-tab': selected }">
-      <span v-if="selected >= 0" class="selection" aria-hidden="true"></span>
+    <AppSegments navigation class="navigation glass-surface" label="主导航" :count="navigation.length" :index="selected">
       <RouterLink v-for="item in navigation" :key="item.name" :to="{ name: item.name }"
         class="navigation-link" exact-active-class="is-active"
         :aria-label="item.name === 'music' && state === 'playing' ? '音乐，正在播放' : item.label">
@@ -34,7 +34,7 @@ const selected = computed(() => navigation.findIndex(item => item.name === route
         </span>
         {{ item.label }}
       </RouterLink>
-    </nav>
+    </AppSegments>
   </div>
 </template>
 

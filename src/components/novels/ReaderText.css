@@ -1,5 +1,5 @@
 .reader-body { font-family: var(--reader-font); font-size: var(--reader-size); line-height: var(--reader-leading); letter-spacing: var(--reader-tracking); color: var(--reader-color); overflow-wrap: anywhere; line-break: strict; }
-.reader-body p { text-indent: 2em; white-space: pre-wrap; text-align: justify; orphans: 1; widows: 1; }
+.reader-body p { text-indent: 2em; white-space: pre-wrap; text-align: justify; orphans: 1; widows: 1; -webkit-user-select: text; user-select: text; -webkit-touch-callout: initial; }
 .reader-body p + p { margin-top: var(--reader-spacing); }
 .reader-body .continued { text-indent: 0; }
 .chapter-start { text-align: center; padding: 0 0 32px; break-inside: avoid; break-after: avoid; }

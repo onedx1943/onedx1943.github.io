@@ -1,0 +1,54 @@
+.app-segments {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  min-width: 0;
+  padding: var(--segment-inset, 3px);
+  border-radius: var(--segment-radius, 999px);
+  isolation: isolate;
+}
+.segment-options {
+  position: relative;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  overflow: clip;
+}
+.segment-indicator {
+  --inset: var(--segment-inset, 3px);
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  width: calc((100% - 2 * var(--inset)) / var(--columns));
+  height: calc((100% - 2 * var(--inset)) / var(--rows));
+  border-radius: inherit;
+  background: var(--segment-fill, var(--color-surface));
+  box-shadow: var(--segment-shadow, 0 1px 2px rgb(17 33 35 / 10%), 0 3px 10px rgb(17 33 35 / 9%));
+  z-index: -1;
+  pointer-events: none;
+  transition: transform var(--motion-spring);
+}
+.segment-options > :deep(button) {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--segment-size, 13px);
+  white-space: nowrap;
+  transition: color var(--motion-press), scale var(--motion-spring);
+}
+.segment-options > :deep(button[aria-pressed='true']) { font-weight: 650; }
+.segment-options > :deep(button:focus-visible) { outline-offset: -2px; }
+.segment-options > :deep(button:active) { color: var(--color-accent); scale: .96; }
+@media (pointer: coarse) {
+  .segment-options > :deep(button) { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segment-options > :deep(button:active) { scale: none; }
+}

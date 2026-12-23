@@ -134,14 +134,15 @@ function readSelection() {
   window.getSelection()?.removeAllRanges()
 }
 
-// Safari 可能忽略横向越界限制，在原有的非翻页边缘提前取消浏览器手势。
+// 分页正文由 ReaderPages 处理边缘翻页，滚动阅读仍保留纵向滑动。
 const edgeInset = 16
 function preventHistorySwipe(event: TouchEvent) {
+  if (paged.value && !covered.value) return
   if (!event.cancelable || event.defaultPrevented || event.touches.length !== 1) return
   const x = event.touches[0].clientX
-  if (x >= edgeInset && x <= window.innerWidth - edgeInset) return
+  if (x > edgeInset && x < window.innerWidth - edgeInset) return
   if (!window.getSelection()?.isCollapsed) return
-  if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [contenteditable], [role="slider"], [role="combobox"]')) return
+  if (event.target instanceof Element && event.target.closest('p[data-offset], button, a, input, select, textarea, [contenteditable], [role="slider"], [role="combobox"]')) return
   event.preventDefault()
 }
 
