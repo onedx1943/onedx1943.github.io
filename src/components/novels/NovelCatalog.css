@@ -1,6 +1,8 @@
 .novel-catalog { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .catalog-count { flex-shrink: 0; margin: 12px 22px 8px; color: var(--color-muted); font-size: 11px; }
 .catalog-chapters { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 12px; scrollbar-width: thin; }
+.is-compact .catalog-chapters { padding-bottom: 4px; }
+.is-compact .catalog-chapter { scroll-margin-bottom: 48px; }
 .catalog-chapter { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; color: var(--color-text); background: transparent; text-align: left; font-size: 13px; line-height: 1.7; }
 .catalog-chapter-current { color: var(--color-accent); background: var(--color-accent-soft); box-shadow: inset 0 1px 0 var(--glass-border); font-weight: 600; }
 .catalog-chapter:disabled { opacity: .7; }
@@ -8,6 +10,6 @@
 .catalog-chapter-title { min-width: 0; flex: 1; overflow-wrap: anywhere; font-family: var(--font-reading); }
 .is-compact .catalog-chapter-current .catalog-chapter-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .catalog-current-label { flex-shrink: 0; font-size: 10px; font-weight: 500; }
-.catalog-shortcut { display: grid; place-items: center; flex: none; align-self: center; min-height: 44px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--color-accent); font-size: 13px; font-weight: 600; }
+.catalog-shortcut { position: sticky; bottom: 0; display: grid; place-items: center; width: max-content; min-height: 44px; margin: 0 auto; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--color-accent); font-size: 13px; font-weight: 600; }
 .catalog-shortcut span { display: inline-grid; grid-template-columns: 16px 3em; align-items: center; gap: 6px; padding: 7px 16px; border-radius: inherit; background: var(--color-surface); box-shadow: 0 2px 10px rgb(17 33 35 / 10%); white-space: nowrap; }
 .catalog-shortcut:active { opacity: .55; }

@@ -11,8 +11,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ select: [index: number] }>()
-const catalog = ref<HTMLElement | null>(null)
 const chapterList = ref<HTMLElement | null>(null)
+const shortcutButton = ref<HTMLButtonElement | null>(null)
 const shortcuts = {
   current: { label: '去当前', icon: BookOpen },
   top: { label: '去顶部', icon: ArrowUpToLine },
@@ -43,10 +43,9 @@ async function scrollToCurrent() {
   const current = list?.querySelector<HTMLElement>('[aria-current="true"]')
   if (!list || !current) return
 
-  if (props.compact && catalog.value) {
-    // 按未扣除快捷按钮的完整空间判断是否溢出，等按钮占位后再居中。
-    const available = catalog.value.getBoundingClientRect().bottom - list.getBoundingClientRect().top
-    if (list.scrollHeight <= Math.round(available)) {
+  if (props.compact) {
+    // 只看章节是否溢出，排除列表末尾的吸底按钮自身占用的高度。
+    if (list.scrollHeight - (shortcutButton.value?.offsetHeight ?? 0) <= list.clientHeight) {
       shortcut.value = undefined
       return
     }
@@ -71,16 +70,16 @@ async function scrollToCurrent() {
 watch(() => props.currentIndex, scrollToCurrent)
 let resize: ResizeObserver | undefined
 onMounted(() => {
-  if (!props.compact || !catalog.value) return void scrollToCurrent()
+  if (!props.compact || !chapterList.value) return void scrollToCurrent()
   resize = new ResizeObserver(scrollToCurrent)
-  resize.observe(catalog.value)
+  resize.observe(chapterList.value)
 })
 onBeforeUnmount(() => resize?.disconnect())
 defineExpose({ scrollToCurrent })
 </script>
 
 <template>
-  <div ref="catalog" class="novel-catalog" :class="{ 'is-compact': compact }">
+  <div class="novel-catalog" :class="{ 'is-compact': compact }">
     <p class="catalog-count">共 {{ chapters.length }} 章</p>
     <nav ref="chapterList" class="catalog-chapters" aria-label="章节列表" @scroll.passive="updateShortcut">
       <button
@@ -97,10 +96,10 @@ defineExpose({ scrollToCurrent })
         <span class="catalog-chapter-title">{{ chapter.title }}</span>
         <span v-if="index === currentIndex" class="catalog-current-label">当前</span>
       </button>
+      <button v-if="shortcut" ref="shortcutButton" class="catalog-shortcut" type="button" @click="jumpInList">
+        <span><component :is="shortcuts[shortcut].icon" :size="16" aria-hidden="true" />{{ shortcuts[shortcut].label }}</span>
+      </button>
     </nav>
-    <button v-if="shortcut" class="catalog-shortcut" type="button" @click="jumpInList">
-      <span><component :is="shortcuts[shortcut].icon" :size="16" aria-hidden="true" />{{ shortcuts[shortcut].label }}</span>
-    </button>
   </div>
 </template>
 

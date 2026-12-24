@@ -13,4 +13,4 @@
   .step-ticks .is-near:not(:empty) { visibility: hidden; }
 }
 .step-rail :deep(.app-slider-thumb) { display: grid; place-items: center; border: 0; outline: none; color: var(--color-accent); font-weight: 650; font-size: 15px; box-shadow: 0 2px 7px rgb(17 33 35 / 12%); }
-.step-rail:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.step-rail:has(:focus-visible) { background: var(--color-accent-soft); }

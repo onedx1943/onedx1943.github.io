@@ -25,11 +25,22 @@ const ticks = computed(() => {
   }))
 })
 const position = computed(() => (value.value - props.min) / (props.max - props.min))
+let touchDrag = false
+
+function begin() {
+  touchDrag = false
+  preview.value = props.modelValue
+}
 
 // 拖动时只预览，松手后应用一次。键盘每次按键直接生效。
 function update(next: number) {
-  if (preview.value === undefined) emit('commit', next)
-  else preview.value = next
+  if (preview.value === undefined) {
+    emit('commit', next)
+    return
+  }
+  // 快速滑过多档时只反馈本次值变化，不排队补振。
+  if (touchDrag && next !== preview.value) navigator.vibrate?.(6)
+  preview.value = next
 }
 
 function finish() {
@@ -41,7 +52,8 @@ function finish() {
 <template>
   <div class="step-picker">
     <div v-if="$slots.default" class="step-caption"><slot :value="value" /></div>
-    <div class="step-rail" @pointerdown.capture="preview = modelValue" @pointerup="finish" @pointercancel="preview = undefined">
+    <div class="step-rail" @pointerdown.capture="begin" @pointermove.capture="touchDrag = $event.pointerType === 'touch'"
+      @pointerup="finish" @pointercancel="preview = undefined">
       <AppSlider :model-value="value" :min="min" :max="max" :step="step" thumb-alignment="overflow"
         :aria-label="label" :aria-valuetext="format(value)" :autofocus="autofocus" @update:model-value="update">
         <template #track>
