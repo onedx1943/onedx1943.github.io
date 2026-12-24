@@ -9,3 +9,13 @@
   .reader-picker::backdrop { transition: background-color 170ms ease; }
   .reader-picker-enter-from::backdrop, .reader-picker-leave-to::backdrop { background-color: transparent; }
 }
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  /* 只移动面板，避免初始聚焦时滚动整个弹窗。 */
+  .reader-picker { overflow: clip; }
+  .reader-picker-enter-active { transition: opacity var(--menu-enter); }
+  .reader-picker-leave-active { transition: opacity var(--menu-leave); }
+  .reader-picker-enter-from, .reader-picker-leave-to { transform: none; }
+  .reader-picker-enter-active > :deep(.glass-surface) { transition: transform var(--menu-enter); }
+  .reader-picker-leave-active > :deep(.glass-surface) { transition: transform var(--menu-leave); }
+  .reader-picker-enter-from > :deep(.glass-surface), .reader-picker-leave-to > :deep(.glass-surface) { transform: translateY(100%); }
+}

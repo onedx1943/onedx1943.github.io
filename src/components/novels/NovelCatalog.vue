@@ -32,12 +32,12 @@ function updateShortcut() {
 function jumpInList() {
   const list = chapterList.value
   if (!list) return
-  if (shortcut.value === 'current') return void scrollToCurrent()
-  list.scrollTop = shortcut.value === 'top' ? 0 : list.scrollHeight
-  updateShortcut()
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  if (shortcut.value === 'current') return void scrollToCurrent(behavior)
+  list.scrollTo({ top: shortcut.value === 'top' ? 0 : list.scrollHeight, behavior })
 }
 
-async function scrollToCurrent() {
+async function scrollToCurrent(behavior: ScrollBehavior = 'auto') {
   await nextTick()
   const list = chapterList.value
   const current = list?.querySelector<HTMLElement>('[aria-current="true"]')
@@ -58,7 +58,8 @@ async function scrollToCurrent() {
   const listBounds = list.getBoundingClientRect()
   const currentBounds = current.getBoundingClientRect()
   if (props.compact) {
-    list.scrollTop += currentBounds.top - listBounds.top + (currentBounds.height - listBounds.height) / 2
+    const top = currentBounds.top - listBounds.top + (currentBounds.height - listBounds.height) / 2
+    list.scrollBy({ top, behavior })
     updateShortcut()
   } else if (currentBounds.top < listBounds.top) {
     list.scrollTop -= listBounds.top - currentBounds.top
@@ -67,11 +68,11 @@ async function scrollToCurrent() {
   }
 }
 
-watch(() => props.currentIndex, scrollToCurrent)
+watch(() => props.currentIndex, () => scrollToCurrent())
 let resize: ResizeObserver | undefined
 onMounted(() => {
   if (!props.compact || !chapterList.value) return void scrollToCurrent()
-  resize = new ResizeObserver(scrollToCurrent)
+  resize = new ResizeObserver(() => scrollToCurrent())
   resize.observe(chapterList.value)
 })
 onBeforeUnmount(() => resize?.disconnect())
