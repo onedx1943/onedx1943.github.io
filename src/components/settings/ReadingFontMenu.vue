@@ -70,12 +70,12 @@ onBeforeUnmount(() => dialog.value?.close())
     <button v-if="compact" class="font-mask" type="button" aria-label="返回排版设置" tabindex="-1" @click="emit('close')" />
     <section class="font-panel glass-surface">
       <header class="font-heading">
-        <button class="font-close" type="button" aria-label="收起字体面板" autofocus @click="emit('close')"><ChevronDown :size="24" aria-hidden="true" /></button>
-        <div><h3>字体</h3><p>当前选择 · {{ currentLabel }}</p></div>
+        <button class="font-close" type="button" aria-label="收起字体面板" @click="emit('close')"><ChevronDown :size="24" aria-hidden="true" /></button>
+        <div><h3 tabindex="-1" autofocus>字体</h3><p>当前选择 · {{ currentLabel }}</p></div>
         <button v-if="tab !== '自定义' || customFonts.length" class="font-import" type="button" :disabled="importing" @click="input?.click()">
           <Plus :size="17" aria-hidden="true" />{{ importing ? '导入中' : '导入' }}
         </button>
-        <input ref="input" hidden type="file" accept=".ttf,.otf,.woff,.woff2" @change="onImport">
+        <input ref="input" hidden type="file" accept=".ttf,.otf,.woff,.woff2" @cancel.stop @change="onImport">
       </header>
       <AppSegments class="font-tabs" label="字体分类" :count="tabs.length" :index="tabs.indexOf(tab)">
         <button v-for="name in tabs" :key="name" type="button" :aria-pressed="name === tab" @click="showTab(name)">

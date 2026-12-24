@@ -13,9 +13,9 @@ export const SYSTEM_FONT: ReadingFont = {
   family: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans SC", system-ui, sans-serif',
 }
 
-// 字体包使用独立字族名，避免覆盖设备字体或改变站点其他文字。
+// WebKit 会把传给 FontFace 的引号保留在名称中，使用 CSS 也能直接识别的无引号字族名。
 export function createCustomFont(value: string, label: string): ReadingFont {
-  return { value, label, family: `"onedx-${value}"` }
+  return { value, label, family: `onedx-reader-${value.replace(':', '-')}` }
 }
 
 function packaged(path: string, label: string, bytes: number): ReadingFont {

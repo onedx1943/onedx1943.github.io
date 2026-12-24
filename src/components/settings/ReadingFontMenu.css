@@ -32,6 +32,7 @@
 .is-mobile .font-panel { width: 100%; height: auto; min-height: min(375px, 70dvh); max-height: 70dvh; padding-inline: clamp(12px, 4.35vw, 20px); border-radius: 28px; }
 .font-heading { display: grid; grid-template-columns: 60px minmax(0, 1fr) 60px; align-items: center; flex: none; min-height: 77px; text-align: center; }
 .font-heading h3 { font-size: 18px; font-weight: 600; }
+.font-heading h3:focus { outline: none; }
 .font-heading p { margin-top: 2px; color: var(--color-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .font-heading button { display: flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; }
 .font-close { justify-self: start; margin-left: -9px; }
