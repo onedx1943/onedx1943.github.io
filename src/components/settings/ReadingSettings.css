@@ -8,9 +8,13 @@
 .reading-settings-typography { display: grid; gap: 22px; }
 .reading-settings-typography > div { min-width: 0; }
 .reading-settings .field-label { margin-bottom: 10px; font-size: 12px; }
-.reading-settings-fonts, .reading-settings-themes { min-width: 0; margin: 0; padding: 0; border: 0; }
-.reading-settings-fonts legend, .reading-settings-themes legend { padding: 0; }
-.reading-font-options { --segment-radius: 14px; --segment-size: 15px; }
+.reading-settings-themes { min-width: 0; margin: 0; padding: 0; border: 0; }
+.reading-settings-themes legend { padding: 0; }
+.reading-font-row button { display: flex; align-items: center; justify-content: flex-end; gap: 6px; position: relative; isolation: isolate; min-width: 0; min-height: 44px; padding: 0 13px; border: 0; border-radius: var(--radius-control); font-size: 14px; color: var(--color-text); background: transparent; }
+.reading-font-row button::before { content: ''; position: absolute; inset: 4px 0; z-index: -1; background: var(--color-hover); border-radius: inherit; }
+.reading-font-row button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reading-font-row svg { color: var(--color-muted); }
+.reading-font-row button:hover { color: var(--color-accent); }
 .reading-size-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .reading-size-label output { color: var(--color-muted); font-size: 11px; font-weight: 400; }
 .reading-size-control { display: flex; align-items: center; gap: 12px; color: var(--color-muted); font-size: 12px; }
@@ -47,7 +51,6 @@
 .is-compact .reading-settings-body { grid-area: 2 / 1; padding: 4px 0 8px; }
 .is-compact .reading-settings-body[inert] { visibility: hidden; }
 .is-compact .field-label { display: flex; float: left; align-items: center; width: 44px; height: 44px; margin: 0; font-size: 13px; font-weight: 400; color: var(--color-muted); }
-.is-compact .reading-font-options { --segment-radius: 999px; --segment-size: 13px; }
 .is-compact .reading-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .is-compact .reading-theme { align-content: center; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .is-compact .reading-theme-preview { place-content: center; min-height: 34px; padding: 0; border: 1px solid rgb(125 135 128 / 32%); border-radius: 10px; }

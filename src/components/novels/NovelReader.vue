@@ -18,7 +18,7 @@ import { useNowPlaying } from '../../composables/useNowPlaying'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { getReadingProgress, type TextSpan } from '../../services/readerLayout'
-import { getReadingFont } from '../../services/readingSettings'
+import { useReadingFonts } from '../../composables/useReadingFonts'
 import ReaderNavigation from './ReaderNavigation.vue'
 import NovelReaderToolbar from './NovelReaderToolbar.vue'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
@@ -50,6 +50,8 @@ const { settings, initialize } = useReadingSettings()
 const { immersive, toggle: toggleImmersive, exit: exitImmersive } = useReadingMode()
 const { activePanel, togglePanel } = usePlayerPanel()
 initialize()
+const { family, initialize: initializeFonts } = useReadingFonts()
+void initializeFonts()
 
 const media = window.matchMedia('(max-width: 600px)')
 const mobile = ref(media.matches)
@@ -148,7 +150,7 @@ function preventHistorySwipe(event: TouchEvent) {
 
 const readerStyle = computed(() => ({
   '--reader-edge': `${edgeInset}px`,
-  '--reader-font': getReadingFont(settings.value.font_family),
+  '--reader-font': family.value,
   '--reader-leading': settings.value.line_height,
   '--reader-spacing': `${settings.value.paragraph_spacing}em`,
   '--reader-tracking': `${settings.value.letter_spacing}em`,
@@ -219,7 +221,7 @@ watch(() => settings.value.bg_color, (color, _, onCleanup) => {
   onCleanup(() => metas.forEach((meta, index) => { meta.content = initial[index] }))
 }, { immediate: true })
 watch(immersive, value => { if (value) closeCatalog() })
-watch([immersive, settings, mobile], () => scroll.align(), { flush: 'post' })
+watch([immersive, settings, mobile, family], () => scroll.align(), { flush: 'post' })
 
 function selectChapter(index: number, offset = -1, end?: number) {
   if (!props.chapters[index]) return
@@ -312,7 +314,7 @@ onBeforeUnmount(() => {
       <BookCover hidden class="reader-cover" :title="bookInfo.title" :author="bookInfo.author" :book-id="book.id" :cover-url="book.coverUrl" />
     </Teleport>
     <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :book="book" :offset="displayOffset"
-      :settings="settings" :highlight="highlight" @move="move" @menu="openMenu" @notice="notify" />
+      :settings="settings" :family="family" :highlight="highlight" @move="move" @menu="openMenu" @notice="notify" />
     <div v-else class="reader-layout">
       <article class="reader-paper" :aria-label="currentChapter.title" @click="onProseClick">
         <div class="reader-prose">

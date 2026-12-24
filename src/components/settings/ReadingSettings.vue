@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { Check } from '@lucide/vue'
+import { Check, ChevronRight } from '@lucide/vue'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
-import { getReadingFont, READING_ANIMATIONS, READING_FONT_OPTIONS, READING_FONT_SIZE_OPTIONS, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
+import { useReadingFonts } from '../../composables/useReadingFonts'
+import { findReadingFont, SYSTEM_FONT } from '../../services/readingFonts'
+import ReadingFontMenu from './ReadingFontMenu.vue'
+import { READING_ANIMATIONS, READING_FONT_SIZE_OPTIONS, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
 import AppSegments from '../common/AppSegments.vue'
 import AppSlider from '../common/AppSlider.vue'
 
@@ -14,7 +17,12 @@ const { settings, error, initialize, update, reset } = useReadingSettings()
 const { closePanel } = usePlayerPanel()
 const fontSizes = [...READING_FONT_SIZE_OPTIONS].reverse()
 const sizeIndex = computed(() => fontSizes.findIndex(option => option.value === settings.value.font_size))
-const fontLabel = computed(() => READING_FONT_OPTIONS.find(option => option.value === settings.value.font_family)?.label)
+const { family, customFonts, cancelSelection, initialize: initializeFonts } = useReadingFonts()
+const fontMenu = ref(false)
+const fontLabel = computed(() => {
+  const value = settings.value.font_family
+  return findReadingFont(value)?.label ?? customFonts.value.find(font => font.value === value)?.label ?? SYSTEM_FONT.label
+})
 const tabs = ['排版', '间距', '翻页'] as const
 const activeTab = ref<typeof tabs[number]>('排版')
 const panels = computed(() => props.compact ? tabs : tabs.slice(0, 1))
@@ -26,13 +34,14 @@ const previewStyle = computed(() => ({
   backgroundColor: settings.value.bg_color,
   color: settings.value.color,
   paddingInline: settings.value.page_margin + 'px',
-  '--sample-font': getReadingFont(settings.value.font_family),
+  '--sample-font': family.value,
   '--sample-size': settings.value.font_size,
   '--sample-letter': settings.value.letter_spacing + 'em',
   '--sample-paragraph': settings.value.paragraph_spacing + 'em',
   '--sample-line': settings.value.line_height,
 }))
 initialize()
+void initializeFonts()
 </script>
 
 <template>
@@ -59,13 +68,12 @@ initialize()
             <button type="button" :disabled="sizeIndex === fontSizes.length - 1" aria-label="增大字号" @click="update({ font_size: fontSizes[sizeIndex + 1]!.value })">A＋</button>
           </div>
         </div>
-        <fieldset class="reading-settings-fonts">
-          <legend class="field-label">字体</legend>
-          <AppSegments class="reading-font-options" label="字体" :count="READING_FONT_OPTIONS.length" :columns="compact ? undefined : 3"
-            :index="READING_FONT_OPTIONS.findIndex(font => font.value === settings.font_family)">
-            <button v-for="font in READING_FONT_OPTIONS" :key="font.value" type="button" :style="{ fontFamily: font.family }" :aria-label="font.label" :aria-pressed="settings.font_family === font.value" @click="update({ font_family: font.value })">{{ compact ? font.label.slice(0, 2) : font.label }}</button>
-          </AppSegments>
-        </fieldset>
+        <div class="reading-setting-row reading-font-row">
+          <span>字体</span>
+          <button type="button" aria-haspopup="dialog" :aria-expanded="fontMenu" :aria-label="`字体，当前选择${fontLabel}`" @click="fontMenu = true">
+            <span>{{ fontLabel }}</span><ChevronRight :size="17" aria-hidden="true" />
+          </button>
+        </div>
         <div v-if="!compact">
           <label class="field-label reading-size-label" :for="`${fieldId}-size`">字号 <output>{{ fontSizes[sizeIndex]?.label }}</output></label>
           <div class="reading-size-control"><span>A</span><AppSlider :id="`${fieldId}-size`" :model-value="sizeIndex" :max="fontSizes.length - 1" :aria-valuetext="fontSizes[sizeIndex]?.label" @update:model-value="update({ font_size: fontSizes[$event]!.value })" /><span>A</span></div>
@@ -113,10 +121,11 @@ initialize()
       </template>
     </div>
     <div class="reading-settings-footer">
-      <button class="reading-settings-reset" type="button" @click="reset">恢复默认</button>
+      <button class="reading-settings-reset" type="button" @click="cancelSelection(); reset()">恢复默认</button>
       <button v-if="!compact" class="button button-primary" type="button" @click="closePanel">完成</button>
       <p v-if="error" class="reading-settings-error" role="status" aria-live="polite">{{ error }}</p>
     </div>
+    <ReadingFontMenu v-if="fontMenu" :compact="compact" :current-label="fontLabel" @close="fontMenu = false" />
   </section>
 </template>
 

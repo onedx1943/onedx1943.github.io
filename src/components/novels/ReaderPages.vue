@@ -12,6 +12,7 @@ const props = defineProps<{
   book: NovelBook
   offset: number
   settings: ReadingSettings
+  family: string
   highlight?: TextSpan | null
 }>()
 const emit = defineEmits<{
@@ -269,7 +270,7 @@ onBeforeUnmount(() => {
   document.fonts.removeEventListener('loadingdone', onFontsLoaded)
   reset()
 })
-watch([() => props.settings.font_family, () => props.settings.font_size,
+watch([() => props.family, () => props.settings.font_size,
   () => props.settings.line_height, () => props.settings.paragraph_spacing, () => props.settings.letter_spacing,
   () => props.settings.page_margin], () => layout(), { flush: 'post' })
 watch([() => props.book.chapterIndex, () => props.offset], ([index, offset]) => {

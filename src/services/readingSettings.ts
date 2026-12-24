@@ -1,3 +1,5 @@
+import { isReadingFont, SYSTEM_FONT } from './readingFonts'
+
 export interface ReadingSettings {
   font_size: string
   font_family: string
@@ -18,7 +20,7 @@ const LEAF_BACKGROUND = '#b7c8bb'
 export const READING_SETTINGS_STORAGE_KEY = 'onedx:v1:reading-settings'
 export const DEFAULT_READING_SETTINGS: ReadingSettings = {
   font_size: '18.7px',
-  font_family: 'Noto Serif SC',
+  font_family: SYSTEM_FONT.value,
   bg_color: WARM_BACKGROUND,
   color: '#26221c',
   day_bg: WARM_BACKGROUND,
@@ -30,17 +32,6 @@ export const DEFAULT_READING_SETTINGS: ReadingSettings = {
   page_margin: 22,
 }
 export const READING_ANIMATIONS = { curl: '仿真', cover: '覆盖', slide: '平移', none: '无动画' }
-export const READING_FONT_OPTIONS = [
-  { value: 'Noto Serif SC', label: '思源宋体', family: 'var(--font-reading)' },
-  { value: 'SimSun', label: '宋体', family: 'SimSun, "Songti SC", STSong, var(--font-reading)' },
-  { value: 'Microsoft YaHei', label: '雅黑', family: '"Microsoft YaHei", "PingFang SC", var(--font-body)' },
-  { value: 'KaiTi', label: '楷体', family: 'KaiTi, "Kaiti SC", STKaiti, var(--font-reading)' },
-  { value: 'STXingkai', label: '行楷', family: 'STXingkai, "Xingkai SC", "Kaiti SC", KaiTi, var(--font-reading)' },
-]
-
-export function getReadingFont(font: string) {
-  return READING_FONT_OPTIONS.find(option => option.value === font)?.family ?? 'var(--font-reading)'
-}
 
 export const READING_FONT_SIZE_OPTIONS = [
   { value: '56px', label: '初号 · 56 px' },
@@ -86,7 +77,7 @@ function isReadingAnimation(value: unknown): value is ReadingSettings['animation
 function hasValidTypography(value: unknown): value is Pick<ReadingSettings, 'font_size' | 'font_family'> {
   if (typeof value !== 'object' || value === null) return false
   const settings = value as Partial<ReadingSettings>
-  return READING_FONT_OPTIONS.some(option => option.value === settings.font_family)
+  return isReadingFont(settings.font_family)
     && READING_FONT_SIZE_OPTIONS.some(option => option.value === settings.font_size)
 }
 
@@ -117,6 +108,13 @@ export function loadReadingSettings(): LoadResult {
   if (stored === null) return { ok: true, value: { ...DEFAULT_READING_SETTINGS } }
   try {
     const value: unknown = JSON.parse(stored)
+    if (value && typeof value === 'object' && 'font_family' in value) {
+      // 原来的四个本机选项合并到系统字体，保留已有的思源宋体偏好。
+      if (value.font_family === 'Noto Serif SC') value.font_family = 'source-han-serif'
+      else if (typeof value.font_family === 'string' && ['SimSun', 'Microsoft YaHei', 'KaiTi', 'STXingkai'].includes(value.font_family)) {
+        value.font_family = SYSTEM_FONT.value
+      }
+    }
     if (hasValidTypography(value)) {
       // 旧记录只有字体、字号和配色，保留有效偏好并补齐新增项。
       const saved = value as Partial<ReadingSettings>
