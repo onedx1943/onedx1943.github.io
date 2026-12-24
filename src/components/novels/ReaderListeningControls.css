@@ -1,0 +1,8 @@
+.listening-controls { display: grid; gap: 4px; font-size: 14px; }
+.listening-controls p { font-size: 13px; color: var(--color-danger); }
+.listening-actions { margin-top: 6px; display: flex; gap: 10px; }
+.listening-actions button { display: flex; align-items: center; justify-content: center; flex: 1; gap: 6px; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-control); color: inherit; background: var(--color-hover); }
+.listening-actions button:disabled { opacity: .38; }
+.listening-actions button:not(:disabled):active { opacity: .55; }
+.listening-controls .listening-play { color: var(--color-accent); font-weight: 550; }
+.listening-play svg:not(.lucide-rotate-ccw) { fill: currentColor; }

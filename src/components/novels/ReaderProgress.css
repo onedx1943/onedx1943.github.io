@@ -1,0 +1,9 @@
+.reader-progress { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 51px; font-size: 14px; }
+.reader-progress button { display: flex; flex: none; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: inherit; font-weight: 500; }
+.reader-progress button:disabled { opacity: .38; }
+.reader-progress button:not(:disabled):active { opacity: .55; }
+.reader-progress span { text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 350px) {
+  .reader-progress { font-size: 13px; }
+  .reader-progress button { padding: 0; gap: 2px; }
+}

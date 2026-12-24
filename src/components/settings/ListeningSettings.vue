@@ -2,7 +2,7 @@
 import { computed, reactive, ref, useId, watch } from 'vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { useVoicePack } from '../../composables/useVoicePack'
-import { isTinyVoice, tinyVoices, type ListeningSettings } from '../../services/listeningSettings'
+import { isTinyVoice, SPEECH_RATE, tinyVoices, type ListeningSettings } from '../../services/listeningSettings'
 import AppSegments from '../common/AppSegments.vue'
 import AppSelect from '../common/AppSelect.vue'
 import AppNumberInput from '../common/AppNumberInput.vue'
@@ -16,19 +16,19 @@ const { supported, voices, settings, settingsError, saveSettings, state } = useS
 const pack = useVoicePack()
 const tiny = ref(isTinyVoice(settings.value.voiceURI))
 const voicePanel = ref<InstanceType<typeof TinyVoiceSettings>>()
-// 两套草稿分别保留，切换人声来源时不把系统语速限制到内置范围。
+// 切换人声来源时分别保留两套草稿。
 function createDraft(value: ListeningSettings, builtin: boolean) {
   const voiceURI = isTinyVoice(value.voiceURI) === builtin ? value.voiceURI : builtin ? tinyVoices[0].value : ''
-  return { voiceURI, rate: builtin ? Math.min(1.5, Math.max(.7, value.rate)) : value.rate, pitch: value.pitch }
+  return { ...value, voiceURI }
 }
 const systemDraft = reactive(createDraft(settings.value, false))
 const tinyDraft = reactive(createDraft(settings.value, true))
 const draft = computed(() => tiny.value ? tinyDraft : systemDraft)
 const canSave = computed(() => tiny.value ? pack.state.value === 'ready' : supported.value)
-const numberFields = computed(() => [
-  { key: 'rate', label: '语速', min: tiny.value ? 0.7 : 0.1, max: tiny.value ? 1.5 : 10 },
-  { key: 'pitch', label: '音高', min: 0, max: 2 },
-] as const)
+const numberFields = [
+  { key: 'rate', label: '语速', ...SPEECH_RATE },
+  { key: 'pitch', label: '音高', min: 0, max: 2, step: 0.1 },
+] as const
 const feedback = ref('')
 const isError = ref(false)
 const unavailableVoice = computed(() => (
@@ -109,7 +109,7 @@ function save() {
           v-model="draft[field.key]"
           :min="field.min"
           :max="field.max"
-          :step="0.1"
+          :step="field.step"
           required
           :disabled="tiny ? !pack.supported : !supported"
           :aria-describedby="`${fieldId}-${field.key}-description`"

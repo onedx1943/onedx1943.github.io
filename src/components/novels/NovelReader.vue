@@ -304,9 +304,9 @@ onBeforeUnmount(() => {
       </button>
       <footer v-if="!paged" class="mobile-running-foot">{{ pageLabel }}</footer>
       <MobileReaderMenu v-if="menuOpen" :book="book" :chapters="chapters" :page-label="pageLabel" :offset="bookmarkOffset" :following="following"
-        :listening="listening" :paused="player.state.value === 'paused'"
-        @close="menuOpen = false" @select-chapter="selectChapter" @listen="startListening()" @toggle-speech="player.toggle()"
-        @stop-speech="player.clear()" @follow="follow" @listen-here="startListening(true)" @remove="removing = book"
+        :listening="listening"
+        @close="menuOpen = false" @select-chapter="selectChapter" @listen="startListening()"
+        @follow="follow" @listen-here="startListening(true)" @remove="removing = book"
         @listening-settings="menuOpen = false; togglePanel('listening-settings')" />
     </template>
     <RemoveBookDialog :book="removing" @close="removing = null" @removed="removing = null; emit('removed', $event)" />

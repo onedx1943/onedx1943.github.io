@@ -3,7 +3,7 @@ import { computed, useAttrs, type StyleValue } from 'vue'
 import { SliderRoot, SliderTrack, SliderRange, SliderThumb } from 'reka-ui'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{ modelValue: number; min?: number; max?: number; step?: number; disabled?: boolean; id?: string }>(), { min: 0, max: 100, step: 1 })
+const props = withDefaults(defineProps<{ modelValue: number; min?: number; max?: number; step?: number; disabled?: boolean; id?: string; thumbAlignment?: 'contain' | 'overflow' }>(), { min: 0, max: 100, step: 1 })
 const emit = defineEmits<{ 'update:modelValue': [value: number]; commit: [value: number] }>()
 const attrs = useAttrs()
 const thumbAttrs = () => Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))
@@ -14,9 +14,9 @@ function commit(values: number[]) { if (values[0] !== undefined) emit('commit', 
 </script>
 
 <template>
-  <SliderRoot class="app-slider" :class="attrs.class" :style="attrs.style as StyleValue" :model-value="value" :min="min" :max="effectiveMax" :step="step" :disabled="disabled || max <= min" @update:model-value="update" @value-commit="commit">
-    <SliderTrack class="app-slider-track"><SliderRange class="app-slider-range" /></SliderTrack>
-    <SliderThumb v-bind="thumbAttrs()" :id="id" class="app-slider-thumb" />
+  <SliderRoot class="app-slider" :class="attrs.class" :style="attrs.style as StyleValue" :model-value="value" :min="min" :max="effectiveMax" :step="step" :thumb-alignment="thumbAlignment" :disabled="disabled || max <= min" @update:model-value="update" @value-commit="commit">
+    <slot name="track"><SliderTrack class="app-slider-track"><SliderRange class="app-slider-range" /></SliderTrack></slot>
+    <SliderThumb v-bind="thumbAttrs()" :id="id" class="app-slider-thumb"><slot name="thumb" /></SliderThumb>
   </SliderRoot>
 </template>
 

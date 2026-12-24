@@ -6,6 +6,7 @@
 .novel-listening-toggle.novel-listening-has-error { color: var(--color-danger); }
 .novel-listening-panel { position: absolute; z-index: 4; top: 56px; right: 0; width: 348px; max-width: calc(100vw - 40px); padding: 24px 22px; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
 .novel-listening-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.novel-listening-panel:has(.picker-dialog[open]) { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .listening-enter-active { animation: show-listening 180ms ease-out; }
   .listening-leave-active { animation: show-listening 150ms ease-out reverse; }
@@ -14,7 +15,7 @@
 .novel-listening-heading h2 { font-size: 20px; font-weight: 650; letter-spacing: -.03em; }
 .novel-listening-description { margin: 16px 0 20px; color: var(--color-muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .novel-listening-description.novel-listening-error { color: var(--color-danger); }
-.novel-listening-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.novel-listening-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .novel-listening-actions .button { min-height: 40px; padding-inline: 14px; font-size: 12px; }
 .novel-listening-settings { border-color: var(--glass-border); background: var(--color-hover); }
 .novel-listening-settings[aria-expanded='true'] { color: var(--color-accent); background: var(--color-accent-soft); }

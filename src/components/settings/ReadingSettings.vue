@@ -1,23 +1,31 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref } from 'vue'
 import { Check, ChevronRight } from '@lucide/vue'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import { useReadingFonts } from '../../composables/useReadingFonts'
 import { findReadingFont, SYSTEM_FONT } from '../../services/readingFonts'
 import ReadingFontMenu from './ReadingFontMenu.vue'
-import { READING_ANIMATIONS, READING_FONT_SIZE_OPTIONS, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
+import { READING_ANIMATIONS, READING_FONT_SIZE_OPTIONS as fontSizes, READING_SPACING, READING_THEMES } from '../../services/readingSettings'
 import AppSegments from '../common/AppSegments.vue'
-import AppSlider from '../common/AppSlider.vue'
+import AppStepSlider from '../common/AppStepSlider.vue'
 
 const props = defineProps<{ compact?: boolean }>()
-const emit = defineEmits<{ done: [] }>()
-const fieldId = useId()
-const { settings, error, initialize, update, reset } = useReadingSettings()
+const { settings, error, initialize, update } = useReadingSettings()
 const { closePanel } = usePlayerPanel()
-const fontSizes = [...READING_FONT_SIZE_OPTIONS].reverse()
-const sizeIndex = computed(() => fontSizes.findIndex(option => option.value === settings.value.font_size))
-const { family, customFonts, cancelSelection, initialize: initializeFonts } = useReadingFonts()
+const fontSize = computed(() => Number.parseFloat(settings.value.font_size))
+const displaySize = computed(() => Math.round(fontSize.value))
+// 按档位等距滑动。旧字号只定位到最近的档位，手动选中后才更新正文。
+const sizeIndex = computed(() => fontSizes.reduce((nearest, size, index) =>
+  Math.abs(size - fontSize.value) < Math.abs(fontSizes[nearest] - fontSize.value) ? index : nearest, 0))
+function formatSize(index: number) {
+  return String(fontSizes[index])
+}
+function setSize(index: number) {
+  const size = fontSizes[index]
+  if (size !== fontSize.value) update({ font_size: `${size}px` })
+}
+const { family, customFonts, initialize: initializeFonts } = useReadingFonts()
 const fontMenu = ref(false)
 const fontLabel = computed(() => {
   const value = settings.value.font_family
@@ -26,7 +34,6 @@ const fontLabel = computed(() => {
 const tabs = ['排版', '间距', '翻页'] as const
 const activeTab = ref<typeof tabs[number]>('排版')
 const panels = computed(() => props.compact ? tabs : tabs.slice(0, 1))
-const lineSpacing = READING_SPACING.slice(0, 1)
 const modes = { paged: '左右翻页', scroll: '上下滚动' }
 const modeKeys = Object.keys(modes)
 const animationKeys = Object.keys(READING_ANIMATIONS)
@@ -50,34 +57,25 @@ void initializeFonts()
       <AppSegments class="reading-tabs" label="阅读设置分类" :count="tabs.length" :index="tabs.indexOf(activeTab)">
         <button v-for="tab in tabs" :key="tab" type="button" :aria-pressed="activeTab === tab" @click="activeTab = tab">{{ tab }}</button>
       </AppSegments>
-      <button class="reading-done" type="button" @click="emit('done')">完成</button>
     </header>
     <div v-for="tab in panels" :key="tab" class="reading-settings-body" :inert="tab !== activeTab">
       <div v-if="!compact" class="reading-settings-preview" :style="previewStyle">
         <span>预览</span>
         <p>夜把海面压成一张深色的纸。</p>
         <p>灯塔在远处亮着。</p>
-        <small>{{ settings.font_size }} · {{ fontLabel }}</small>
+        <small>{{ displaySize }}px · {{ fontLabel }}</small>
       </div>
       <div v-if="tab === '排版'" class="reading-settings-typography">
-        <div v-if="compact" class="reading-setting-row">
+        <div class="reading-setting-row">
           <span>字号</span>
-          <div class="reading-option-group" role="group" aria-label="字号">
-            <button type="button" :disabled="sizeIndex === 0" aria-label="减小字号" @click="update({ font_size: fontSizes[sizeIndex - 1]!.value })">A−</button>
-            <output aria-live="polite">{{ settings.font_size.slice(0, -2) }}</output>
-            <button type="button" :disabled="sizeIndex === fontSizes.length - 1" aria-label="增大字号" @click="update({ font_size: fontSizes[sizeIndex + 1]!.value })">A＋</button>
-          </div>
+          <AppStepSlider label="字号" :model-value="sizeIndex" :min="0" :max="fontSizes.length - 1"
+            :step="1" :tick-step="1" :label-step="3" :format="formatSize" @commit="setSize" />
         </div>
         <div class="reading-setting-row reading-font-row">
           <span>字体</span>
           <button type="button" aria-haspopup="dialog" :aria-expanded="fontMenu" :aria-label="`字体，当前选择${fontLabel}`" @click="fontMenu = true">
             <span>{{ fontLabel }}</span><ChevronRight :size="17" aria-hidden="true" />
           </button>
-        </div>
-        <div v-if="!compact">
-          <label class="field-label reading-size-label" :for="`${fieldId}-size`">字号 <output>{{ fontSizes[sizeIndex]?.label }}</output></label>
-          <div class="reading-size-control"><span>A</span><AppSlider :id="`${fieldId}-size`" :model-value="sizeIndex" :max="fontSizes.length - 1" :aria-valuetext="fontSizes[sizeIndex]?.label" @update:model-value="update({ font_size: fontSizes[$event]!.value })" /><span>A</span></div>
-          <div class="reading-size-range"><span>{{ fontSizes[0]?.value }}</span><span>{{ fontSizes[fontSizes.length - 1]?.value }}</span></div>
         </div>
       </div>
       <fieldset v-if="tab === '排版'" class="reading-settings-themes">
@@ -96,15 +94,15 @@ void initializeFonts()
           </button>
         </div>
       </fieldset>
-      <template v-if="tab !== '翻页'">
-        <div v-for="item in compact && tab === '排版' ? lineSpacing : READING_SPACING" :key="item.key" class="reading-setting-row">
+      <template v-if="!compact || tab === '间距'">
+        <div v-for="item in READING_SPACING" :key="item.key" class="reading-setting-row">
           <span>{{ item.label }}</span>
           <AppSegments :label="item.label" :count="item.values.length" :index="item.values.findIndex(value => value === settings[item.key])">
             <button v-for="(value, index) in item.values" :key="value" type="button" :aria-pressed="settings[item.key] === value" @click="update({ [item.key]: value })">{{ ['紧凑', '适中', '宽松'][index] }}</button>
           </AppSegments>
         </div>
       </template>
-      <template v-else>
+      <template v-else-if="tab === '翻页'">
         <div class="reading-setting-row">
           <span>模式</span>
           <AppSegments label="阅读模式" :count="modeKeys.length" :index="modeKeys.indexOf(settings.mode)">
@@ -120,8 +118,7 @@ void initializeFonts()
         <p v-if="settings.mode === 'paged'" class="reading-motion-hint">已跟随系统关闭动画。</p>
       </template>
     </div>
-    <div class="reading-settings-footer">
-      <button class="reading-settings-reset" type="button" @click="cancelSelection(); reset()">恢复默认</button>
+    <div v-if="!compact || error" class="reading-settings-footer">
       <button v-if="!compact" class="button button-primary" type="button" @click="closePanel">完成</button>
       <p v-if="error" class="reading-settings-error" role="status" aria-live="polite">{{ error }}</p>
     </div>

@@ -19,7 +19,7 @@ const LEAF_BACKGROUND = '#b7c8bb'
 
 export const READING_SETTINGS_STORAGE_KEY = 'onedx:v1:reading-settings'
 export const DEFAULT_READING_SETTINGS: ReadingSettings = {
-  font_size: '18.7px',
+  font_size: '18px',
   font_family: SYSTEM_FONT.value,
   bg_color: WARM_BACKGROUND,
   color: '#26221c',
@@ -33,27 +33,10 @@ export const DEFAULT_READING_SETTINGS: ReadingSettings = {
 }
 export const READING_ANIMATIONS = { curl: '仿真', cover: '覆盖', slide: '平移', none: '无动画' }
 
-export const READING_FONT_SIZE_OPTIONS = [
-  { value: '56px', label: '初号 · 56 px' },
-  { value: '48px', label: '小初 · 48 px' },
-  { value: '34.7px', label: '一号 · 34.7 px' },
-  { value: '32px', label: '小一 · 32 px' },
-  { value: '29.3px', label: '二号 · 29.3 px' },
-  { value: '24px', label: '小二 · 24 px' },
-  { value: '22px', label: '22 px' },
-  { value: '21.3px', label: '三号 · 21.3 px' },
-  { value: '20px', label: '小三 · 20 px' },
-  { value: '18.7px', label: '四号 · 18.7 px' },
-  { value: '18px', label: '18 px' },
-  { value: '17px', label: '17 px' },
-  { value: '16px', label: '小四 · 16 px' },
-  { value: '14px', label: '五号 · 14 px' },
-  { value: '12px', label: '小五 · 12 px' },
-  { value: '10px', label: '六号 · 10 px' },
-  { value: '8.7px', label: '小六 · 8.7 px' },
-  { value: '7.3px', label: '七号 · 7.3 px' },
-  { value: '6.7px', label: '八号 · 6.7 px' },
-]
+export const READING_FONT_SIZE_OPTIONS = [16, 17, 18, 19, 20, 22, 24, 27, 30, 33, 36, 40]
+// 旧字号仍可随其他偏好保存，用户主动调节字号时才切换到新档位。
+const legacyFontSizes = [6.7, 7.3, 8.7, 10, 12, 14, 18.7, 21.3, 29.3, 32, 34.7, 48, 56]
+const validFontSizes = new Set([...READING_FONT_SIZE_OPTIONS, ...legacyFontSizes].map(size => `${size}px`))
 export const READING_THEMES = [
   { value: 'legacy-light', label: '纯白', bg_color: '#ffffff', color: '#262626' },
   { value: 'light', label: '暖白', bg_color: WARM_BACKGROUND, color: '#26221c' },
@@ -78,7 +61,7 @@ function hasValidTypography(value: unknown): value is Pick<ReadingSettings, 'fon
   if (typeof value !== 'object' || value === null) return false
   const settings = value as Partial<ReadingSettings>
   return isReadingFont(settings.font_family)
-    && READING_FONT_SIZE_OPTIONS.some(option => option.value === settings.font_size)
+    && typeof settings.font_size === 'string' && validFontSizes.has(settings.font_size)
 }
 
 export function isReadingSettings(value: unknown): value is ReadingSettings {
@@ -141,11 +124,11 @@ export function loadReadingSettings(): LoadResult {
 }
 
 export function saveReadingSettings(value: ReadingSettings): SaveResult {
-  if (!isReadingSettings(value)) return { ok: false, error: '阅读设置无效，请重新调整或恢复默认。' }
+  if (!isReadingSettings(value)) return { ok: false, error: '阅读设置无效，请重新调整设置。' }
   try {
     localStorage.setItem(READING_SETTINGS_STORAGE_KEY, JSON.stringify(value))
     return { ok: true }
   } catch {
-    return { ok: false, error: '阅读设置保存失败，当前预览仍然生效。请检查浏览器存储权限后重新调整或恢复默认。' }
+    return { ok: false, error: '阅读设置保存失败，当前预览仍然生效。请检查浏览器存储权限后重新调整。' }
   }
 }

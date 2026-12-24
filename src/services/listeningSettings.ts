@@ -5,6 +5,7 @@ export interface ListeningSettings {
 }
 
 export const LISTENING_SETTINGS_STORAGE_KEY = 'onedx:v1:listening-settings'
+export const SPEECH_RATE = { min: 0.5, max: 3, step: 0.1 } as const
 export const tinyVoices = [
   { value: 'tinyvoca:female', label: '普通话女声' },
   { value: 'tinyvoca:male', label: '普通话男声' },
@@ -20,8 +21,9 @@ export const DEFAULT_LISTENING_SETTINGS: ListeningSettings = {
 type LoadResult = { ok: true; value: ListeningSettings } | { ok: false; error: string }
 type SaveResult = { ok: true } | { ok: false; error: string }
 
-function validStep(value: number) {
-  return Math.abs(value * 10 - Math.round(value * 10)) < 1e-8
+function validStep(value: number, step = 0.1) {
+  const units = value / step
+  return Math.abs(units - Math.round(units)) < 1e-8
 }
 
 export function isListeningSettings(value: unknown): value is ListeningSettings {
@@ -30,8 +32,9 @@ export function isListeningSettings(value: unknown): value is ListeningSettings 
   return typeof settings.voiceURI === 'string'
     && typeof settings.rate === 'number'
     && Number.isFinite(settings.rate)
-    && (isTinyVoice(settings.voiceURI) ? settings.rate >= 0.7 && settings.rate <= 1.5 : settings.rate >= 0.1 && settings.rate <= 10)
-    && validStep(settings.rate)
+    && settings.rate >= SPEECH_RATE.min
+    && settings.rate <= SPEECH_RATE.max
+    && validStep(settings.rate, SPEECH_RATE.step)
     && typeof settings.pitch === 'number'
     && Number.isFinite(settings.pitch)
     && settings.pitch >= 0
@@ -49,7 +52,12 @@ export function loadListeningSettings(): LoadResult {
   if (stored === null) return { ok: true, value: { ...DEFAULT_LISTENING_SETTINGS } }
 
   try {
-    const value: unknown = JSON.parse(stored)
+    const value: Partial<ListeningSettings> | null = JSON.parse(stored)
+    // 旧系统语音允许 0.1–10 倍，仅在读取时限制语速，保留人声和音高。
+    if (typeof value?.voiceURI === 'string' && !isTinyVoice(value.voiceURI)
+      && typeof value.rate === 'number' && value.rate >= 0.1 && value.rate <= 10 && validStep(value.rate)) {
+      value.rate = Math.min(SPEECH_RATE.max, Math.max(SPEECH_RATE.min, value.rate))
+    }
     if (isListeningSettings(value)) {
       return { ok: true, value: { voiceURI: value.voiceURI, rate: value.rate, pitch: value.pitch } }
     }
@@ -60,9 +68,8 @@ export function loadListeningSettings(): LoadResult {
 }
 
 export function saveListeningSettings(value: ListeningSettings): SaveResult {
-  const rateRange = isTinyVoice(value.voiceURI) ? '0.7–1.5' : '0.1–10'
   if (!isListeningSettings(value)) {
-    return { ok: false, error: `语速范围为 ${rateRange}，音高范围为 0–2，均以 0.1 为步长。` }
+    return { ok: false, error: `语速范围为 ${SPEECH_RATE.min}–${SPEECH_RATE.max}，音高范围为 0–2，均以 0.1 为步长。` }
   }
 
   try {
