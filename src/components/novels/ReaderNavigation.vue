@@ -13,17 +13,15 @@ const tabs = [
   { id: 'search', label: '全文搜索', icon: Search },
 ] as const
 
-const props = defineProps<{
+defineProps<{
   book: NovelBook
   chapters: NovelChapter[]
   index: number
   offset: number
   compact?: boolean
-  disabled?: boolean
-  initialTab?: 'catalog' | 'bookmarks' | 'search'
 }>()
 const emit = defineEmits<{ jump: [index: number, offset: number, end?: number] }>()
-const active = ref(props.initialTab ?? 'catalog')
+const active = ref<(typeof tabs)[number]['id']>('catalog')
 const catalog = ref<InstanceType<typeof NovelCatalog> | null>(null)
 defineExpose({ scrollToCurrent: () => catalog.value?.scrollToCurrent() })
 </script>
@@ -36,10 +34,10 @@ defineExpose({ scrollToCurrent: () => catalog.value?.scrollToCurrent() })
       </button>
     </AppSegments>
     <NovelCatalog v-if="active === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
-      :compact="compact" :disabled="disabled" @select="emit('jump', $event, -1)" />
+      :compact="compact" @select="emit('jump', $event, -1)" />
     <ReaderBookmarks v-else-if="active === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"
-      :disabled="disabled" @jump="(chapter, start) => emit('jump', chapter, start)" />
-    <ReaderSearch v-else :chapters="chapters" :disabled="disabled" @jump="(chapter, start, end) => emit('jump', chapter, start, end)" />
+      @jump="(chapter, start) => emit('jump', chapter, start)" />
+    <ReaderSearch v-else :chapters="chapters" @jump="(chapter, start, end) => emit('jump', chapter, start, end)" />
   </div>
 </template>
 

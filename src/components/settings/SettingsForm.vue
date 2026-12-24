@@ -23,7 +23,7 @@ const emit = defineEmits<{ save: []; cancel: [] }>()
     </div>
     <div class="settings-form-footer">
       <div class="settings-actions">
-        <button v-if="compact" class="button button-secondary" type="button" @click="emit('cancel')">取消</button>
+        <button v-if="compact" class="button" type="button" @click="emit('cancel')">取消</button>
         <button class="button button-primary" type="submit" :disabled="disabled">{{ compact ? '保存设置' : '保存' + label }}</button>
       </div>
       <p v-if="feedback" class="settings-feedback" :class="{ 'is-error': error }" role="status">{{ feedback }}</p>

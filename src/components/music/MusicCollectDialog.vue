@@ -72,13 +72,13 @@ async function collect() {
 
 <template>
   <AppDialog :open="open" title="收藏到歌单" :busy="saving" @close="$emit('close')">
-    <form class="collect-form" @submit.prevent="collect">
+    <form @submit.prevent="collect">
       <div class="collect-track" :title="track?.fileName"><MusicArtwork class="collect-track-art" :src="track?.artwork" /><div><p class="collect-track-title">{{ displayTrack?.title }}</p><p v-if="displayTrack?.artist" class="collect-track-artist">{{ displayTrack.artist }}</p></div></div>
       <p v-if="library.loading.value" class="collect-hint" role="status">正在读取歌单…</p>
       <template v-else-if="localPlaylists.length"><label class="field-label" :for="fieldId">本地歌单</label><AppSelect :id="fieldId" v-model="selectedId" :options="playlistOptions" :disabled="blocked" /></template>
       <p v-else class="collect-hint">请先在音乐页创建本地歌单。</p>
       <p v-if="displayedError" class="collect-error" role="alert">{{ displayedError }}</p>
-      <div class="collect-actions"><button type="button" class="button button-secondary" :disabled="saving" @click="$emit('close')">取消</button><button type="submit" class="button button-primary" :disabled="blocked || !selectedPlaylist || !track">{{ saving ? '正在保存…' : collected ? '取消收藏' : '收藏' }}</button></div>
+      <div class="collect-actions"><button type="button" class="button" :disabled="saving" @click="$emit('close')">取消</button><button type="submit" class="button button-primary" :disabled="blocked || !selectedPlaylist || !track">{{ saving ? '正在保存…' : collected ? '取消收藏' : '收藏' }}</button></div>
     </form>
   </AppDialog>
 </template>

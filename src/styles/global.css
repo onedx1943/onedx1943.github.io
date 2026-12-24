@@ -174,8 +174,6 @@ svg {
   }
 }
 
-.reading-progress { display: block; height: 3px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
-.reading-progress i { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); }
 }

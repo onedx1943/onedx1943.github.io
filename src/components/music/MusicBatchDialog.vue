@@ -65,8 +65,8 @@ async function apply(action: 'collect' | 'remove') {
     <p class="music-batch-note">移除只影响当前歌单，已缓存音频将保留。<template v-if="playlist?.kind === 'github'">再次同步时，仓库中仍存在的歌曲会重新加入。</template></p>
     <p v-if="error" class="music-batch-error" role="alert">{{ error }}</p>
     <div class="music-batch-actions">
-      <button type="button" class="button button-secondary" :disabled="!!saving" @click="emit('close')">取消</button>
-      <button type="button" class="button button-secondary music-batch-remove" :disabled="blocked || !selectedTracks.length" @click="apply('remove')">{{ saving === 'remove' ? '正在移除…' : '移除所选' }}</button>
+      <button type="button" class="button" :disabled="!!saving" @click="emit('close')">取消</button>
+      <button type="button" class="button music-batch-remove" :disabled="blocked || !selectedTracks.length" @click="apply('remove')">{{ saving === 'remove' ? '正在移除…' : '移除所选' }}</button>
       <button type="button" class="button button-primary" :disabled="blocked || !selectedTracks.length || !targetId" @click="apply('collect')">{{ saving === 'collect' ? '正在收藏…' : '收藏所选' }}</button>
     </div>
   </AppDialog>

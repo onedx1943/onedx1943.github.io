@@ -9,7 +9,7 @@ defineEmits<{ select: [id: string] }>()
 </script>
 
 <template>
-  <section class="music-overview" aria-label="我的歌单">
+  <section aria-label="我的歌单">
     <header class="music-overview-heading">
       <h2>我的歌单</h2>
       <button type="button" @click="$emit('select', '__cached__')">

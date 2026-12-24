@@ -3,12 +3,11 @@ import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'v
 import { CircleAlert, Settings, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
-import type { StoredNovel } from '../../types/novel'
 import IconButton from '../common/IconButton.vue'
 import ReaderListeningControls from './ReaderListeningControls.vue'
 import ReaderListeningIcon from './ReaderListeningIcon.vue'
 
-const props = defineProps<{ novel: StoredNovel; disabled?: boolean; detached?: boolean }>()
+const props = defineProps<{ active: boolean; detached?: boolean }>()
 const emit = defineEmits<{ start: []; return: []; fromHere: []; panelChange: [] }>()
 const { state, book, segmentIndex, segmentCount, error, availabilityError, preparing } = useSpeechPlayer()
 const { activePanel, togglePanel, closePanel: closeSettings } = usePlayerPanel()
@@ -17,17 +16,16 @@ const panelOpen = ref(false)
 watch(panelOpen, () => emit('panelChange'), { flush: 'post' })
 const container = ref<HTMLElement | null>(null)
 const toggleButton = ref<HTMLButtonElement | null>(null)
-const active = computed(() => book.value?.id === props.novel.book.id)
-const playing = computed(() => active.value && state.value === 'playing')
-const message = computed(() => (active.value ? error.value : '') || availabilityError.value)
+const playing = computed(() => props.active && state.value === 'playing')
+const message = computed(() => (props.active ? error.value : '') || availabilityError.value)
 const description = computed(() => {
   if (message.value) return message.value
-  if (active.value && preparing.value) return '正在准备内置语音…'
-  if (active.value && (state.value === 'playing' || state.value === 'paused')) {
+  if (props.active && preparing.value) return '正在准备内置语音…'
+  if (props.active && (state.value === 'playing' || state.value === 'paused')) {
     const segment = segmentCount.value > 0 ? ` · 片段 ${Math.min(segmentIndex.value + 1, segmentCount.value)} / ${segmentCount.value}` : ''
     return `${playing.value ? '正在朗读' : '已暂停'} · ${book.value!.chapterTitle}${segment}`
   }
-  if (active.value && state.value === 'ended') return '本书已朗读完毕。'
+  if (props.active && state.value === 'ended') return '本书已朗读完毕。'
   return '从当前阅读位置开始，自动续读后续章节。'
 })
 
@@ -75,7 +73,6 @@ function onOutside(event: Event) {
     <button
       ref="toggleButton"
       class="novel-listening-toggle"
-      :disabled="disabled"
       :class="{ 'novel-listening-active': playing, 'novel-listening-has-error': message }"
       type="button"
       :aria-expanded="panelOpen"

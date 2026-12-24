@@ -1,9 +1,6 @@
 import type { GithubLyric, MusicTrack } from '../types/music'
-import { API_ORIGIN, contentsUrl, githubRequest, isRecord, parseContentsUrl, readJson, requirePublicRepository } from './githubContents'
+import { contentsUrl, githubRequest, isRecord, parseContentsUrl, readJson, requirePublicRepository } from './githubContents'
 import type { ContentsLocation } from './githubContents'
-
-export const DEFAULT_MUSIC_API = `${API_ORIGIN}/repos/onedx1943/musicLowBitRate/contents`
-export const DEFAULT_LYRICS_API = `${API_ORIGIN}/repos/onedx1943/Lyrics/contents`
 
 interface GithubFile {
   location: ContentsLocation

@@ -29,7 +29,7 @@ function showHistory() {
         <ChevronRight :size="14" aria-hidden="true" />
       </span>
       <template v-if="calendar">
-        <span class="duration"><b>{{ calendar[key].hours }}</b>小时<b>{{ calendar[key].minutes }}</b>分钟</span>
+        <span class="duration"><template v-if="calendar[key].hours > 0"><b>{{ calendar[key].hours }}</b>小时</template><b>{{ calendar[key].minutes }}</b>分钟</span>
         <span v-if="key === 'monthly'" class="bars" aria-hidden="true">
           <i v-for="(ms, i) in calendar.monthly.values" :key="i"><span v-if="ms" :style="{ height: ms / peak * 100 + '%' }"></span></i>
         </span>

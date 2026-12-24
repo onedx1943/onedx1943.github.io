@@ -3,12 +3,10 @@ import { computed, onBeforeUnmount } from 'vue'
 import { useLink } from 'vue-router'
 import { canAnimateBook, openBook } from '../../services/bookOpening'
 
-const props = defineProps<{ bookId?: string; removable?: boolean }>()
+const props = defineProps<{ bookId: string; removable?: boolean }>()
 const emit = defineEmits<{ hold: [] }>()
 const { href, navigate } = useLink({
-  to: computed(() => props.bookId
-    ? { name: 'novel-reader', params: { bookId: props.bookId } }
-    : { name: 'novels' }),
+  to: computed(() => ({ name: 'novel-reader', params: { bookId: props.bookId } })),
 })
 
 let timer: number | undefined
@@ -47,12 +45,12 @@ function open(event: MouseEvent) {
     event.preventDefault()
     return
   }
-  if (!props.bookId || !canAnimateBook()
+  if (!canAnimateBook()
     || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) {
     return navigate(event)
   }
   const link = event.currentTarget as HTMLElement
-  const cover = (link.closest('[data-book-source]') ?? link).querySelector<HTMLElement>('.book-cover')
+  const cover = link.querySelector<HTMLElement>('.book-cover')
   if (!cover) return navigate(event)
   event.preventDefault()
   openBook(cover, props.bookId, navigate)

@@ -112,7 +112,7 @@ async function confirmRemove() {
           </AppActionMenu>
         </div>
       </header>
-      <div v-if="error" class="music-page-error" role="alert"><p>{{ error }}</p><button v-if="!selectedPlaylist" type="button" class="button button-secondary" :disabled="loading" @click="cacheView ? library.refreshCache() : library.load()">重试</button></div>
+      <div v-if="error" class="music-page-error" role="alert"><p>{{ error }}</p><button v-if="!selectedPlaylist" type="button" class="button" :disabled="loading" @click="cacheView ? library.refreshCache() : library.load()">重试</button></div>
       <p v-if="syncWarning" class="music-page-status" role="status">{{ syncWarning }}</p>
       <p v-if="loading" class="music-page-status" role="status">正在读取音乐库…</p>
       <p v-if="isSyncing" class="music-page-status" role="status">正在同步歌单…</p>
@@ -143,7 +143,7 @@ async function confirmRemove() {
     <p v-else-if="removing?.kind === 'cache'" class="music-remove-copy">移除「{{ removing.track.title }}」的音频缓存。歌单中的歌曲记录将保留，再次播放时需要联网。</p>
     <template v-else-if="removing?.kind === 'track'"><p class="music-remove-copy">从「{{ removing.playlist.name }}」移除「{{ removing.track.title }}」。</p><p v-if="removing.playlist.kind === 'github'" class="music-remove-note">再次同步此歌单时，仓库中仍存在的歌曲会重新加入。</p></template>
     <p v-if="removeError" class="music-remove-error" role="alert">{{ removeError }}</p>
-    <div class="music-remove-actions"><button type="button" class="button button-secondary" :disabled="removingBusy" @click="removing = null">取消</button><button type="button" class="button button-secondary music-remove-confirm" :disabled="removingBusy" @click="confirmRemove">{{ removingBusy ? '正在处理…' : removing?.kind === 'playlist' ? '删除歌单' : '移除' }}</button></div>
+    <div class="music-remove-actions"><button type="button" class="button" :disabled="removingBusy" @click="removing = null">取消</button><button type="button" class="button music-remove-confirm" :disabled="removingBusy" @click="confirmRemove">{{ removingBusy ? '正在处理…' : removing?.kind === 'playlist' ? '删除歌单' : '移除' }}</button></div>
   </AppDialog>
 </template>
 

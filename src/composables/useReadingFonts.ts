@@ -210,5 +210,5 @@ function clearDownloads() {
   return clearing ??= releaseDownloads().finally(() => { clearing = undefined })
 }
 
-const readingFonts = { customFonts, progress, error, family, initialize, select, cancelSelection, importFont, remove, clearDownloads }
+const readingFonts = { customFonts, progress, error, family, initialize, select, importFont, remove, clearDownloads }
 export function useReadingFonts() { return readingFonts }

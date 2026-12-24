@@ -423,7 +423,7 @@ const player = {
   state: readonly(state), book: readonly(book), range: readonly(range), segmentIndex: readonly(segmentIndex), segmentCount: readonly(segmentCount),
   sleepTimer: readonly(sleepTimer), remainingSeconds: readonly(remainingSeconds), setSleepTimer,
   error: readonly(error), availabilityError, preparing: readonly(preparing),
-  initialize, dispose, start, toggle, stop, clear, clearBook, currentNovel, saveSettings, changeChapter,
+  initialize, dispose, start, toggle, clear, clearBook, currentNovel, saveSettings, changeChapter,
 }
 
 export function useSpeechPlayer() { return player }

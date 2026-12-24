@@ -2,7 +2,7 @@
 .reader-toolbar-main { display: flex; align-items: center; gap: 2px; }
 .reader-toolbar-item, .reader-toolbar-listening :deep(.novel-listening-toggle) { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; color: var(--color-text); background: transparent; }
 .reader-toolbar-item:hover, .reader-toolbar-listening :deep(.novel-listening-toggle:hover) { color: var(--color-accent); background: var(--color-hover); }
-.reader-toolbar-item[aria-expanded='true'], .reader-toolbar-item[aria-pressed='true'], .reader-toolbar-listening :deep(.novel-listening-toggle[aria-expanded='true']) { color: var(--color-accent); background: transparent; }
+.reader-toolbar-item[aria-expanded='true'], .reader-toolbar-listening :deep(.novel-listening-toggle[aria-expanded='true']) { color: var(--color-accent); background: transparent; }
 .reader-toolbar-item[aria-expanded='true'] .lucide-list { stroke-width: 2.75; }
 .reader-toolbar-item[aria-expanded='true'] :deep(.lucide-chart-pie path:first-child) { fill: currentColor; }
 .reader-toolbar-item[aria-expanded='true'] .reader-toolbar-type { font-weight: 700; }

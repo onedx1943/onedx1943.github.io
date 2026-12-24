@@ -81,7 +81,6 @@ function focusMainContent() {
       'is-reading': reading,
       'reading-dark': reading && readingSettings.bg_color === '#181a1b',
       'reading-light': reading && readingSettings.bg_color !== '#181a1b',
-      'has-player': hasSpeech || showMusic,
       'has-speech-player': hasSpeech,
       'has-music-player': showMusic,
       'has-both-players': hasSpeech && showMusic,

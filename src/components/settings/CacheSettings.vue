@@ -90,16 +90,16 @@ onMounted(refreshEstimate)
         <p v-if="loading || estimateMessage" role="status">{{ estimateMessage || '正在读取存储空间…' }}</p>
         <p v-else-if="quota !== null">浏览器可分配约 {{ formatBytes(quota) }}</p>
       </div>
-      <button class="button button-secondary" type="button" :disabled="loading || saving" @click="refreshEstimate">{{ loading ? '读取中…' : '刷新' }}</button>
+      <button class="button" type="button" :disabled="loading || saving" @click="refreshEstimate">{{ loading ? '读取中…' : '刷新' }}</button>
       <div v-if="usage !== null && quota !== null && quota > 0" class="cache-usage-meter" aria-hidden="true"><i :style="{ width: `${Math.min(100, usage / quota * 100)}%` }"></i></div>
     </div>
     <div v-for="action in actions" :key="action.type" class="cache-action-row">
       <div><h3>{{ action.title }}</h3><p>{{ action.description }}</p></div>
-      <button class="button button-secondary" type="button" :disabled="blocked" :aria-label="action.label" @click="requestCleanup(action.type)">清理</button>
+      <button class="button" type="button" :disabled="blocked" :aria-label="action.label" @click="requestCleanup(action.type)">清理</button>
     </div>
     <div class="cache-action-row cache-reset-row">
       <div><h3>全部下载内容</h3><p>清除音乐、语音包、已下载字体、GitHub 书籍正文、封面、歌词和旧版数据，保留本地导入的书籍、自定义字体和新版用户数据。</p></div>
-      <button class="button button-secondary cache-danger" type="button" :disabled="blocked" aria-label="清理下载内容" @click="requestCleanup('site')">清理</button>
+      <button class="button cache-danger" type="button" :disabled="blocked" aria-label="清理下载内容" @click="requestCleanup('site')">清理</button>
     </div>
     <p v-if="feedback && !selected" class="cache-feedback" :class="{ 'cache-feedback-error': isError }" role="status">{{ feedback }}</p>
     <AppDialog :open="selected !== null" :title="`确认${cleanupLabel}`" :busy="saving" @close="selected = null">
@@ -108,7 +108,7 @@ onMounted(refreshEstimate)
         <p v-else>{{ selectedAction?.description }}书籍、阅读进度和设置将保留。</p>
         <p v-if="feedback" class="cache-feedback cache-feedback-error" role="alert">{{ feedback }}</p>
         <div class="cache-confirm-actions">
-          <button class="button button-secondary" type="button" :disabled="saving" @click="selected = null">取消</button>
+          <button class="button" type="button" :disabled="saving" @click="selected = null">取消</button>
           <button class="button button-primary" type="button" :disabled="blocked" @click="cleanup">{{ saving ? '正在清理…' : cleanupLabel }}</button>
         </div>
       </div>

@@ -20,7 +20,6 @@ const error = ref('')
 const currentTime = ref(0)
 const duration = ref(0)
 const downloadProgress = ref<number | null>(null)
-const cacheHint = ref('')
 const cacheError = ref('')
 const settings = ref<MusicSettings>({ ...DEFAULT_MUSIC_SETTINGS })
 const muted = ref(false)
@@ -194,7 +193,6 @@ async function loadTrack(value: MusicTrack, position = 0) {
   const revision = getMusicCacheRevision()
   track.value = { ...value }
   state.value = 'loading'
-  cacheHint.value = '正在读取本地音频…'
   cacheError.value = ''
   lyrics.value = null
   const controller = new AbortController()
@@ -213,7 +211,6 @@ async function loadTrack(value: MusicTrack, position = 0) {
     if (current !== generation) return
     const cached = !!blob
     if (!blob) {
-      cacheHint.value = '正在下载完整音频…'
       blob = await downloadMusicAudio(value, controller.signal, (fraction) => {
         if (current === generation) downloadProgress.value = fraction
       })
@@ -226,12 +223,10 @@ async function loadTrack(value: MusicTrack, position = 0) {
     if (revision < getMusicCacheRevision('images')) { enriched.artwork = undefined; enriched.metadataRead = undefined }
     track.value = enriched
     queue.value = queue.value.map(item => item.id === enriched.id ? enriched : item)
-    cacheHint.value = cached ? '正在播放已缓存音频' : '本次使用下载的音频播放'
     try {
       if (!cached || needsMetadata) {
-        const saved = await saveMusicAudio(enriched, blob, revision)
+        await saveMusicAudio(enriched, blob, revision)
         if (current !== generation) return
-        if (saved) cacheHint.value = '音频已缓存，可离线播放'
       }
       void useMusicLibrary().refreshCache()
     } catch (cause) {
@@ -329,7 +324,6 @@ function onCacheCleared(event: Event) {
     lyricsLoading.value = false
     lyricsError.value = ''
   }
-  if (type === 'audio' || type === 'all') cacheHint.value = ''
 }
 
 function toggleMuted() {
@@ -390,10 +384,10 @@ function saveSettings(value: MusicSettings) {
 const player = {
   track: shallowReadonly(track), queue: shallowReadonly(queue), state: shallowReadonly(state), error: shallowReadonly(error),
   currentTime: shallowReadonly(currentTime), duration: shallowReadonly(duration), downloadProgress: shallowReadonly(downloadProgress),
-  cacheHint: shallowReadonly(cacheHint), cacheError: shallowReadonly(cacheError), settings: shallowReadonly(settings), settingsError: shallowReadonly(settingsError), muted: shallowReadonly(muted),
+  cacheError: shallowReadonly(cacheError), settings: shallowReadonly(settings), settingsError: shallowReadonly(settingsError), muted: shallowReadonly(muted),
   lyrics: shallowReadonly(lyrics), lyricsLoading: shallowReadonly(lyricsLoading), lyricsError: shallowReadonly(lyricsError),
   history: shallowReadonly(history), historyError: shallowReadonly(historyError),
-  initialize, dispose, playTrack, continueTrack, playAll, toggle, stop, close, previous, next, seek, clearQueue, removeFromQueue, reloadLyrics, saveSettings, toggleMuted,
+  initialize, dispose, playTrack, continueTrack, playAll, toggle, close, previous, next, seek, clearQueue, removeFromQueue, reloadLyrics, saveSettings, toggleMuted,
 }
 export function useMusicPlayer() { return player }
 if (import.meta.hot) import.meta.hot.dispose(dispose)

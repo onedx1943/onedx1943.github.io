@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { nextTick, ref, useId } from 'vue'
-import { ChartPie, List, Maximize, Minimize } from '@lucide/vue'
+import { ChartPie, List, Maximize } from '@lucide/vue'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import ReaderProgress from './ReaderProgress.vue'
 
 const props = defineProps<{
   chapterIndex: number
   chapterCount: number
-  immersive: boolean
   catalogOpen: boolean
   settingsOpen: boolean
 }>()
@@ -50,9 +49,8 @@ function syncProgress(event: ToggleEvent) {
       <button class="reader-toolbar-item" type="button" aria-label="阅读设置" title="阅读设置" :aria-expanded="settingsOpen" aria-controls="player-panel" @click="emit('settings')">
         <span class="reader-toolbar-type" aria-hidden="true">Aa</span>
       </button>
-      <button class="reader-toolbar-item" type="button" :aria-label="immersive ? '退出沉浸阅读' : '沉浸阅读'" :title="immersive ? '退出沉浸阅读' : '沉浸阅读'" :aria-pressed="immersive" @click="emit('toggleImmersive')">
-        <Minimize v-if="immersive" :size="20" aria-hidden="true" />
-        <Maximize v-else :size="20" aria-hidden="true" />
+      <button class="reader-toolbar-item" type="button" aria-label="沉浸阅读" title="沉浸阅读" @click="emit('toggleImmersive')">
+        <Maximize :size="20" aria-hidden="true" />
       </button>
       <div class="reader-toolbar-listening">
         <slot name="listening" />

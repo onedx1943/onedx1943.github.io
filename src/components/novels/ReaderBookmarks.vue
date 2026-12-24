@@ -9,7 +9,6 @@ const props = defineProps<{
   chapters: NovelChapter[]
   index: number
   offset: number
-  disabled?: boolean
 }>()
 const emit = defineEmits<{ jump: [index: number, offset: number] }>()
 const marks = shallowRef<NovelBookmark[]>([])
@@ -35,7 +34,7 @@ onMounted(() => update())
 <template>
   <div class="bookmark-tools">
     <span role="status">{{ busy ? '正在更新…' : `共 ${marks.length} 个书签` }}</span>
-    <button type="button" :disabled="busy || disabled || saved" @click="update('add', bookmarkAt(chapters, index, offset))">
+    <button type="button" :disabled="busy || saved" @click="update('add', bookmarkAt(chapters, index, offset))">
       <BookmarkCheck v-if="saved" :size="17" aria-hidden="true" /><BookmarkPlus v-else :size="17" aria-hidden="true" />
       {{ saved ? '已添加书签' : '添加当前位置' }}
     </button>
@@ -43,13 +42,13 @@ onMounted(() => update())
   <p v-if="error" class="bookmark-error" role="alert">{{ error }}</p>
   <nav class="bookmark-list" aria-label="书签列表">
     <div v-for="{ mark, valid } in entries" :key="`${mark.index}-${mark.offset}`" class="bookmark-item">
-      <button type="button" class="bookmark-link" :disabled="disabled || !valid" @click="emit('jump', mark.index, mark.offset)">
+      <button type="button" class="bookmark-link" :disabled="!valid" @click="emit('jump', mark.index, mark.offset)">
         <span>{{ mark.title }}</span>
         <span v-if="mark.excerpt.trim()" class="bookmark-excerpt">{{ mark.excerpt }}</span>
         <small v-if="!valid">正文已变更，无法定位此书签</small>
       </button>
       <button type="button" class="bookmark-remove" :aria-label="`删除书签 ${mark.title}`" title="删除书签"
-        :disabled="busy || disabled" @click="update('remove', mark)">
+        :disabled="busy" @click="update('remove', mark)">
         <Trash2 :size="16" aria-hidden="true" />
       </button>
     </div>

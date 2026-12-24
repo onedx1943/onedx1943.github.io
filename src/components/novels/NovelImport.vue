@@ -196,7 +196,7 @@ function fileSize(bytes: number): string {
       <button type="submit" class="button button-primary" :disabled="busy || !localFile"><Upload :size="16" aria-hidden="true" />导入书架</button>
     </form>
 
-    <div v-else class="github-import">
+    <div v-else>
       <p v-if="offline" class="import-note" role="status">当前处于离线状态。请联网后加载 GitHub 目录或下载书籍，也可以切换到本地 TXT 导入。</p>
       <form @submit.prevent="loadDirectory(sourceInput)">
         <label class="field-label" for="novel-github-source">公开仓库目录地址</label>

@@ -25,7 +25,7 @@ watch(() => track.value?.id, () => { if (viewport.value) viewport.value.scrollTo
     <div ref="viewport" class="lyrics-viewport" :aria-busy="lyricsLoading" tabindex="0" aria-label="歌词内容">
       <div v-if="!track" class="lyrics-state"><Music2 :size="28" aria-hidden="true" /><p>播放歌曲后查看歌词</p></div>
       <p v-else-if="lyricsLoading" class="lyrics-state" role="status">正在加载歌词…</p>
-      <div v-else-if="lyricsError && !hasLyrics" class="lyrics-state lyrics-error"><p role="alert">{{ lyricsError }}</p><button type="button" class="button button-secondary" @click="reloadLyrics">重试</button></div>
+      <div v-else-if="lyricsError && !hasLyrics" class="lyrics-state lyrics-error"><p role="alert">{{ lyricsError }}</p><button type="button" class="button" @click="reloadLyrics">重试</button></div>
       <ol v-else-if="lyrics?.lines.length" class="lyrics-lines"><li v-for="(line, index) in lyrics.lines" :key="`${index}-${line.time}`" :class="{ current: activeIndex === index }" :aria-current="activeIndex === index ? 'true' : undefined">{{ line.text || '♪' }}</li></ol>
       <p v-else-if="lyrics?.plainText" class="lyrics-plain">{{ lyrics.plainText }}</p>
       <p v-else class="lyrics-state">暂无歌词</p>

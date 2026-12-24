@@ -58,7 +58,7 @@ async function restore() {
     <p v-if="error" class="novel-restore-error" role="alert">{{ error }}</p>
     <div class="novel-restore-actions">
       <button class="button button-primary" type="button" :disabled="busy" @click="restore"><Download :size="17" aria-hidden="true" />{{ busy ? '正在恢复正文…' : '重新下载并继续阅读' }}</button>
-      <RouterLink class="button button-secondary" :to="{ name: 'novels' }">返回书架</RouterLink>
+      <RouterLink class="button" :to="{ name: 'novels' }">返回书架</RouterLink>
     </div>
   </section>
 </template>

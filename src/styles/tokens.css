@@ -29,7 +29,6 @@
   --radius-control: 14px;
   --gap-small: 8px;
   --gap-regular: 16px;
-  --gap-section: 28px;
   --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   --font-reading: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
   --font-display: var(--font-reading);
@@ -102,7 +101,6 @@
   --color-border: color-mix(in srgb, var(--color-accent) 14%, transparent);
   --color-control-border: color-mix(in srgb, var(--color-accent) 27%, transparent);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-background));
-  --color-accent-tint: color-mix(in srgb, var(--color-accent) 4%, var(--color-background));
   --color-hover: color-mix(in srgb, var(--color-accent) 7%, transparent);
   --color-accent-hover: color-mix(in srgb, var(--color-accent) 82%, var(--color-background));
   --glass-thick: color-mix(in srgb, var(--color-surface) 92%, transparent);

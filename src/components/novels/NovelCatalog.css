@@ -5,7 +5,6 @@
 .is-compact .catalog-chapter { scroll-margin-bottom: 48px; }
 .catalog-chapter { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; color: var(--color-text); background: transparent; text-align: left; font-size: 13px; line-height: 1.7; }
 .catalog-chapter-current { color: var(--color-accent); background: var(--color-accent-soft); box-shadow: inset 0 1px 0 var(--glass-border); font-weight: 600; }
-.catalog-chapter:disabled { opacity: .7; }
 .catalog-chapter-number { min-width: 20px; flex-shrink: 0; color: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .catalog-chapter-title { min-width: 0; flex: 1; overflow-wrap: anywhere; font-family: var(--font-reading); }
 .is-compact .catalog-chapter-current .catalog-chapter-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

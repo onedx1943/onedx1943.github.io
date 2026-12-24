@@ -7,7 +7,6 @@ const props = defineProps<{
   chapters: NovelChapter[]
   currentIndex: number
   compact?: boolean
-  disabled?: boolean
 }>()
 
 const emit = defineEmits<{ select: [index: number] }>()
@@ -89,7 +88,6 @@ defineExpose({ scrollToCurrent })
         class="catalog-chapter"
         :class="{ 'catalog-chapter-current': index === currentIndex }"
         :aria-current="index === currentIndex ? 'true' : undefined"
-        :disabled="disabled"
         type="button"
         @click="emit('select', index)"
       >

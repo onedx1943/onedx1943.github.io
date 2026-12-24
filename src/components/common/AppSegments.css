@@ -1,7 +1,6 @@
 .app-segments {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-auto-rows: 1fr;
   min-width: 0;
   padding: var(--segment-inset, 3px);
   border-radius: var(--segment-radius, 999px);
@@ -18,7 +17,7 @@
   top: var(--inset);
   left: var(--inset);
   width: calc((100% - 2 * var(--inset)) / var(--columns));
-  height: calc((100% - 2 * var(--inset)) / var(--rows));
+  height: calc(100% - 2 * var(--inset));
   border-radius: inherit;
   background: var(--segment-fill, var(--color-surface));
   box-shadow: var(--segment-shadow, 0 1px 2px rgb(var(--color-shadow-rgb) / 10%), 0 3px 10px rgb(var(--color-shadow-rgb) / 9%));

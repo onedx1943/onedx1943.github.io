@@ -3,7 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import type { NovelChapter } from '../../types/novel'
 import AppInput from '../common/AppInput.vue'
 
-const props = defineProps<{ chapters: NovelChapter[]; disabled?: boolean }>()
+const props = defineProps<{ chapters: NovelChapter[] }>()
 const emit = defineEmits<{ jump: [index: number, offset: number, end: number] }>()
 const input = ref('')
 const query = computed(() => input.value.trim())
@@ -91,7 +91,7 @@ function finishInput(event: KeyboardEvent) {
   <nav ref="list" class="search-results" aria-label="全文搜索结果" :aria-busy="searching">
     <template v-for="(hit, i) in matches" :key="`${hit.index}-${hit.offset}`">
       <h4 v-if="hit.index !== matches[i - 1]?.index">{{ chapters[hit.index].title }}</h4>
-      <button type="button" :disabled="disabled" @click="emit('jump', hit.index, hit.offset, hit.end)">
+      <button type="button" @click="emit('jump', hit.index, hit.offset, hit.end)">
         {{ hit.before }}<mark>{{ query }}</mark>{{ hit.after }}
       </button>
     </template>

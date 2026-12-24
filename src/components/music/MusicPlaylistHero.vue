@@ -10,7 +10,7 @@ defineEmits<{ back: []; play: []; sync: []; cancelSync: []; remove: []; batch: [
 </script>
 
 <template>
-  <header class="playlist-hero">
+  <header>
     <div class="playlist-actions">
       <IconButton label="返回歌单列表" @click="$emit('back')"><ChevronLeft :size="23" aria-hidden="true" /></IconButton>
       <RouterLink v-if="kind === 'cache'" :to="{ name: 'settings', hash: '#settings-cache' }">管理缓存</RouterLink>

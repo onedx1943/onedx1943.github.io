@@ -24,13 +24,11 @@ function update(patch: Partial<ReadingSettings>) {
   return result
 }
 
-function reset() { return update({ ...DEFAULT_READING_SETTINGS }) }
-
 function toggleNight() {
   const next = settings.value.bg_color === '#181a1b' ? settings.value.day_bg : '#181a1b'
   const theme = READING_THEMES.find(item => item.bg_color === next)!
   return update({ bg_color: theme.bg_color, color: theme.color })
 }
 
-const readingSettings = { settings: readonly(settings), error: readonly(error), initialize, update, reset, toggleNight }
+const readingSettings = { settings: readonly(settings), error: readonly(error), initialize, update, toggleNight }
 export function useReadingSettings() { return readingSettings }

@@ -79,7 +79,7 @@ function clearToken() {
         aria-describedby="token-description"
       />
       <button
-        class="button button-secondary token-visibility"
+        class="button token-visibility"
         type="button"
         :aria-label="showToken ? '隐藏输入的 Token' : '显示输入的 Token'"
         :aria-pressed="showToken"
@@ -94,7 +94,7 @@ function clearToken() {
     </p>
     <div class="token-actions">
       <button
-        class="button button-secondary"
+        class="button"
         type="button"
         :disabled="tokenStatus === 'empty'"
         @click="clearToken"

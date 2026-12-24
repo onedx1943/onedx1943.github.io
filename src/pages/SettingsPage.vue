@@ -47,7 +47,7 @@ watch(() => route.hash, hash => {
           <component :is="section.icon" :size="20" aria-hidden="true" />{{ section.label }}
         </button>
       </nav>
-      <div class="settings-panels">
+      <div>
         <section v-for="section in sections" :id="section.id" :key="section.id" class="settings-group"
           :class="{ 'is-current': section.id === activeSection, 'is-expanded': section.id === activeSection && !collapsed }"
           :aria-labelledby="section.id + '-heading'">

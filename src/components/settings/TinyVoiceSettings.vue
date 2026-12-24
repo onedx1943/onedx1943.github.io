@@ -113,8 +113,8 @@ defineExpose({ stopPreview })
     <AppDialog v-if="confirming" :open="confirming" title="删除语音包" :busy="state === 'removing'" @close="confirming = false">
       <p>将删除本机的 TinyVoca 男女声语音包。{{ usesPack ? '当前听书会关闭，续听位置保留。' : '' }}之后可重新下载。</p>
       <div class="tiny-confirm">
-        <button class="button button-secondary" type="button" :disabled="state === 'removing'" @click="confirming = false">取消</button>
-        <button class="button button-secondary" type="button" :disabled="state === 'removing'" @click="deletePack">确认删除</button>
+        <button class="button" type="button" :disabled="state === 'removing'" @click="confirming = false">取消</button>
+        <button class="button" type="button" :disabled="state === 'removing'" @click="deletePack">确认删除</button>
       </div>
     </AppDialog>
   </div>

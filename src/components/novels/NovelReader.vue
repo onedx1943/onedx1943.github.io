@@ -283,12 +283,12 @@ onBeforeUnmount(() => {
         </header>
         <NovelReaderToolbar
           :chapter-index="book.chapterIndex" :chapter-count="chapters.length"
-          :immersive="immersive" :catalog-open="catalogOpen" :settings-open="activePanel === 'reading-settings'"
+          :catalog-open="catalogOpen" :settings-open="activePanel === 'reading-settings'"
           @catalog="openCatalog" @settings="togglePanel('reading-settings')"
           @toggle-immersive="toggleImmersive" @select-chapter="selectChapter"
         >
           <template #listening>
-            <NovelListening :novel="{ book, chapters }" :detached="!following" @start="startListening()"
+            <NovelListening :active="listening" :detached="!following" @start="startListening()"
               @from-here="startListening(true)" @return="follow" @panel-change="checkEnd" />
           </template>
           <template #book><ReaderBookMenu :book="book" @remove="removing = book" /></template>
