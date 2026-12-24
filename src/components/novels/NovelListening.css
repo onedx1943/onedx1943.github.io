@@ -6,8 +6,9 @@
 .novel-listening-toggle.novel-listening-has-error { color: var(--color-danger); }
 .novel-listening-panel { position: absolute; z-index: 4; top: 56px; right: 0; width: 348px; max-width: calc(100vw - 40px); padding: 24px 22px; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
 .novel-listening-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.novel-listening-panel:has(.picker-dialog[open]) { opacity: 0; }
+.novel-listening-panel:has(.picker-dialog[open]:not([inert])) { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  .novel-listening-panel { transition: opacity var(--motion-press); }
   .listening-enter-active { animation: show-listening 180ms ease-out; }
   .listening-leave-active { animation: show-listening 150ms ease-out reverse; }
   @keyframes show-listening { from { transform: translateY(-10px); opacity: 0; } }

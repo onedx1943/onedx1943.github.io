@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ChartPie, ChevronLeft, List, Moon, Music2, Pause, Play, Settings, Sun } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
@@ -10,6 +10,7 @@ import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import type { NovelBook, NovelChapter } from '../../types/novel'
 import IconButton from '../common/IconButton.vue'
 import ReadingSettings from '../settings/ReadingSettings.vue'
+import BookReadingStats from './BookReadingStats.vue'
 import ReaderBookMenu from './ReaderBookMenu.vue'
 import ReaderListeningControls from './ReaderListeningControls.vue'
 import ReaderListeningIcon from './ReaderListeningIcon.vue'
@@ -34,13 +35,12 @@ const emit = defineEmits<{
   remove: []
 }>()
 const dialog = ref<HTMLDialogElement | null>(null)
-const catalogButton = ref<HTMLButtonElement | null>(null)
-const catalog = ref<HTMLElement | null>(null)
 const visible = ref(true)
 let openSettingsAfterClose = false
-type Pane = 'progress' | 'settings' | 'listening'
+type Pane = 'catalog' | 'progress' | 'settings' | 'listening'
 const pane = ref<Pane | null>(null)
-const catalogOpen = ref(false)
+const paneContent = ref<HTMLElement | null>(null)
+const paneHeight = ref(0)
 const { settings, error: settingsError, toggleNight } = useReadingSettings()
 const { track, state: musicState, toggle: toggleMusic } = useMusicPlayer()
 const { error, availabilityError } = useSpeechPlayer()
@@ -48,20 +48,23 @@ const night = computed(() => settings.value.bg_color === '#181a1b')
 const title = computed(() => getNovelDisplayInfo(props.book.title).title)
 const problem = computed(() => (props.listening && error.value) || availabilityError.value)
 
+// 只让外层过渡高度，目录按展开后的可视区域定位，切换时新旧面板不叠加高度。
+watch(paneContent, (content, _, onCleanup) => {
+  if (!content) {
+    paneHeight.value = 0
+    return
+  }
+  const resize = new ResizeObserver(([entry]) => { paneHeight.value = entry.contentRect.height })
+  resize.observe(content)
+  onCleanup(() => resize.disconnect())
+}, { flush: 'post' })
+
 function togglePane(next: Pane) {
   pane.value = pane.value === next ? null : next
 }
 
-async function showCatalog(open: boolean) {
-  catalogOpen.value = open
-  await nextTick()
-  const target = open ? catalog.value?.querySelector('button') : catalogButton.value
-  target?.focus({ preventScroll: true })
-}
-
 function dismiss() {
-  if (catalogOpen.value) void showCatalog(false)
-  else if (pane.value) pane.value = null
+  if (pane.value) pane.value = null
   else visible.value = false
 }
 
@@ -89,7 +92,7 @@ onBeforeUnmount(() => dialog.value?.close())
 <template>
   <Transition name="reader-menu" appear @after-leave="finishClose">
     <dialog v-show="visible" ref="dialog" class="mobile-reader-menu" :inert="!visible" aria-label="阅读菜单" @cancel.prevent="dismiss" @keydown.stop @click.stop @pointerdown.stop @pointerup.stop>
-      <header class="reader-menu-heading" :inert="catalogOpen">
+      <header class="reader-menu-heading">
         <RouterLink class="reader-menu-back glass-surface" :to="{ name: 'novels' }" aria-label="返回书架"><ChevronLeft :size="24" aria-hidden="true" /></RouterLink>
         <h2>{{ title }}</h2>
         <div class="reader-menu-options glass-surface">
@@ -97,13 +100,20 @@ onBeforeUnmount(() => dialog.value?.close())
           <ReaderBookMenu :book="book" @remove="emit('remove')" />
         </div>
       </header>
-      <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" :inert="catalogOpen" autofocus @click="visible = false" />
-      <div class="reader-sheet glass-surface" :class="{ 'is-submenu': pane === 'settings' || pane === 'listening' }" :inert="catalogOpen">
+      <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="visible = false" />
+      <div class="reader-sheet glass-surface" :class="{ 'is-submenu': pane }">
         <p v-if="settingsError && pane !== 'settings'" class="menu-error" role="status">{{ settingsError }}</p>
-        <Transition name="reader-pane" @before-leave="el => el.setAttribute('inert', '')">
-          <div v-if="pane" :key="pane" class="reader-pane">
-            <div class="reader-pane-content">
-              <ReaderProgress v-if="pane === 'progress'" :index="book.chapterIndex" :count="chapters.length" :label="pageLabel" @select="emit('selectChapter', $event)" />
+        <div class="reader-pane" :style="{ height: paneHeight + 'px' }">
+          <Transition name="reader-pane" @before-leave="el => el.setAttribute('inert', '')">
+            <div v-if="pane" :key="pane" ref="paneContent" class="reader-pane-content" :class="{ 'is-catalog': pane === 'catalog' }">
+              <template v-if="pane === 'catalog'">
+                <h3 class="catalog-heading">{{ chapters[book.chapterIndex].title }}</h3>
+                <ReaderNavigation compact :book="book" :chapters="chapters" :index="book.chapterIndex" :offset="offset" @jump="jump" />
+              </template>
+              <div v-else-if="pane === 'progress'" class="menu-progress-panel">
+                <ReaderProgress :index="book.chapterIndex" :count="chapters.length" :label="pageLabel" @select="emit('selectChapter', $event)" />
+                <BookReadingStats :book="book" />
+              </div>
               <ReadingSettings v-else-if="pane === 'settings'" compact />
               <section v-else class="menu-listening" aria-label="听书控制">
                 <div v-if="track" class="menu-audio">
@@ -122,10 +132,10 @@ onBeforeUnmount(() => dialog.value?.close())
                   @return="emit('follow'); visible = false" @from-here="emit('listenHere'); visible = false" />
               </section>
             </div>
-          </div>
-        </Transition>
+          </Transition>
+        </div>
         <div class="menu-actions" role="group" aria-label="阅读工具">
-          <button ref="catalogButton" type="button" aria-label="目录" :aria-expanded="catalogOpen" @click="showCatalog(true)"><List aria-hidden="true" /></button>
+          <button type="button" aria-label="目录" :aria-expanded="pane === 'catalog'" @click="togglePane('catalog')"><List aria-hidden="true" /></button>
           <button type="button" aria-label="进度" :aria-expanded="pane === 'progress'" @click="togglePane('progress')"><ChartPie class="menu-progress" :size="23" aria-hidden="true" /></button>
           <button type="button" aria-label="排版" :aria-expanded="pane === 'settings'" @click="togglePane('settings')"><span class="menu-type" aria-hidden="true">Aa</span></button>
           <button type="button" :aria-label="night ? '日间' : '夜间'" @click="toggleNight().ok && (visible = false)">
@@ -136,15 +146,6 @@ onBeforeUnmount(() => dialog.value?.close())
           </button>
         </div>
       </div>
-      <Transition name="catalog-overlay" @before-leave="el => el.setAttribute('inert', '')">
-        <div v-if="catalogOpen" class="catalog-overlay">
-          <button class="reader-menu-dismiss" type="button" aria-label="收起书内导航" @click="showCatalog(false)" />
-          <section ref="catalog" class="reader-sheet glass-surface is-submenu reader-menu-catalog" aria-label="书内导航">
-            <h3 class="catalog-heading">{{ chapters[book.chapterIndex].title }}</h3>
-            <ReaderNavigation :book="book" :chapters="chapters" :index="book.chapterIndex" :offset="offset" @jump="jump" />
-          </section>
-        </div>
-      </Transition>
     </dialog>
   </Transition>
 </template>

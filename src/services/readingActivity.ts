@@ -83,10 +83,10 @@ function duration(spans: Span[]) {
   return spans.reduce((time, [start, end]) => time + end - start, 0)
 }
 
-export async function readingTimes() {
+export async function readingTimes(bookId?: string) {
   await flush()
   const times = await transact<Map<string, ReadingTime>>(['activity'], 'readonly', (transaction, done) => {
-    const request = transaction.objectStore('activity').getAll()
+    const request = transaction.objectStore('activity').getAll(bookId)
     request.onsuccess = () => {
       const results = new Map<string, ReadingTime>()
       for (const activity of request.result as Activity[]) {

@@ -1,0 +1,6 @@
+.book-reading-stats { padding-bottom: 12px; text-align: center; color: var(--color-muted); font-size: 12px; }
+.book-reading-stats dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 10px 0; border-radius: var(--radius-control); background: var(--color-accent-soft); }
+.book-reading-stats dd { margin: 4px 0 0; color: var(--color-text); font-size: clamp(12px, 3.8vw, 16px); font-weight: 650; font-variant-numeric: tabular-nums; }
+.book-reading-stats div:first-child dd { color: var(--color-accent); }
+.book-reading-stats p { margin-top: 6px; }
+.book-reading-stats p[role="alert"] { color: var(--color-danger); }

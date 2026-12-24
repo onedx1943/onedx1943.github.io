@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { ChevronDown, Plus } from '@lucide/vue'
 import { useReadingFonts } from '../../composables/useReadingFonts'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { OPEN_FONTS, READING_FONTS, type ReadingFont } from '../../services/readingFonts'
 import AppDialog from '../common/AppDialog.vue'
 import AppSegments from '../common/AppSegments.vue'
+import ReaderPickerDialog from '../novels/ReaderPickerDialog.vue'
 import ReadingFontOption from './ReadingFontOption.vue'
 
 defineProps<{ compact?: boolean; currentLabel: string }>()
 const emit = defineEmits<{ close: [] }>()
 const { settings, error: settingsError } = useReadingSettings()
 const { customFonts, progress, error, select, importFont, remove } = useReadingFonts()
-const dialog = ref<HTMLDialogElement>()
 const list = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const importing = ref(false)
@@ -55,22 +55,14 @@ async function confirmDelete() {
   if (await remove(pending.value)) pending.value = undefined
   deleting.value = false
 }
-
-// 保留底层排版面板和它的焦点、滚动位置，关闭时只退出当前对话框。
-onMounted(() => {
-  dialog.value?.showModal()
-  revealSelection()
-})
-onBeforeUnmount(() => dialog.value?.close())
 </script>
 
 <template>
-  <dialog ref="dialog" class="font-dialog" :class="{ 'is-mobile': compact }" aria-label="字体"
-    @cancel.stop.prevent="emit('close')" @keydown.stop @click.stop.self="!compact && emit('close')" @pointerdown.stop @pointerup.stop>
-    <button v-if="compact" class="font-mask" type="button" aria-label="返回排版设置" tabindex="-1" @click="emit('close')" />
+  <ReaderPickerDialog v-slot="{ close }" class="font-dialog" :class="{ 'is-mobile': compact }" label="字体"
+    :mask-label="compact ? '返回排版设置' : undefined" @open="revealSelection" @close="emit('close')">
     <section class="font-panel glass-surface">
       <header class="font-heading">
-        <button class="font-close" type="button" aria-label="收起字体面板" @click="emit('close')"><ChevronDown :size="24" aria-hidden="true" /></button>
+        <button class="font-close" type="button" aria-label="收起字体面板" @click="close"><ChevronDown :size="24" aria-hidden="true" /></button>
         <div><h3 tabindex="-1" autofocus>字体</h3><p>当前选择 · {{ currentLabel }}</p></div>
         <button v-if="tab !== '自定义' || customFonts.length" class="font-import" type="button" :disabled="importing" @click="input?.click()">
           <Plus :size="17" aria-hidden="true" />{{ importing ? '导入中' : '导入' }}
@@ -108,7 +100,7 @@ onBeforeUnmount(() => dialog.value?.close())
         <button type="button" class="button" :disabled="deleting" @click="confirmDelete">{{ deleting ? '正在删除…' : '删除' }}</button>
       </div>
     </AppDialog>
-  </dialog>
+  </ReaderPickerDialog>
 </template>
 
 <style scoped src="./ReadingFontMenu.css"></style>

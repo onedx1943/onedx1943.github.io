@@ -18,6 +18,7 @@ const props = defineProps<{
   chapters: NovelChapter[]
   index: number
   offset: number
+  compact?: boolean
   disabled?: boolean
   initialTab?: 'catalog' | 'bookmarks' | 'search'
 }>()
@@ -35,7 +36,7 @@ defineExpose({ scrollToCurrent: () => catalog.value?.scrollToCurrent() })
       </button>
     </AppSegments>
     <NovelCatalog v-if="active === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
-      :disabled="disabled" @select="emit('jump', $event, -1)" />
+      :compact="compact" :disabled="disabled" @select="emit('jump', $event, -1)" />
     <ReaderBookmarks v-else-if="active === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"
       :disabled="disabled" @jump="(chapter, start) => emit('jump', chapter, start)" />
     <ReaderSearch v-else :chapters="chapters" :disabled="disabled" @jump="(chapter, start, end) => emit('jump', chapter, start, end)" />
