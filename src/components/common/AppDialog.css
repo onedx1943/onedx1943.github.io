@@ -30,6 +30,8 @@
   font-weight: 700;
 }
 
+.dialog-heading h2:focus { outline: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   .app-dialog[open] { animation: reveal-dialog var(--motion-panel); }
   .app-dialog[open]::backdrop { animation: dim-backdrop var(--motion-press); }

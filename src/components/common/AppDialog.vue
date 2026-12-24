@@ -25,7 +25,7 @@ onMounted(syncDialog)
   <dialog ref="dialog" class="app-dialog" :aria-label="hideHeader ? title : undefined"
     :aria-labelledby="hideHeader ? undefined : headingId" @cancel.prevent="requestClose">
     <header v-if="!hideHeader" class="dialog-heading">
-      <h2 :id="headingId">{{ title }}</h2>
+      <h2 :id="headingId" tabindex="-1" autofocus>{{ title }}</h2>
       <IconButton plain label="关闭弹窗" :disabled="busy" @click="requestClose"><X :size="20" aria-hidden="true" /></IconButton>
     </header>
     <slot />
