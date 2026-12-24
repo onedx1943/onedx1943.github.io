@@ -49,7 +49,7 @@ function syncMotion() {
   reduceMotion.value = reduced.matches
 }
 const animation = computed(() => reduceMotion.value ? 'none' : props.settings.animation)
-// 减少动态效果只关闭绘制，仿真模式仍按松手位置判定。
+// 减少动态效果只关闭绘制，保留仿真模式的手势判定。
 const curlMode = computed(() => props.settings.animation === 'curl')
 const measuring = computed(() => {
   const index = props.book.chapterIndex
@@ -222,12 +222,14 @@ function release(event: PointerEvent) {
   const dx = event.clientX - x
   const elapsed = event.timeStamp - time
   if (moved) {
+    const travel = -direction.value * dx
+    const quickSwipe = travel > 32 && elapsed < 280
     if (curlMode.value) {
       const middle = viewport.value.clientWidth / 2
       if (adjacent.value && animation.value === 'curl') curl.drag(event.clientX, event.clientY)
-      settle(direction.value > 0 ? event.clientX < middle : event.clientX > middle)
+      settle(quickSwipe || (direction.value > 0 ? event.clientX < middle : event.clientX > middle))
     } else {
-      settle(-direction.value * dx > viewport.value.clientWidth * .22 || (-direction.value * dx > 32 && elapsed < 280))
+      settle(quickSwipe || travel > viewport.value.clientWidth * .22)
     }
   } else if (allowTap && elapsed < 400 && Math.abs(dx) < 10 && window.getSelection()?.isCollapsed) {
     tap = { x: x / window.innerWidth, y: event.clientY }
