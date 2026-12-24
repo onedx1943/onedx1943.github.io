@@ -20,18 +20,20 @@
   position: absolute;
   content: '';
   inset: 0 calc(0px - var(--shelf-gutter));
-  background: url('../assets/ink-pine.webp') center bottom / 100% auto no-repeat;
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(transparent 20%, #000 84%);
+  background: var(--art-paper), var(--art-pine) center bottom / 100% auto no-repeat var(--art-base);
+  background-blend-mode: var(--art-blend);
+  mask-image: linear-gradient(transparent 18%, black 78%, black 94%, transparent),
+    radial-gradient(ellipse 212px 110px at 50% 39%, transparent 55%, black);
+  mask-composite: intersect;
   z-index: -1;
 }
 .shelf-empty p { margin: 14px auto 0; max-width: 23em; color: var(--color-muted); }
 @media (prefers-color-scheme: dark) {
-  .shelf-empty::before { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: .7; }
+  .shelf-empty::before { opacity: .7; }
 }
 @media (max-width: 700px) {
   .shelf-heading { padding: 7px 0; gap: 16px; }
   .shelf-heading h1 { font-size: 22px; }
   .shelf-heading button { font-size: 15px; }
-  .shelf-empty::before { background-size: auto 68%; background-position: 85% bottom; }
+  .shelf-empty::before { background-size: auto 55%; background-position: 94% bottom; mask-image: linear-gradient(transparent 45%, black 79%, black 94%, transparent); }
 }

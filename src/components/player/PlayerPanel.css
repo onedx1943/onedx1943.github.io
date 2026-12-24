@@ -37,12 +37,12 @@
     overflow: hidden;
     overscroll-behavior: contain;
   }
-  .queue-sheet::backdrop { background: rgb(13 28 42 / 19%); }
+  .queue-sheet::backdrop { background: rgb(var(--color-shadow-rgb) / 19%); }
   .queue-sheet::before { display: block; flex: none; width: 40px; height: 5px; align-self: center; border-radius: 6px; background: var(--color-control-border); content: ''; }
-  .queue-sheet .player-panel-content::before { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; height: 16%; background: url('../../assets/ink-bamboo.webp') left 53% / 162% auto no-repeat; mask-image: linear-gradient(transparent, black); mix-blend-mode: multiply; opacity: .6; content: ''; }
+  .queue-sheet .player-panel-content::before { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; height: 16%; background: var(--art-paper), var(--art-bamboo) left 53% / 162% auto no-repeat var(--art-base); mask-image: linear-gradient(transparent, black); background-blend-mode: var(--art-blend); opacity: .6; content: ''; }
 }
 @media (prefers-color-scheme: dark) {
-  .queue-sheet .player-panel-content::before { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: .22; }
+  .queue-sheet .player-panel-content::before { opacity: .22; }
 }
 @media (max-height: 540px) {
   .player-panel:not(.is-reader-panel) { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); }

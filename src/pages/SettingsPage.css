@@ -8,8 +8,8 @@
   height: 158px;
   content: '';
   pointer-events: none;
-  background: url('../assets/ink-bamboo.webp') right top / 278% auto no-repeat;
-  mix-blend-mode: multiply;
+  background: var(--art-paper), var(--art-bamboo) right top / 278% auto no-repeat var(--art-base);
+  background-blend-mode: var(--art-blend);
   mask-image: radial-gradient(ellipse at top right, black 38%, transparent 74%);
   opacity: .72;
 }
@@ -55,5 +55,5 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .settings-page::before { filter: invert(1); mix-blend-mode: screen; opacity: .5; }
+  .settings-page::before { opacity: .5; }
 }

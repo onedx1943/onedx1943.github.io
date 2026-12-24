@@ -14,7 +14,7 @@
 }
 .music-row-play:active { scale: .985; }
 .music-row-play:hover, .music-row-play[aria-current] { color: var(--color-accent); }
-.music-row-art { flex: none; width: var(--track-art-size, 58px); box-shadow: 0 3px 7px -3px rgb(18 38 48 / 35%); }
+.music-row-art { flex: none; width: var(--track-art-size, 58px); box-shadow: 0 3px 7px -3px rgb(var(--color-shadow-rgb) / 35%); }
 .music-row-copy { flex: 1; min-width: 0; }
 .music-row-title, .music-row-artist { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .music-row-title { font: 600 18px/1.5 var(--font-reading); }

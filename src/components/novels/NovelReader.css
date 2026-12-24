@@ -10,7 +10,7 @@
 .reader-top-progress i { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
 .reader-top-progress small { color: var(--color-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .reader-layout { display: flex; justify-content: center; min-width: 0; }
-.reader-paper { width: 760px; max-width: 100%; min-height: calc(100dvh - 148px); padding: 46px calc(40px + var(--reader-margin)) 34px; border-radius: 22px; color: var(--reader-color); background: var(--reader-background); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 60%), 0 36px 80px -36px rgb(38 45 38 / 42%), 0 2px 6px rgb(38 45 38 / 8%); }
+.reader-paper { width: 760px; max-width: 100%; min-height: calc(100dvh - 148px); padding: 46px calc(40px + var(--reader-margin)) 34px; border-radius: 22px; color: var(--reader-color); background: var(--reader-background); box-shadow: inset 0 0 0 1px rgb(var(--color-highlight-rgb) / 60%), 0 36px 80px -36px rgb(var(--color-shadow-rgb) / 42%), 0 2px 6px rgb(var(--color-shadow-rgb) / 8%); }
 .reader-prose { max-width: 680px; margin: 0 auto; }
 .reader-chapter-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--color-border); }
 .reader-chapter-actions .button { min-height: 38px; padding-inline: 8px; border-color: transparent; color: inherit; background: transparent; font-size: 12px; opacity: .75; }
@@ -29,7 +29,7 @@
 }
 .is-immersive .reader-paper { width: 690px; background: transparent; box-shadow: none; }
 .is-immersive .reader-chapter-actions, .is-immersive .reader-save-status { opacity: .55; }
-.is-dark .reader-paper { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%), 0 36px 80px -36px rgb(0 0 0 / 70%); }
+.is-dark .reader-paper { box-shadow: inset 0 0 0 1px rgb(var(--color-highlight-rgb) / 8%), 0 36px 80px -36px rgb(var(--color-shadow-rgb) / 70%); }
 .is-dark.is-immersive .reader-paper { box-shadow: none; }
 .reader-catalog-dialog { position: fixed; z-index: 9; top: 94px; right: auto; bottom: calc(var(--player-dock-height) + 28px); left: 30px; width: min(392px, calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: calc(100dvh - var(--player-dock-height) - 122px); margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 26px; color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(200%); }
 .reader-catalog-dialog[open] { display: flex; flex-direction: column; }

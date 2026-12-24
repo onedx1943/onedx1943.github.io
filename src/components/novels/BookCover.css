@@ -7,20 +7,20 @@
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 3% 5% 5% 3%;
-  color: #1d2d2c;
-  background: #dce5e8;
-  box-shadow: 0 6px 10px -5px rgb(21 33 42 / 32%), 0 1px 3px rgb(21 33 42 / 18%);
+  color: var(--cover-ink);
+  background: var(--cover-wash);
+  box-shadow: 0 6px 10px -5px rgb(var(--color-shadow-rgb) / 32%), 0 1px 3px rgb(var(--color-shadow-rgb) / 18%);
 }
-.book-cover[data-edition="1"] { background: #eae4d5; }
-.book-cover[data-edition="2"] { background: #b6c9c1; }
-.book-cover[data-edition="3"] { background: #c6d1df; }
+.book-cover[data-edition="1"] { background: var(--cover-pale); }
+.book-cover[data-edition="2"] { background: var(--cover-gray); }
+.book-cover[data-edition="3"] { background: var(--cover-deep); }
 .book-cover::after {
   position: absolute;
   inset: 0;
   content: '';
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(0 0 0 / 13%), rgb(255 255 255 / 10%) 3%, rgb(0 0 0 / 10%) 5%, transparent 7%);
-  box-shadow: inset 0 0 0 1px rgb(40 45 45 / 7%);
+  background: linear-gradient(90deg, rgb(var(--color-shadow-rgb) / 13%), rgb(var(--color-highlight-rgb) / 10%) 3%, rgb(var(--color-shadow-rgb) / 10%) 5%, transparent 7%);
+  box-shadow: inset 0 0 0 1px rgb(var(--color-shadow-rgb) / 7%);
 }
 .book-cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .binding { position: absolute; inset: 0; font-family: var(--font-reading); }
@@ -28,12 +28,12 @@
   position: absolute;
   content: '';
   inset: 0;
-  background: url('../../assets/ink-pine.webp') 95% bottom / auto 80% no-repeat;
+  background: var(--art-pine) 95% bottom / auto 80% no-repeat;
   mix-blend-mode: multiply;
   opacity: .72;
 }
 [data-edition="1"] .binding::before, [data-edition="2"] .binding::before {
-  background: url('../../assets/ink-bamboo.webp') 93% 100% / auto 106% no-repeat;
+  background: var(--art-bamboo) 93% 100% / auto 106% no-repeat;
 }
 [data-edition="3"] .binding::before { background-position-x: 33%; }
 .binding::after {
@@ -41,9 +41,9 @@
   position: absolute;
   inset: 7% auto 7% 0;
   width: 7%;
-  border-right: .9cqw solid #f8f3df;
-  background: repeating-linear-gradient(to bottom, #f8f3df 0 .9cqw, transparent .9cqw 15%);
-  filter: drop-shadow(0 1px 1px rgb(26 37 38 / 32%));
+  border-right: .9cqw solid var(--cover-paper);
+  background: repeating-linear-gradient(to bottom, var(--cover-paper) 0 .9cqw, transparent .9cqw 15%);
+  filter: drop-shadow(0 1px 1px rgb(var(--color-shadow-rgb) / 32%));
 }
 /* 竖排文字的行内轴是高度，字号和描边始终相对书封宽度。 */
 .binding strong, .binding span {
@@ -53,7 +53,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #1e2c28;
+  color: var(--cover-ink);
 }
 .binding strong {
   left: 14%;
@@ -63,8 +63,8 @@
   letter-spacing: .08em;
   font-weight: 600;
   line-height: 1.45;
-  background: #f8f3e6;
-  outline: .6cqw solid #7f8176;
+  background: var(--cover-paper);
+  outline: .6cqw solid color-mix(in srgb, var(--cover-ink) 60%, var(--cover-paper));
   outline-offset: -2cqw;
 }
 .binding span {
@@ -73,7 +73,7 @@
   padding: 4% 1%;
   font-size: 7cqw;
   line-height: 1.3;
-  background: rgb(248 243 230 / 84%);
+  background: color-mix(in srgb, var(--cover-paper) 86%, transparent);
 }
 @container (max-width: 80px) {
   .binding strong { font-size: 15cqw; }

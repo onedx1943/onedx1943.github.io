@@ -15,10 +15,10 @@
   z-index: -1;
   inset: auto 0 0;
   height: 22%;
-  background: url('../../assets/ink-bamboo.webp') left 60% / 162% auto no-repeat;
+  background: var(--art-paper), var(--art-bamboo) left 60% / 162% auto no-repeat var(--art-base);
   mask-image: linear-gradient(transparent, #000);
   opacity: .38;
-  mix-blend-mode: multiply;
+  background-blend-mode: var(--art-blend);
   pointer-events: none;
 }
 .music-now-playing:focus { outline: none; }
@@ -36,7 +36,7 @@
   margin: 0 auto;
 }
 .now-playing-album { min-width: 0; text-align: center; }
-.now-playing-cover { width: min(100%, 410px, max(120px, calc(100dvh - 280px - var(--player-dock-height)))); margin-inline: auto; border-radius: 18px; box-shadow: 0 14px 28px -12px rgb(19 37 52 / 48%); }
+.now-playing-cover { width: min(100%, 410px, max(120px, calc(100dvh - 280px - var(--player-dock-height)))); margin-inline: auto; border-radius: 18px; box-shadow: 0 14px 28px -12px rgb(var(--color-shadow-rgb) / 48%); }
 .now-playing-info { position: relative; margin-top: 24px; padding-inline: 44px; }
 .now-playing-info h1 { overflow: hidden; font: 700 clamp(28px, 3vw, 40px)/1.35 var(--font-reading); text-overflow: ellipsis; white-space: nowrap; }
 .now-playing-artist { overflow: hidden; margin-top: 5px; color: var(--color-muted); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
@@ -45,7 +45,7 @@
 .now-playing-empty { display: grid; flex: 1; place-items: center; color: var(--color-muted); }
 
 @media (prefers-color-scheme: dark) {
-  .music-now-playing::before { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); opacity: .2; }
+  .music-now-playing::before { opacity: .2; }
 }
 @media (min-width: 1100px) {
   :global(.has-player-panel .music-now-playing) { padding-right: 440px; }

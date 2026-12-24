@@ -29,7 +29,7 @@
 .closing-book::view-transition-old(root) {
   z-index: 1;
   animation-name: book-expand, book-reveal;
-  box-shadow: 0 6px 28px rgb(0 0 0 / 25%);
+  box-shadow: 0 6px 28px rgb(var(--color-shadow-rgb) / 25%);
 }
 :is(.opening-book, .closing-book)::view-transition-group(book-cover) {
   z-index: 1;

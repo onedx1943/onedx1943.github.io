@@ -23,7 +23,7 @@
   transform: translate(36%,-35%);
   background: var(--color-seal);
   border: 2px solid var(--color-background);
-  box-shadow: 0 1px 4px rgb(55 33 22 / 18%);
+  box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 18%);
   border-radius: 50%;
 }
 .unread { width: 15px; height: 15px; }
@@ -34,17 +34,17 @@
   padding: 3px 2px;
   border: 1.5px solid;
   border-radius: 3px;
-  background: rgb(255 247 227 / 90%);
+  background: color-mix(in srgb, var(--cover-paper) 94%, transparent);
   font: 700 clamp(13px, 1.2vw, 18px)/1 var(--font-reading);
   writing-mode: vertical-rl;
   letter-spacing: .08em;
   transform: rotate(2deg);
 }
 .remove-book { padding: 0; color: var(--color-text); background: none; border: 0; }
-.remove-icon { display: grid; place-items: center; width: 26px; height: 26px; color: white; }
+.remove-icon { display: grid; place-items: center; width: 26px; height: 26px; color: var(--paper-bright); }
 @media (hover:hover) {
   .novel-open:hover { color: var(--color-accent); }
-  .novel-open:hover :deep(.book-cover) { box-shadow: 0 9px 17px -6px rgb(21 33 42 / 44%); }
+  .novel-open:hover :deep(.book-cover) { box-shadow: 0 9px 17px -6px rgb(var(--color-shadow-rgb) / 44%); }
 }
 @media (prefers-reduced-motion:no-preference) {
   .shelf-enter-active, .shelf-move { transition: transform var(--motion-panel), opacity var(--motion-panel); }

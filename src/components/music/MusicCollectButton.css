@@ -1,5 +1,5 @@
 .music-collect-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 7px; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; color: var(--color-text); background: transparent; }
-.music-collect-button.is-collected { color: var(--color-accent); }
+.music-collect-button.is-collected svg { color: var(--color-seal); }
 .music-collect-button:hover:not(:disabled) { color: var(--color-accent); background: var(--color-soft); }
 .music-collect-button:disabled { opacity: .4; }
 .music-collect-button.has-label { width: auto; min-width: 0; height: 38px; min-height: 38px; padding: 7px 14px; border-radius: var(--radius-control); font-size: 13px; line-height: 1.5; }

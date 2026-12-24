@@ -4,7 +4,7 @@
 .now-playing-workspace :deep(.now-playing-heading) { margin-top: env(safe-area-inset-top); }
 .now-playing-workspace :deep(.now-playing-close) { margin-left: env(safe-area-inset-left); }
 .ambient { position: fixed; pointer-events: none; z-index: -1; inset: auto 0 0; height: 220px; }
-.ambient::before { position: absolute; inset: 0; content: ''; background: url('../../assets/ink-bamboo.webp') left 55% / 158% auto no-repeat; opacity: .34; mask-image: linear-gradient(transparent, black); mix-blend-mode: multiply; }
+.ambient::before { position: absolute; inset: 0; content: ''; background: var(--art-paper), var(--art-bamboo) left 55% / 158% auto no-repeat var(--art-base); opacity: .34; mask-image: linear-gradient(transparent, black); background-blend-mode: var(--art-blend); }
 .app-shell :deep(.app-header) { position: sticky; z-index: 6; top: 0; height: var(--app-header-height); padding-top: env(safe-area-inset-top); }
 .workspace { min-width: 0; container-type: inline-size; container-name: workspace; padding-bottom: calc(var(--player-dock-height) + var(--mobile-nav-height)); }
 .has-speech-player { --player-dock-height: var(--speech-player-height); }
@@ -46,7 +46,7 @@
 }
 @media (max-width: 380px) { .main-content { padding-inline: 16px; } .is-reading .main-content { padding: 0; } }
 @media (prefers-color-scheme: dark) {
-  .ambient::before { mix-blend-mode: screen; opacity: .18; filter: invert(1) hue-rotate(180deg); }
+  .ambient::before { opacity: .18; }
 }
 @media (prefers-reduced-motion: reduce) { .now-playing-enter-active, .now-playing-leave-active { transition: none; } .now-playing-enter-from, .now-playing-leave-to { transform: none; } }
 .app-shell.is-immersive { --app-header-height: 0px; --player-dock-height: 0px; background: var(--reader-background, var(--color-surface)); }

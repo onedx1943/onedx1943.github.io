@@ -6,7 +6,7 @@
 .music-overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px; }
 .playlist-card { min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: left; transition: scale var(--motion-spring), color var(--motion-press); }
 .playlist-card:active { scale: .97; }
-.playlist-card-cover { width: 100%; aspect-ratio: 1.14; border-radius: 10px; box-shadow: 0 5px 10px -4px rgb(17 34 42 / 34%); }
+.playlist-card-cover { width: 100%; aspect-ratio: 1.14; border-radius: 10px; box-shadow: 0 5px 10px -4px rgb(var(--color-shadow-rgb) / 34%); }
 .playlist-card-title { display: block; overflow: hidden; margin-top: 9px; text-overflow: ellipsis; white-space: nowrap; font: 600 19px/1.4 var(--font-reading); }
 .playlist-card-meta { color: var(--color-muted); font-size: 14px; }
 .playlist-card:hover { color: var(--color-accent); }

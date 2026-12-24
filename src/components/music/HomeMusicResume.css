@@ -1,6 +1,6 @@
 .home-music-resume { display: flex; align-items: center; gap: 15px; min-width: 0; min-height: 88px; padding: 14px 18px; border: 1px solid var(--glass-border); border-radius: 22px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); }
 .home-music-art, .home-music-placeholder { flex: 0 0 54px; width: 54px; height: 54px; border-radius: 11px; }
-.home-music-art { box-shadow: 0 8px 20px -10px rgb(11 20 17 / 38%); }
+.home-music-art { box-shadow: 0 8px 20px -10px rgb(var(--color-shadow-rgb) / 38%); }
 .home-music-placeholder { display: grid; place-items: center; color: var(--color-accent); background: var(--color-accent-soft); }
 .home-music-copy { flex: 1; min-width: 0; }
 .home-music-label { color: var(--color-muted); font-size: 9px; letter-spacing: .12em; }

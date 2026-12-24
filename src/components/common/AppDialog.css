@@ -7,12 +7,12 @@
   background: var(--glass-thick);
   backdrop-filter: blur(var(--glass-blur));
   color: var(--color-text);
-  box-shadow: var(--glass-shadow), 0 28px 70px -30px rgb(7 16 26 / 31%);
+  box-shadow: var(--glass-shadow), 0 28px 70px -30px rgb(var(--color-shadow-rgb) / 31%);
   overscroll-behavior: contain;
 }
 
 .app-dialog::backdrop {
-  background: rgb(16 30 44 / 23%);
+  background: rgb(var(--color-shadow-rgb) / 23%);
   backdrop-filter: blur(4px);
 }
 

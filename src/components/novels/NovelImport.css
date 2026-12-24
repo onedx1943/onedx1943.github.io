@@ -26,7 +26,7 @@
 
 .import-modes button.selected {
   border-color: transparent;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+  box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 8%);
   background: var(--color-surface);
   color: var(--color-accent);
 }

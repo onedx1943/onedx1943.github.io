@@ -21,7 +21,7 @@
   height: calc((100% - 2 * var(--inset)) / var(--rows));
   border-radius: inherit;
   background: var(--segment-fill, var(--color-surface));
-  box-shadow: var(--segment-shadow, 0 1px 2px rgb(17 33 35 / 10%), 0 3px 10px rgb(17 33 35 / 9%));
+  box-shadow: var(--segment-shadow, 0 1px 2px rgb(var(--color-shadow-rgb) / 10%), 0 3px 10px rgb(var(--color-shadow-rgb) / 9%));
   z-index: -1;
   pointer-events: none;
   transition: transform var(--motion-spring);

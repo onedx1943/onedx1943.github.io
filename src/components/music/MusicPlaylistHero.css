@@ -5,7 +5,7 @@
 .playlist-menu :deep(.action-menu-trigger) { color: var(--color-text); }
 .playlist-menu .playlist-remove { color: var(--color-danger); }
 .playlist-summary { gap: clamp(16px, 3cqw, 32px); margin-top: 16px; padding-inline: 4px; }
-.playlist-cover { flex: none; width: clamp(92px, 32%, 166px); aspect-ratio: 1; border-radius: 12px; box-shadow: 0 8px 18px -7px rgb(21 41 59 / 42%); }
+.playlist-cover { flex: none; width: clamp(92px, 32%, 166px); aspect-ratio: 1; border-radius: 12px; box-shadow: 0 8px 18px -7px rgb(var(--color-shadow-rgb) / 42%); }
 .playlist-cache-cover { display: grid; place-items: center; color: var(--color-accent); background: var(--color-accent-soft); }
 .playlist-info { min-width: 0; }
 .playlist-info h1 { overflow-wrap: anywhere; font: 700 clamp(24px, 4cqw, 34px)/1.25 var(--font-reading); }
