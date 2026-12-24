@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BookLink from './BookLink.vue'
-import { duration, useReadingTimes } from '../../composables/useReadingTimes'
+import { duration } from '../../composables/useReadingTimes'
+import type { ReadingTime } from '../../services/readingActivity'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
 import type { NovelBook } from '../../types/novel'
 import BookCover from './BookCover.vue'
 
-const props = defineProps<{ books: NovelBook[] }>()
-const { timeFor, loaded, error } = useReadingTimes()
+const props = defineProps<{
+  books: NovelBook[]
+  timeFor: (book: NovelBook) => ReadingTime | undefined
+  loaded: boolean
+  error: string
+}>()
 const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
 const entries = computed(() => props.books.flatMap(book => {
   if (book.lastReadAt === null) return []
   return [{
     book, ...getNovelDisplayInfo(book.title), lastRead: date.format(book.lastReadAt),
-    time: timeFor(book),
+    time: props.timeFor(book),
   }]
 }))
 const totals = computed(() => entries.value.reduce((sum, { time }) => ({
@@ -38,8 +43,9 @@ const totals = computed(() => entries.value.reduce((sum, { time }) => ({
           <BookCover :title="title" :author="author" :book-id="book.id" :cover-url="book.coverUrl" />
           <div class="history-copy">
             <h3>{{ title }}</h3>
-            <p>{{ lastRead }} · {{ book.finished ? '已读完' : '在读' }}</p>
-            <p class="history-chapter">{{ book.chapterTitle }}</p>
+            <p>{{ lastRead }} · {{ book.finished ? '已读完' : '在读' }}
+              <strong v-if="!book.finished && book.progress !== undefined">{{ book.progress }}%</strong>
+            </p>
             <p v-if="time" class="history-times">阅读 {{ duration(time.reading) }} · 听书 {{ duration(time.listening) }}</p>
             <p v-else-if="loaded">暂无时长记录</p>
           </div>

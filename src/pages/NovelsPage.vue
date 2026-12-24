@@ -1,22 +1,19 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Plus } from '@lucide/vue'
+import { Check, ListChecks, Plus } from '@lucide/vue'
 import AppDialog from '../components/common/AppDialog.vue'
-import IconButton from '../components/common/IconButton.vue'
 import OfflineStatus from '../components/common/OfflineStatus.vue'
-import ContinueReading from '../components/novels/ContinueReading.vue'
 import NovelShelf from '../components/novels/NovelShelf.vue'
-import ReadingHistory from '../components/novels/ReadingHistory.vue'
+import ShelfReadingStats from '../components/novels/ShelfReadingStats.vue'
 import NovelImport from '../components/novels/NovelImport.vue'
 import RemoveBookDialog from '../components/novels/RemoveBookDialog.vue'
 import { useNovelShelf } from '../composables/useNovelShelf'
 import { useSpeechPlayer } from '../composables/useSpeechPlayer'
 import type { ShelfBook } from '../types/novel'
 
-const { books, currentBook, progress, loading, error, refresh } = useNovelShelf()
+const { books, loading, error, refresh } = useNovelShelf()
 const player = useSpeechPlayer()
 const importOpen = ref(false)
-const historyOpen = ref(false)
 const importing = ref(false)
 const managing = ref(false)
 const removing = ref<ShelfBook | null>(null)
@@ -36,17 +33,18 @@ async function removed() {
 </script>
 
 <template>
-  <Teleport to="#shelf-actions">
-    <IconButton label="导入书籍" aria-haspopup="dialog" @click="importOpen = true"><Plus :size="24" aria-hidden="true" /></IconButton>
-  </Teleport>
   <p v-if="error" class="shelf-error" role="alert">{{ error }} <button class="button" type="button" @click="refresh">重试</button></p>
   <p v-else-if="loading && !books.length" class="shelf-loading" role="status">正在读取书架…</p>
   <template v-else>
-    <ContinueReading v-if="currentBook && !managing" :book="currentBook" :progress="progress" @remove="removing = $event" />
+    <ShelfReadingStats :books="books" />
     <header class="shelf-heading">
       <h1>我的书架</h1>
-      <button v-if="!managing" type="button" aria-haspopup="dialog" @click="historyOpen = true">阅读记录</button>
-      <button v-if="books.length" type="button" :aria-pressed="managing" @click="managing = !managing">{{ managing ? '完成' : '管理' }}</button>
+      <button v-if="books.length" type="button" :aria-pressed="managing" @click="managing = !managing">
+        <component :is="managing ? Check : ListChecks" :size="17" aria-hidden="true" />{{ managing ? '完成' : '管理' }}
+      </button>
+      <button type="button" class="shelf-import" aria-label="导入书籍" aria-haspopup="dialog" @click="importOpen = true">
+        <Plus :size="17" aria-hidden="true" />导入
+      </button>
     </header>
     <NovelShelf v-if="books.length" :books="books" :managing="managing" @remove="removing = $event" />
     <section v-else class="shelf-empty">
@@ -57,9 +55,6 @@ async function removed() {
     </section>
   </template>
   <OfflineStatus />
-  <AppDialog :open="historyOpen" title="阅读记录" @close="historyOpen = false">
-    <ReadingHistory v-if="historyOpen" :books="books" />
-  </AppDialog>
   <AppDialog :open="importOpen" title="导入书籍" :busy="importing" @close="importOpen = false">
     <NovelImport v-if="importOpen" @busy="importing = $event" @imported="imported" />
   </AppDialog>

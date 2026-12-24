@@ -45,20 +45,29 @@
   background: repeating-linear-gradient(to bottom, var(--cover-paper) 0 .9cqw, transparent .9cqw 15%);
   filter: drop-shadow(0 1px 1px rgb(var(--color-shadow-rgb) / 32%));
 }
-/* 竖排文字的行内轴是高度，字号和描边始终相对书封宽度。 */
-.binding strong, .binding span {
+/* 书名占满竖列时，印章自动折到右侧。 */
+.title-strip, .signature {
   position: absolute;
+  inset: 8% 0 7% 14%;
+  display: flex;
+  flex-flow: column wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 2.5cqw;
+}
+.signature { left: 37%; }
+.binding svg { flex: none; width: 9cqw; height: 9cqw; color: var(--color-seal); transform: rotate(-4deg); }
+.binding strong, .binding span {
+  flex: none;
   writing-mode: vertical-rl;
-  top: 8%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--cover-ink);
 }
 .binding strong {
-  left: 14%;
-  max-height: 85%;
-  padding: 6% 2%;
+  max-height: 100%;
+  padding: 6cqw 2cqw;
   font-size: 12cqw;
   letter-spacing: .08em;
   font-weight: 600;
@@ -68,14 +77,14 @@
   outline-offset: -2cqw;
 }
 .binding span {
-  left: 37%;
-  max-height: 68%;
-  padding: 4% 1%;
+  max-height: 80%;
+  padding: 4cqw 1cqw;
   font-size: 7cqw;
   line-height: 1.3;
   background: color-mix(in srgb, var(--cover-paper) 86%, transparent);
 }
 @container (max-width: 80px) {
   .binding strong { font-size: 15cqw; }
-  .binding span { left: 43%; font-size: 10cqw; }
+  .signature { left: 43%; }
+  .binding span { font-size: 10cqw; }
 }

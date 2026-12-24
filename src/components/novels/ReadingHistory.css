@@ -2,15 +2,16 @@
 .history-totals dt, .history-note { color: var(--color-muted); font-size: 12px; }
 .history-totals dd { margin: 6px 0 0; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .history-totals div:first-child dd { color: var(--color-accent); }
-.history-note { margin: 12px 0; line-height: 1.7; }
+.history-note { margin: 12px 0 8px; line-height: 1.7; }
 .history-error { margin-bottom: 12px; color: var(--color-danger); font-size: 13px; }
 .history-books { margin: 0; padding: 0; list-style: none; }
 .history-books li + li { border-top: 1px solid var(--color-border); }
-.history-books a { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px 0; }
+.history-books a { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 0; }
+.history-books li:last-child a { padding-bottom: 5px; }
 .history-books a:hover h3, .history-copy .history-times { color: var(--color-accent); }
-.history-copy h3, .history-chapter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.history-copy h3 { font-family: var(--font-reading); font-size: 17px; }
+.history-copy h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-reading); font-size: 17px; }
 .history-copy p { margin-top: 4px; color: var(--color-muted); font-size: 12px; }
+.history-copy strong { margin-left: 3px; color: var(--color-text); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) {
   .history-totals dd { font-size: 14px; }
   .history-books a { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }

@@ -1,0 +1,41 @@
+.shelf-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 24px);
+  padding: 4px 0;
+}
+.shelf-stats button {
+  display: flex;
+  flex-direction: column;
+  min-height: 122px;
+  padding: 12px clamp(14px, 3vw, 24px) 13px;
+  border: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);
+  border-radius: 17px;
+  box-shadow: 0 2px 5px rgb(var(--color-shadow-rgb) / 3%);
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: scale var(--motion-press);
+}
+.shelf-stats button:active { scale: .98; }
+.shelf-stats button:hover { border-color: var(--color-border); }
+.period, .bars, .week { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.period { color: var(--color-muted); font-size: 13px; line-height: 18px; }
+.period svg { opacity: .65; margin-right: -3px; }
+.duration { display: flex; align-items: baseline; margin: 5px 0 9px; height: 31px; font-size: 12px; line-height: 1.15; white-space: nowrap; }
+.duration b { margin-right: 3px; font-size: 25px; font-weight: 650; color: var(--color-accent); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.duration b + b { margin-left: 5px; }
+.bars, .week { height: 34px; }
+.bars i { display: flex; align-items: end; width: 1.9%; height: 100%; background: var(--color-soft); border-radius: 3px; }
+.bars span { width: 100%; min-height: 2px; background: var(--color-text); border-radius: inherit; }
+.week > span { display: grid; justify-items: center; gap: 5px; font-size: 10px; line-height: 1.1; color: var(--color-faint); }
+.week .read { color: var(--color-muted); }
+.week i { width: 14px; height: 14px; background: var(--color-soft); border-radius: 3px; }
+.week svg { width: 16px; height: 16px; margin: -1px; color: var(--color-seal); transform: rotate(-4deg); }
+.week > :nth-child(even) svg { transform: rotate(3deg); }
+@container workspace (max-width: 370px) {
+  .shelf-stats { gap: 8px; }
+  .shelf-stats button { padding-inline: 9px; }
+  .duration b { font-size: 21px; margin-right: 2px; }
+  .duration { font-size: 11px; }
+  .duration b + b { margin-left: 3px; }
+}

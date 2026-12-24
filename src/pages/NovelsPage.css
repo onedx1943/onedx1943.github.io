@@ -10,9 +10,35 @@
   background: var(--color-background);
 }
 .shelf-heading h1 { margin-right: auto; font: 650 clamp(24px,2.2vw,32px)/1.3 var(--font-display); }
-.shelf-heading button { min-height: 44px; padding: 0 4px; border: 0; color: var(--color-text); background: none; font-size: 16px; transition: scale var(--motion-press); }
+.shelf-heading button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 550;
+  transition: scale var(--motion-press);
+}
+.shelf-heading button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0;
+  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+}
+.shelf-heading .shelf-import { color: var(--color-on-accent); }
+.shelf-heading .shelf-import::before { background: var(--color-accent); }
+.shelf-heading button:hover::before { border-color: var(--color-control-border); }
 .shelf-heading button:active { scale: .94; }
-.shelf-heading button:hover, .shelf-heading button[aria-pressed="true"] { color: var(--color-accent); font-weight: 600; }
 .shelf-loading, .shelf-error { text-align: center; padding-block: 80px; color: var(--color-muted); }
 .shelf-error { color: var(--color-danger); }
 .shelf-empty { position: relative; isolation: isolate; padding: clamp(90px,19vh,200px) 0 clamp(150px,37vh,390px); text-align: center; }
@@ -32,8 +58,9 @@
   .shelf-empty::before { opacity: .7; }
 }
 @media (max-width: 700px) {
-  .shelf-heading { padding: 7px 0; gap: 16px; }
+  .shelf-heading { padding: 13px 0 12px; margin: 0; gap: 9px; }
   .shelf-heading h1 { font-size: 22px; }
-  .shelf-heading button { font-size: 15px; }
+  .shelf-heading button { font-size: 13.5px; padding: 0 13px; }
+  .shelf-heading button::before { inset: 5px 0; }
   .shelf-empty::before { background-size: auto 55%; background-position: 94% bottom; mask-image: linear-gradient(transparent 45%, black 79%, black 94%, transparent); }
 }

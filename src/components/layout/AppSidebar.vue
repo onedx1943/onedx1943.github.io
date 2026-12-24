@@ -22,7 +22,6 @@ const selected = computed(() => navigation.findIndex(item => item.name === route
       <RouterLink :to="{ name: 'novels' }" class="brand" aria-label="onedx 书架">
         <img src="/icons/onedx-192.png" width="46" height="46" alt="" />onedx
       </RouterLink>
-      <div id="shelf-actions"></div>
     </header>
     <AppSegments navigation class="navigation glass-surface" label="主导航" :count="navigation.length" :index="selected">
       <RouterLink v-for="item in navigation" :key="item.name" :to="{ name: item.name }"

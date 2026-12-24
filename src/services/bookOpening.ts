@@ -46,7 +46,7 @@ function positionCover(cover: HTMLElement | undefined) {
 }
 
 function destinationCover(bookId: string) {
-  // 最近阅读会改变排序，续读区滚出后优先选取网格中的可见书封。
+  // 最近阅读会改变排序，合书时优先选取网格中的可见书封。
   const covers = Array.from(document.querySelectorAll<HTMLElement>(`.book-cover[data-book-id="${CSS.escape(bookId)}"]`))
   const top = document.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0
   const nav = document.querySelector('.navigation')?.getBoundingClientRect()

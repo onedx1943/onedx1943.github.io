@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import ReadingSeal from './ReadingSeal.vue'
 
 const props = defineProps<{ title: string; bookId: string; coverUrl?: string; author?: string }>()
 const imageFailed = ref(false)
@@ -24,8 +25,14 @@ const edition = computed(() => {
   >
     <img v-if="showCover" class="book-cover-image" :src="coverUrl" alt="" @error="imageFailed = true" />
     <div v-else class="binding">
-      <strong>{{ title }}</strong>
-      <span v-if="author">{{ author }} 著</span>
+      <div class="title-strip">
+        <strong>{{ title }}</strong>
+        <ReadingSeal v-if="!author" kind="book" />
+      </div>
+      <div v-if="author" class="signature">
+        <span>{{ author }} 著</span>
+        <ReadingSeal kind="book" />
+      </div>
     </div>
   </div>
 </template>

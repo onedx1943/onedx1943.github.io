@@ -11,6 +11,7 @@ export interface ReadingTime {
   importedAt: number
   reading: number
   listening: number
+  days?: Map<number, number>
 }
 
 // 将同一本书不同窗口的活动取并集。即使后台窗口较晚提交，也能扣除重叠时间。
@@ -83,8 +84,32 @@ function duration(spans: Span[]) {
   return spans.reduce((time, [start, end]) => time + end - start, 0)
 }
 
+// 区间已按时间合并。只回溯到本月和本周中较早的起点，按本地午夜拆分跨日记录。
+function readingDays(activity: Activity, since: number) {
+  const days = new Map<number, number>()
+  function add(spans: Span[], sign: number) {
+    for (let i = spans.length - 1; i >= 0 && spans[i][1] > since; i--) {
+      const [start, end] = spans[i]
+      let cursor = Math.max(start, since)
+      while (cursor < end) {
+        const date = new Date(cursor)
+        const day = date.setHours(0, 0, 0, 0)
+        const next = Math.min(end, date.setHours(24, 0, 0, 0))
+        days.set(day, (days.get(day) ?? 0) + sign * (next - cursor))
+        cursor = next
+      }
+    }
+  }
+  add(activity.total, 1)
+  add(activity.listening, -1)
+  return days
+}
+
 export async function readingTimes(bookId?: string) {
   await flush()
+  const today = new Date()
+  const monday = today.getDate() - (today.getDay() + 6) % 7
+  const since = new Date(today.getFullYear(), today.getMonth(), Math.min(1, monday)).getTime()
   const times = await transact<Map<string, ReadingTime>>(['activity'], 'readonly', (transaction, done) => {
     const request = transaction.objectStore('activity').getAll(bookId)
     request.onsuccess = () => {
@@ -92,10 +117,11 @@ export async function readingTimes(bookId?: string) {
       for (const activity of request.result as Activity[]) {
         const listening = duration(activity.listening)
         const reading = duration(activity.total) - listening
-        results.set(activity.id, { importedAt: activity.importedAt, reading, listening })
+        const days = bookId === undefined ? readingDays(activity, since) : undefined
+        results.set(activity.id, { importedAt: activity.importedAt, reading, listening, days })
       }
       done(results)
     }
   })
-  return { times, saveFailed }
+  return { times, saveFailed, today, monday }
 }
