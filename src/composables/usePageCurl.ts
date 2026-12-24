@@ -2,6 +2,7 @@ import { shallowRef, type CSSProperties } from 'vue'
 
 // 将纸页绕折线卷成半圆。纸背按圆弧分带投影，越接近卷边，文字压缩得越窄。
 const angles = [0, .45, 1, Math.PI / 2]
+const pickupDuration = 118
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 
 // 水平拖动时纸页卷得宽，斜向拖动时收紧为三角形的页角。
@@ -9,24 +10,53 @@ function radiusRatio(slope: number) {
   return .06 + .76 / (1 + (slope / .22) ** 2)
 }
 
-// 从手指拉出的距离反推折线位置，补偿纸角沿圆弧转过后在屏幕上的缩短量。
-function foldProgress(pull: number, slope: number) {
-  const radius = radiusRatio(slope)
-  const arc = radius * Math.PI / 2
-  const distance = 1 + radius - arc
-  const projected = distance < arc ? arc - radius * Math.cos(distance / radius) : distance
-  return clamp(pull * (1 + slope * slope) / (distance + projected))
+// edge 是卷脊在纸页上下两端中更靠左的横坐标。
+interface Fold { edge: number; slope: number; radius: number }
+
+function roll(width: number, edge: number, slope: number): Fold {
+  const radius = Math.min(edge, (width - edge) * radiusRatio(slope)) / Math.hypot(1, slope)
+  return { edge, slope, radius }
 }
 
-function layers(width: number, height: number, step: number, progress: number, slope: number) {
+function dragFold(width: number, height: number, step: number, originY: number, x: number, y: number): Fold {
+  const pull = step > 0 ? width - x : x
+  if (!pull) return roll(width, x, 0)
+  const tilt = clamp(step * (originY - y) / Math.max(width * .55, pull), -1, 1) * Math.min(1, pull * 3 / width)
+  const gap = tilt > 0 ? height - y : y
+  if (step < 0) {
+    // 回翻抓住的是上一页的卷脊。让直线经过触点，另一端不能越过书脊。
+    const slope = tilt * x / Math.hypot(x, tilt * gap)
+    return roll(width, x - Math.abs(slope) * gap, slope)
+  }
+
+  // 前翻抓住右边缘。沿拉动方向展开半圆弧，得到纸面开始弯曲处的镜像点。
+  const offset = gap - Math.abs(tilt) * pull
+  const arcRatio = Math.min(1, radiusRatio(tilt) * Math.PI / 2)
+  const span = pull * (1 + arcRatio)
+  const u = width - span
+  const v = offset + Math.abs(tilt) * span
+  // 以书脊同侧端点为圆心约束纸长。每次都从实际触点投影，拉回时不会卡在边界。
+  const scale = Math.min(1, Math.hypot(width, offset) / Math.hypot(u, v))
+  const dx = width - u * scale
+  const dy = v * scale - offset
+  const slope = Math.sign(tilt) * dy / dx
+  const length = Math.hypot(dx, dy)
+  const radius = length * arcRatio / (Math.PI * (1 + arcRatio))
+  const edge = width - Math.abs(slope) * offset - (length / 2 - radius) * Math.hypot(1, slope)
+  return { edge, slope, radius }
+}
+
+function layers(width: number, height: number, step: number, shape: Fold) {
+  const { slope } = shape
   const nx = 1 / Math.hypot(1, slope)
   const ny = slope * nx
-  const depth = width * progress * nx
-  const radius = Math.max(.01, depth * radiusRatio(slope))
+  const depth = (width - shape.edge) * nx
+  const radius = Math.max(.01, shape.radius)
   const arc = radius * Math.PI / 2
-  const edge = width * (1 - progress) + Math.max(0, slope * height)
+  const edge = shape.edge + Math.max(0, slope * height)
   const axis = edge * nx + arc - radius
   const angle = Math.atan(slope)
+  const progress = 1 - shape.edge / width
   const shade = Math.min(1, progress * 9, (1 - progress + Math.abs(slope)) * 10)
   const fold = (x: number) => `translateX(${x}px) rotate(${angle}rad)`
 
@@ -95,68 +125,63 @@ export function usePageCurl() {
   let width = 0
   let height = 0
   let step = 1
-  let progress = 0
-  let initialLean = 0
-  let inset = 0
-  let lean = 0
-  let speed = 0
-  let lastX = 0
-  let lastTime = 0
+  let originY = 0
+  let initialEdge = 0
+  let pickupOffset = 0
+  let startTime = 0
+  let touch: { x: number; y: number } | undefined
 
-  function draw(value: number, slope: number) {
-    styles.value = layers(width, height, step, value, slope)
+  function draw(shape: Fold) {
+    styles.value = layers(width, height, step, shape)
   }
 
   function start(element: HTMLElement, direction: number, y: number, x?: number) {
     width = element.clientWidth
     height = element.clientHeight
     step = direction
-    progress = step > 0 ? 0 : 1
-    const origin = clamp(y / height) * 2 - 1
-    inset = x === undefined ? 0 : clamp(1 - x / width, 0, .2)
-    initialLean = Math.sign(origin) * Math.max(0, Math.abs(origin) - .16) * .18
-    lean = lastX = speed = 0
-    lastTime = performance.now()
-    draw(progress, 0)
+    originY = clamp(y, 0, height)
+    initialEdge = step > 0 ? width : 0
+    pickupOffset = x === undefined ? 0 : initialEdge - x
+    startTime = performance.now()
+    touch = undefined
+    draw(roll(width, initialEdge, 0))
   }
 
-  function drag(dx: number, dy: number) {
-    const x = clamp(-step * dx, 0, width)
-    const now = performance.now()
-    speed = (x - lastX) / Math.max(12, now - lastTime)
-    lastTime = now
-    lastX = x
-    const travel = x / width
-    const tilt = initialLean - dy / Math.max(width * .55, x)
-    if (step > 0) {
-      lean = clamp(tilt, -1, 1) * Math.min(1, travel * 3)
-      progress = foldProgress(travel + inset * Math.min(1, Math.abs(lean), travel * 2), lean)
-    } else {
-      // 回翻时手指带动的是卷边，限制另一端的位移，避免刚起手就铺开整页。
-      lean = clamp(tilt, -x / height, x / height)
-      progress = 1 - travel
-    }
-    if (!frame) frame = requestAnimationFrame(() => {
-      frame = 0
-      draw(progress, lean)
-    })
+  // 从页内起滑时，先把纸边卷到手指下。起卷期间目标随触点更新，到位后逐帧直接跟手。
+  function position(now: number) {
+    if (!touch) return roll(width, initialEdge, 0)
+    const lag = pickupOffset * (1 - clamp((now - startTime) / pickupDuration)) ** 3
+    return dragFold(width, height, step, originY, clamp(touch.x + lag, 0, width), clamp(touch.y, 0, height))
+  }
+
+  function follow(now: number) {
+    draw(position(now))
+    frame = pickupOffset && now - startTime < pickupDuration ? requestAnimationFrame(follow) : 0
+  }
+
+  function drag(x: number, y: number) {
+    touch = { x, y }
+    if (!frame) frame = requestAnimationFrame(follow)
   }
 
   function settle(advance: boolean, finish: () => void) {
     cancelAnimationFrame(frame)
-    const from = progress
-    const to = advance === (step > 0) ? 1 : 0
-    const startTime = performance.now()
-    const velocity = startTime - lastTime < 90 ? clamp((advance ? speed : -speed) / 1.6) : 0
-    const remaining = Math.min(1, Math.abs(to - from) + to * Math.abs(lean) * height / width)
-    const duration = (118 + remaining * 200) * (1 - .32 * velocity)
-    const tap = lastX === 0 && advance
+    const released = performance.now()
+    const from = position(released)
+    const to = advance === (step > 0) ? 0 : width
+    const remaining = Math.min(1, (Math.abs(to - from.edge) + Math.abs(from.slope) * height) / width)
+    const duration = 118 + remaining * 200
+    const tap = !touch
+    const origin = originY / height * 2 - 1
+    const initialLean = Math.sign(origin) * Math.max(0, Math.abs(origin) - .16) * .18
     function tick(now: number) {
-      const t = Math.max(0, (now - startTime) / duration)
+      const t = Math.max(0, (now - released) / duration)
       if (t >= 1) { finish(); return }
-      const eased = tap ? t * t * (3 - 2 * t) : 1 - (1 - t) ** (2 + velocity)
-      const slope = tap ? initialLean * Math.sin(Math.PI * eased) : lean * (1 - eased)
-      draw(from + (to - from) * eased, slope)
+      const eased = tap ? t * t * (3 - 2 * t) : 1 - (1 - t) ** 2
+      const slope = tap ? initialLean * Math.sin(Math.PI * eased) : from.slope * (1 - eased)
+      const shape = roll(width, from.edge + (to - from.edge) * eased, slope)
+      if (!tap) shape.radius = from.radius * (1 - eased)
+      draw(shape)
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)

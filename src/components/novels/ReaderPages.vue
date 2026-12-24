@@ -49,6 +49,8 @@ function syncMotion() {
   reduceMotion.value = reduced.matches
 }
 const animation = computed(() => reduceMotion.value ? 'none' : props.settings.animation)
+// 减少动态效果只关闭绘制，仿真模式仍按松手位置判定。
+const curlMode = computed(() => props.settings.animation === 'curl')
 const measuring = computed(() => {
   const index = props.book.chapterIndex
   const pages = [index]
@@ -173,10 +175,11 @@ let tap: { x: number; y: number } | undefined
 function press(event: PointerEvent) {
   tap = undefined
   const edges = getComputedStyle(viewport.value!)
-  const allowTap = event.clientX >= parseFloat(edges.paddingLeft) && event.clientX <= window.innerWidth - parseFloat(edges.paddingRight)
-  if (!event.isPrimary || !window.getSelection()?.isCollapsed || event.button !== 0 ||
-    (!allowTap && event.pointerType !== 'touch') ||
-    event.clientY < parseFloat(edges.paddingTop) || event.clientY > window.innerHeight - parseFloat(edges.paddingBottom)) {
+  const insideX = event.clientX >= parseFloat(edges.paddingLeft) && event.clientX <= window.innerWidth - parseFloat(edges.paddingRight)
+  const insideY = event.clientY >= parseFloat(edges.paddingTop) && event.clientY <= window.innerHeight - parseFloat(edges.paddingBottom)
+  const allowTap = insideX && insideY
+  const allowDrag = curlMode.value || (insideY && (insideX || event.pointerType === 'touch'))
+  if (!event.isPrimary || !window.getSelection()?.isCollapsed || event.button !== 0 || !allowDrag) {
     cancel()
     return
   }
@@ -188,8 +191,15 @@ async function swipe(event: PointerEvent) {
   const dx = event.clientX - drag.x
   const dy = event.clientY - drag.y
   if (!drag.moved) {
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return
-    if (Math.abs(dx) < Math.abs(dy) * 1.25 || event.timeStamp - drag.time > 400 || !window.getSelection()?.isCollapsed) { cancel(); return }
+    if (curlMode.value) {
+      // 首次横移锁定邻页，后续折返和纵向移动只改变卷曲形状。
+      if (Math.abs(dy) >= 9) drag.allowTap = false
+      if (!dx) return
+    } else {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return
+      if (Math.abs(dx) < Math.abs(dy) * 1.25 || event.timeStamp - drag.time > 400) { cancel(); return }
+    }
+    if (!window.getSelection()?.isCollapsed) { cancel(); return }
     drag.moved = true
     viewport.value.setPointerCapture(event.pointerId)
     if (settling.value) {
@@ -200,7 +210,7 @@ async function swipe(event: PointerEvent) {
     prepare(dx < 0 ? 1 : -1, drag.y, drag.x)
   }
   if (!adjacent.value) return
-  if (animation.value === 'curl') curl.drag(dx, dy)
+  if (animation.value === 'curl') curl.drag(event.clientX, event.clientY)
   else if (animation.value !== 'none') {
     distance.value = -direction.value * Math.min(100, Math.max(0, -direction.value * dx / viewport.value.clientWidth * 100))
   }
@@ -212,20 +222,26 @@ function release(event: PointerEvent) {
   const dx = event.clientX - x
   const elapsed = event.timeStamp - time
   if (moved) {
-    settle(-direction.value * dx > viewport.value.clientWidth * .22 || (-direction.value * dx > 32 && elapsed < 280))
+    if (curlMode.value) {
+      const middle = viewport.value.clientWidth / 2
+      if (adjacent.value && animation.value === 'curl') curl.drag(event.clientX, event.clientY)
+      settle(direction.value > 0 ? event.clientX < middle : event.clientX > middle)
+    } else {
+      settle(-direction.value * dx > viewport.value.clientWidth * .22 || (-direction.value * dx > 32 && elapsed < 280))
+    }
   } else if (allowTap && elapsed < 400 && Math.abs(dx) < 10 && window.getSelection()?.isCollapsed) {
+    tap = { x: x / window.innerWidth, y: event.clientY }
     // 边缘 touchstart 被取消后不会合成 click，侧边轻点在抬手时完成。
-    if (event.pointerType === 'touch' && nearEdge(x)) void turn(x < window.innerWidth / 2 ? -1 : 1, event.clientY)
-    else tap = { x: x / window.innerWidth, y: event.clientY }
+    if (event.pointerType === 'touch' && nearEdge(x)) click()
   }
 }
 // 触屏的 click 晚于 pointerup，等 click 再打开弹窗，避免同一次轻点落在遮罩上。
 function click() {
   if (tap === undefined) return
-  if (tap.x >= .3 && tap.x <= .7) {
+  if (tap.x >= 1 / 3 && tap.x < 2 / 3) {
     if (settling.value) finish()
     emit('menu')
-  } else void turn(tap.x < .3 ? -1 : 1, tap.y)
+  } else void turn(tap.x < 1 / 3 ? -1 : 1, tap.y)
   tap = undefined
 }
 function cancel() {
