@@ -23,6 +23,7 @@
 .player-panel-heading span { margin-left: 16px; color: var(--color-muted); font: 400 15px var(--font-body); white-space: nowrap; }
 .player-panel:not(.is-reader-panel) .player-panel-content { padding-top: 8px; }
 .player-panel.listening-sheet { bottom: auto; max-height: calc(100dvh - var(--player-dock-height, 0px) - 128px); }
+dialog.listening-sheet:focus { outline: none; }
 .listening-sheet:has(.reader-picker[open]:not([inert])) { opacity: 0; }
 .listening-sheet:has(.reader-picker[open]:not([inert]))::backdrop { background: transparent; }
 .listening-sheet .player-panel-content { display: flex; flex-direction: column; flex: 0 1 auto; padding: 8px 16px 16px; }

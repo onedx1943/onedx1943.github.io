@@ -11,6 +11,7 @@ const props = defineProps<{
   chapters: NovelChapter[]
   book: NovelBook
   offset: number
+  tracking: boolean
   settings: ReadingSettings
   family: string
   highlight?: TextSpan | null
@@ -87,30 +88,41 @@ function layout(fontChanged = false) {
 
 let timer: number | undefined
 let commit = false
+let automatic = false
 function reset() {
   window.clearTimeout(timer)
   curl.reset()
   commit = false
+  automatic = false
   settling.value = false
   adjacent.value = undefined
   distance.value = 0
 }
+function containsPosition(page: Page) {
+  return page.index === props.book.chapterIndex && props.offset >= page.start && props.offset < page.end
+}
 function finish() {
   const next = commit && adjacent.value
+  const manual = !automatic
   reset()
   if (next) {
     current.value = next
-    emit('move', next.index, next.start)
-  } else if (current.value && (props.offset < current.value.start || props.offset >= current.value.end)) layout()
+    // 朗读进度由播放器维护，只有手动翻页才会退出跟随。
+    if (manual) emit('move', next.index, next.start)
+  } else if (current.value && !containsPosition(current.value)) layout()
 }
-function prepare(step: number, y: number, x?: number) {
+function neighbor(step: number) {
   const page = current.value
   if (!page) return
-  direction.value = step
   const number = page.number + step
-  if (number < 0) adjacent.value = measure(page.index - 1, Infinity)
-  else if (number === page.count) adjacent.value = measure(page.index + 1, 0)
-  else adjacent.value = measure(page.index, number)
+  if (number < 0) return measure(page.index - 1, Infinity)
+  if (number === page.count) return measure(page.index + 1, 0)
+  return measure(page.index, number)
+}
+function prepare(step: number, y: number, x?: number, target?: Page) {
+  direction.value = step
+  automatic = !!target
+  adjacent.value = target ?? neighbor(step)
   if (adjacent.value && animation.value === 'curl' && viewport.value) curl.start(viewport.value, step, y, x)
 }
 function settle(advance: boolean) {
@@ -126,11 +138,13 @@ function settle(advance: boolean) {
   distance.value = advance ? -direction.value * 100 : 0
   timer = window.setTimeout(finish, 225)
 }
-async function turn(step: number, y = window.innerHeight * .72) {
+async function turn(step: number, y = window.innerHeight * .72, target?: Page) {
   if (settling.value) { finish(); await nextTick() }
-  prepare(step, y)
+  prepare(step, y, undefined, target)
   if (adjacent.value && (animation.value === 'cover' || animation.value === 'slide')) {
+    const next = adjacent.value
     await nextTick()
+    if (next !== adjacent.value) return
     viewport.value?.getBoundingClientRect()
   }
   settle(true)
@@ -273,12 +287,20 @@ onBeforeUnmount(() => {
 watch([() => props.family, () => props.settings.font_size,
   () => props.settings.line_height, () => props.settings.paragraph_spacing, () => props.settings.letter_spacing,
   () => props.settings.page_margin], () => layout(), { flush: 'post' })
-watch([() => props.book.chapterIndex, () => props.offset], ([index, offset]) => {
+watch([() => props.book.chapterIndex, () => props.offset, () => props.tracking], ([index, , tracking], [, , wasTracking]) => {
+  if (automatic && adjacent.value) {
+    // 朗读光标可能在动画结束前多次推进，同一目标页只翻一次。
+    if (tracking && containsPosition(adjacent.value)) return
+    finish()
+  }
   const page = current.value
-  // 翻页跨章时目标页已经量好，重复排版会清掉刚开始的下一次手势。
-  if (!page || page.index !== index) { layout(); return }
-  if (drag?.moved || settling.value) return
-  if (offset < page.start || offset >= page.end) layout()
+  if (!page) { layout(); return }
+  if (drag?.moved || settling.value || containsPosition(page)) return
+  if (!tracking || !wasTracking || animation.value === 'none') { layout(); return }
+  const target = measure(index)
+  if (!target) { layout(); return }
+  const delta = target.index - page.index || target.number - page.number
+  if (delta) void turn(Math.sign(delta), undefined, target)
 }, { flush: 'post' })
 defineExpose({ turn, current, pageLabel })
 </script>
@@ -294,7 +316,7 @@ defineExpose({ turn, current, pageLabel })
     <div v-for="(page, i) in sheets" :key="i" class="sheet" :class="{ 'sheet-under': i === (direction > 0 ? 1 : 0), 'sheet-back': i >= 2 }"
       :style="sheetStyle(i)" :aria-hidden="i > 0" :inert="i > 0">
       <div class="sheet-heading">{{ chapters[page.index].title }}</div>
-      <ReaderText :chapter="chapters[page.index]" :start="page.start" :end="page.end" :highlight="i ? null : highlight" />
+      <ReaderText :chapter="chapters[page.index]" :start="page.start" :end="page.end" :highlight="i < 2 && page.index === book.chapterIndex ? highlight : null" />
       <div class="sheet-number" aria-label="全书页码">{{ label(page.index, page.number) }}</div>
     </div>
   </div>

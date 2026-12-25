@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
     <Teleport to="body">
       <BookCover hidden class="reader-cover" :title="bookInfo.title" :author="bookInfo.author" :book-id="book.id" :cover-url="book.coverUrl" />
     </Teleport>
-    <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :book="book" :offset="displayOffset"
+    <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :book="book" :offset="displayOffset" :tracking="tracking"
       :settings="settings" :family="family" :highlight="highlight" @move="move" @menu="openMenu" @notice="notify" />
     <div v-else class="reader-layout">
       <article class="reader-paper" :aria-label="currentChapter.title" @click="onProseClick">

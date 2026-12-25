@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { AudioLines, ChevronDown, ChevronRight, Smartphone } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { useVoicePack, voiceSupported } from '../../composables/useVoicePack'
@@ -14,6 +14,7 @@ const emit = defineEmits<{ saved: []; cancel: [] }>()
 const { supported, voices, settings, settingsError, saveSettings, state } = useSpeechPlayer()
 const draft = reactive({ ...settings.value })
 const menuOpen = ref(false)
+const voiceTrigger = ref<HTMLButtonElement>()
 const preview = ref<InstanceType<typeof ListeningPreview>>()
 const voiceLabel = computed(() => listeningVoiceLabel(draft.voiceURI, voices.value))
 const voiceProblem = computed(() => {
@@ -47,6 +48,13 @@ function formatValue(value: number) {
   return value.toFixed(1)
 }
 
+async function closeVoiceMenu() {
+  menuOpen.value = false
+  // 内层弹窗卸载后再恢复焦点，避免触屏浏览器把焦点留在外层弹窗上。
+  await nextTick()
+  voiceTrigger.value?.focus({ preventScroll: true })
+}
+
 function save() {
   if (voiceProblem.value) return
   preview.value?.stopPreview()
@@ -73,7 +81,7 @@ function save() {
         <ListeningPreview ref="preview" compact :draft="draft" :problem="previewProblem" />
       </header>
     </template>
-    <button type="button" class="voice-trigger" aria-haspopup="dialog" :aria-expanded="menuOpen"
+    <button ref="voiceTrigger" type="button" class="voice-trigger" aria-haspopup="dialog" :aria-expanded="menuOpen"
       @click="preview?.stopPreview(); menuOpen = true">
       <span class="field-label">朗读人声</span>
       <component :is="isTinyVoice(draft.voiceURI) ? AudioLines : Smartphone" :size="20" aria-hidden="true" />
@@ -81,7 +89,7 @@ function save() {
       <ChevronRight :size="18" aria-hidden="true" />
     </button>
     <ListeningVoiceMenu v-if="menuOpen" :compact="compact" :current="draft.voiceURI" :current-label="voiceLabel"
-      @select="draft.voiceURI = $event" @close="menuOpen = false" />
+      @select="draft.voiceURI = $event" @close="closeVoiceMenu" />
     <p v-if="voiceProblem" class="settings-description" role="status">{{ voiceProblem }}</p>
     <AppStepSlider v-for="field in numberFields" :key="field.key" v-slot="{ value }" class="listening-slider"
       :label="field.label" :min="field.min" :max="field.max" :step="field.step" :tick-step="field.step"
