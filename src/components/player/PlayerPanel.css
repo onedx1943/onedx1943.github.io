@@ -31,6 +31,13 @@ dialog.listening-sheet:focus { outline: none; }
 .listening-sheet :deep(.is-compact .settings-form-body) { flex: 0 1 auto; }
 
 @media (max-width: 800px) {
+  .player-panel:not(.is-reader-panel):has(.music-settings) {
+    top: auto;
+    max-height: calc(100dvh - var(--app-header-height) - var(--player-dock-height) - var(--mobile-nav-height) - 20px);
+  }
+  .player-panel-content:has(.music-settings) { display: flex; flex-direction: column; flex: 0 1 auto; }
+  .player-panel-content :deep(.music-settings.is-compact) { height: auto; }
+  .player-panel-content :deep(.music-settings .settings-form-body) { flex: 0 1 auto; }
   .player-panel.listening-sheet {
     inset: auto max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     max-width: none;
@@ -65,6 +72,7 @@ dialog.listening-sheet:focus { outline: none; }
 }
 @media (max-height: 540px) {
   .player-panel:not(.is-reader-panel) { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); }
+  .player-panel:not(.is-reader-panel):has(.music-settings) { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px); }
   .player-panel.queue-sheet { top: auto; bottom: 0; height: 90dvh; }
   .player-panel.listening-sheet { max-height: min(90dvh, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); }
   .listening-sheet .player-panel-content { padding-block: 4px 8px; }

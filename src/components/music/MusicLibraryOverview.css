@@ -1,14 +1,25 @@
-.music-overview-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.music-overview-heading h2 { font: 700 21px/1.4 var(--font-reading); }
+.music-overview-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.music-overview-heading h2 { font: 700 23px/1.4 var(--font-reading); }
 .music-overview-heading button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; font-size: 15px; }
 .music-overview-heading button svg:first-child { margin-right: 7px; }
 .music-overview-heading button:hover { color: var(--color-accent); }
-.music-overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px; }
-.playlist-card { min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: left; transition: scale var(--motion-spring), color var(--motion-press); }
+.music-overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 26px; }
+.playlist-card { position: relative; min-width: 0; padding: 6px 0 0; border: 0; border-radius: 13px; background: transparent; color: inherit; text-align: left; transition: scale var(--motion-spring), color var(--motion-press); }
+.playlist-card::before { content: ''; position: absolute; inset: 0 6% 50%; border-radius: 12px; background: var(--color-control-border); pointer-events: none; }
 .playlist-card:active { scale: .97; }
-.playlist-card-cover { width: 100%; aspect-ratio: 1.14; border-radius: 10px; box-shadow: 0 5px 10px -4px rgb(var(--color-shadow-rgb) / 34%); }
-.playlist-card-title { display: block; overflow: hidden; margin-top: 9px; text-overflow: ellipsis; white-space: nowrap; font: 600 19px/1.4 var(--font-reading); }
-.playlist-card-meta { color: var(--color-muted); font-size: 14px; }
+.playlist-card-cover { position: relative; border-radius: 13px; box-shadow: 0 5px 10px -4px rgb(var(--color-shadow-rgb) / 34%); }
+.playlist-card-title { display: block; overflow: hidden; margin-top: 9px; text-overflow: ellipsis; white-space: nowrap; font: 700 19px/1.4 var(--font-reading); }
+.playlist-card-meta { display: block; color: var(--color-muted); font-size: 14px; margin-top: 2px; }
 .playlist-card:hover { color: var(--color-accent); }
-@container workspace (max-width: 800px) { .music-overview-grid { gap: 20px; padding-inline: 4px; } }
+@container workspace (max-width: 800px) {
+  .music-overview-heading { margin-bottom: 10px; }
+  .music-overview-heading h2 { font-size: 21px; }
+  .music-overview-heading button { font-size: 14px; }
+  .music-overview-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 21px 18px; }
+  .playlist-card { padding-top: 5px; }
+  .playlist-card-title { font-size: 18px; }
+  .playlist-card-meta { font-size: 13px; }
+  .has-both-players .music-overview-heading { margin-bottom: 3px; }
+  .has-both-players .playlist-card-title { margin-top: 6px; font-size: 17px; }
+}
 @container workspace (max-width: 520px) { .music-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

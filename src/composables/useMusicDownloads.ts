@@ -5,7 +5,7 @@ import { readMusicMetadata } from '../services/musicMetadata'
 import { useMusicLibrary } from './useMusicLibrary'
 import type { MusicTrack } from '../types/music'
 
-const downloading = shallowRef<Record<string, number | null>>({})
+const downloading = shallowRef<Record<string, number | null | 'saving'>>({})
 const errors = shallowRef<Record<string, string>>({})
 const requests = new Map<string, { controller: AbortController; promise: Promise<void> }>()
 
@@ -23,6 +23,7 @@ function download(track: MusicTrack): Promise<void> {
         if (!controller.signal.aborted) downloading.value = { ...downloading.value, [track.id]: fraction }
       })
       controller.signal.throwIfAborted()
+      downloading.value = { ...downloading.value, [track.id]: 'saving' }
       const enriched = { ...track, ...await readMusicMetadata(blob) }
       controller.signal.throwIfAborted()
       const saved = await saveMusicAudio(enriched, blob, revision)

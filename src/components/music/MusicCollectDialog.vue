@@ -78,7 +78,7 @@ async function collect() {
       <template v-else-if="localPlaylists.length"><label class="field-label" :for="fieldId">本地歌单</label><AppSelect :id="fieldId" v-model="selectedId" :options="playlistOptions" :disabled="blocked" /></template>
       <p v-else class="collect-hint">请先在音乐页创建本地歌单。</p>
       <p v-if="displayedError" class="collect-error" role="alert">{{ displayedError }}</p>
-      <div class="collect-actions"><button type="button" class="button" :disabled="saving" @click="$emit('close')">取消</button><button type="submit" class="button button-primary" :disabled="blocked || !selectedPlaylist || !track">{{ saving ? '正在保存…' : collected ? '取消收藏' : '收藏' }}</button></div>
+      <div class="dialog-actions"><button type="button" class="button" :disabled="saving" @click="$emit('close')">取消</button><button type="submit" class="button" :class="collected ? 'button-danger' : 'button-primary'" :disabled="blocked || !selectedPlaylist || !track">{{ saving ? '正在保存…' : collected ? '取消收藏' : '收藏' }}</button></div>
     </form>
   </AppDialog>
 </template>

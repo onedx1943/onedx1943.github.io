@@ -31,6 +31,10 @@
 }
 
 .dialog-heading h2:focus { outline: none; }
+.app-dialog :deep(.dialog-actions) { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.app-dialog :deep(.dialog-actions .button) { border-radius: var(--radius-control); }
+.app-dialog :deep(.dialog-actions .button:not(.button-primary)) { border-color: var(--color-control-border); }
+.app-dialog :deep(.dialog-actions .button-danger:not(:disabled)) { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 6%, transparent); }
 
 @media (prefers-reduced-motion: no-preference) {
   .app-dialog[open] { animation: reveal-dialog var(--motion-panel); }

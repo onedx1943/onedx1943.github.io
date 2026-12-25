@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useId, watch } from 'vue'
-import { Volume2, VolumeX } from '@lucide/vue'
+import { reactive, ref, useId, watch } from 'vue'
+import { Check, Volume2, VolumeX } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
-import { MUSIC_RATES, type MusicSettings } from '../../services/musicSettings'
+import { parseContentsUrl } from '../../services/githubContents'
 import SettingsForm from './SettingsForm.vue'
 import IconButton from '../common/IconButton.vue'
 import AppInput from '../common/AppInput.vue'
-import AppSelect from '../common/AppSelect.vue'
 import AppSlider from '../common/AppSlider.vue'
+import AppToast from '../common/AppToast.vue'
+import MusicModePicker from '../music/MusicModePicker.vue'
+import MusicRateSlider from '../music/MusicRateSlider.vue'
 
 const props = defineProps<{ compact?: boolean }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
@@ -15,15 +17,8 @@ const fieldId = useId()
 const { settings, settingsError, saveSettings, muted, toggleMuted } = useMusicPlayer()
 const draft = reactive({ ...settings.value })
 const feedback = ref('')
-const isError = ref(false)
-const displayedFeedback = computed(() => feedback.value || settingsError.value)
-const feedbackIsError = computed(() => isError.value || (!feedback.value && !!settingsError.value))
-const rates = MUSIC_RATES.map(rate => ({ value: rate, label: `${rate} 倍` }))
-const modes: { value: MusicSettings['mode']; label: string }[] = [
-  { value: 'list', label: '列表循环' },
-  { value: 'single', label: '单曲循环' },
-  { value: 'random', label: '随机播放' },
-]
+const sourceError = ref('')
+const toast = ref<InstanceType<typeof AppToast>>()
 
 watch(settings, (value, previous) => {
   if (draft.volume === previous.volume) draft.volume = value.volume
@@ -33,23 +28,27 @@ watch(settings, (value, previous) => {
 })
 
 function save() {
+  feedback.value = ''
   const result = saveSettings({ ...draft, lyricsApi: draft.lyricsApi.trim() })
   if (!result.ok) {
-    feedback.value = result.error
-    isError.value = true
+    try {
+      parseContentsUrl(draft.lyricsApi)
+      feedback.value = result.error
+    } catch (error) {
+      sourceError.value = (error as Error).message
+    }
     return
   }
   Object.assign(draft, settings.value)
-  feedback.value = '已保存'
-  isError.value = false
   if (props.compact) emit('saved')
+  else toast.value?.show('已保存')
 }
 </script>
 
 <template>
-  <SettingsForm label="音乐设置" hash="#settings-music" :compact="compact" :feedback="displayedFeedback"
-    :error="feedbackIsError" @save="save" @cancel="emit('cancel')">
-    <div class="settings-row">
+  <SettingsForm class="music-settings" label="音乐设置" hash="#settings-music" :compact="compact"
+    :feedback="feedback || settingsError" error @save="save" @cancel="emit('cancel')">
+    <div class="music-volume-row">
       <label class="field-label" :for="`${fieldId}-volume`">音量</label>
       <div class="music-volume-control">
         <IconButton v-if="compact" plain :label="muted ? '取消静音' : '静音'" :aria-pressed="muted" @click="toggleMuted">
@@ -59,19 +58,22 @@ function save() {
         <output :for="`${fieldId}-volume`">{{ draft.volume }}%</output>
       </div>
     </div>
-    <div class="settings-row">
-      <label class="field-label" :for="`${fieldId}-rate`">播放倍速</label>
-      <AppSelect class="settings-choice" :id="`${fieldId}-rate`" v-model="draft.rate" :options="rates" />
-    </div>
-    <div class="settings-row">
-      <label class="field-label" :for="`${fieldId}-mode`">播放模式</label>
-      <AppSelect class="settings-choice" :id="`${fieldId}-mode`" v-model="draft.mode" :options="modes" />
+    <MusicRateSlider v-model="draft.rate" />
+    <div class="music-mode-row">
+      <span class="field-label">播放模式</span>
+      <MusicModePicker v-model="draft.mode" />
     </div>
     <div class="music-settings-source">
       <label class="field-label" :for="`${fieldId}-lyrics-api`">歌词源</label>
-      <AppInput :id="`${fieldId}-lyrics-api`" v-model="draft.lyricsApi" type="url" spellcheck="false" required :aria-describedby="`${fieldId}-lyrics-description`" />
-      <p :id="`${fieldId}-lyrics-description`" class="settings-description">公开 GitHub 仓库的 Contents API 目录地址，支持 ?ref=分支名。</p>
+      <AppInput :id="`${fieldId}-lyrics-api`" v-model="draft.lyricsApi" type="url" wrap-url aria-required="true"
+        :invalid="!!sourceError" :aria-describedby="`${fieldId}-lyrics-description`" @update:model-value="sourceError = ''" />
+      <p :id="`${fieldId}-lyrics-description`" class="settings-description" :role="sourceError ? 'alert' : undefined">
+        {{ sourceError || '公开 GitHub 仓库的 Contents API 目录地址，支持 ?ref=分支名。' }}
+      </p>
     </div>
+    <AppToast v-if="!compact" ref="toast" v-slot="{ message }" class="music-settings-toast">
+      <Check :size="17" aria-hidden="true" />{{ message }}
+    </AppToast>
   </SettingsForm>
 </template>
 

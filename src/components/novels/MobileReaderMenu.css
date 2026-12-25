@@ -24,8 +24,10 @@
 .reader-pane::after { content: ''; position: absolute; inset: auto clamp(12px, 4vw, 20px) 0; height: 1px; background: var(--color-border); }
 .menu-progress-panel, .reader-sheet > .menu-error { margin-inline: clamp(12px, 4vw, 20px); }
 .menu-listening { padding: 8px clamp(14px, 5vw, 24px) 12px; }
-.menu-audio { display: flex; align-items: center; gap: 10px; padding-block: 3px; border-bottom: 1px solid var(--color-border); color: var(--color-accent); font-size: 12px; }
-.menu-audio-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+.menu-audio { display: flex; align-items: center; gap: 10px; padding-block: 3px; border-bottom: 1px solid var(--color-border); color: var(--color-accent); }
+.menu-audio-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+.menu-audio-title span { color: var(--color-muted); font-size: 13px; font-weight: 400; }
+.menu-audio button { margin-right: -11px; }
 .menu-error { margin: 8px 0; color: var(--color-danger); font-size: 12px; line-height: 1.6; }
 .menu-actions { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--actions-height); padding: 6px calc(clamp(12px, 4vw, 20px) - 8px); }
 .menu-actions button[aria-expanded="true"] { color: var(--color-accent); }

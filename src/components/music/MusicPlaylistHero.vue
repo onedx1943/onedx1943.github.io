@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
 import { ChevronLeft, Download, ListChecks, Play, RefreshCw, Trash2, X } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import AppActionMenu from '../common/AppActionMenu.vue'
@@ -7,12 +8,39 @@ import MusicArtwork from './MusicArtwork.vue'
 
 defineProps<{ title: string; count: number; kind: 'local' | 'github' | 'cache'; syncing: boolean; busy: boolean; syncDisabled: boolean; artwork?: string; cachedBytes: number }>()
 defineEmits<{ back: []; play: []; sync: []; cancelSync: []; remove: []; batch: [] }>()
+
+const actions = ref<HTMLElement | null>(null)
+const summary = ref<HTMLElement | null>(null)
+const compact = ref(false)
+let observer: IntersectionObserver | undefined
+function observeSummary() {
+  if (!actions.value || !summary.value) return
+  const top = parseFloat(getComputedStyle(actions.value).top) + actions.value.offsetHeight
+  observer?.disconnect()
+  observer = new IntersectionObserver(([entry]) => {
+    compact.value = !entry.isIntersecting && entry.boundingClientRect.bottom <= top
+  }, { rootMargin: `-${top}px 0px 0px` })
+  observer.observe(summary.value)
+}
+onMounted(() => {
+  observeSummary()
+  window.addEventListener('resize', observeSummary)
+})
+onUnmounted(() => {
+  observer?.disconnect()
+  window.removeEventListener('resize', observeSummary)
+})
 </script>
 
 <template>
-  <header>
-    <div class="playlist-actions">
-      <IconButton label="返回歌单列表" @click="$emit('back')"><ChevronLeft :size="23" aria-hidden="true" /></IconButton>
+  <header class="playlist-hero">
+    <div ref="actions" class="playlist-actions">
+      <IconButton plain label="返回歌单列表" @click="$emit('back')"><ChevronLeft :size="23" aria-hidden="true" /></IconButton>
+      <div v-if="compact" class="playlist-compact" aria-hidden="true">
+        <Download v-if="kind === 'cache'" :size="20" />
+        <MusicArtwork v-else :src="artwork" :bamboo="kind === 'github'" />
+        <span>{{ title }}</span>
+      </div>
       <RouterLink v-if="kind === 'cache'" :to="{ name: 'settings', hash: '#settings-cache' }">管理缓存</RouterLink>
       <AppActionMenu v-else class="playlist-menu glass-surface" label="更多歌单操作">
         <template v-if="kind === 'github'">
@@ -23,7 +51,7 @@ defineEmits<{ back: []; play: []; sync: []; cancelSync: []; remove: []; batch: [
         <button type="button" class="playlist-remove" :disabled="busy || syncing" @click="$emit('remove')"><Trash2 :size="17" aria-hidden="true" />删除歌单</button>
       </AppActionMenu>
     </div>
-    <div class="playlist-summary">
+    <div ref="summary" class="playlist-summary">
       <div v-if="kind === 'cache'" class="playlist-cover playlist-cache-cover"><Download :size="40" aria-hidden="true" /></div>
       <MusicArtwork v-else class="playlist-cover" :src="artwork" :bamboo="kind === 'github'" />
       <div class="playlist-info">

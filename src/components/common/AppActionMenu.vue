@@ -38,6 +38,8 @@ async function openWithKeyboard() {
 function select(event: MouseEvent) {
   if (!(event.target instanceof Element) || !event.target.closest('button:not(:disabled), a[href]')) return
   menu.value?.hidePopover()
+  // 后续弹窗打开时，让浏览器记录常驻入口，避免关闭后焦点落到已隐藏的菜单项。
+  trigger.value?.focus({ preventScroll: true })
 }
 function navigate(event: KeyboardEvent) {
   const controls = items()
@@ -57,7 +59,7 @@ function navigate(event: KeyboardEvent) {
     <button ref="trigger" type="button" class="action-menu-trigger" :disabled="disabled" :aria-label="label" :title="label" :aria-expanded="open" :aria-controls="menuId" :popovertarget="menuId" @keydown.down.prevent="openWithKeyboard">
       <slot name="trigger"><Ellipsis :size="20" aria-hidden="true" /></slot>
     </button>
-    <div :id="menuId" ref="menu" class="action-menu-content glass-surface" popover="auto" role="group" :aria-label="label" :style="position" @toggle="syncOpen" @click="select" @keydown="navigate"><slot /></div>
+    <div :id="menuId" ref="menu" class="action-menu-content glass-surface" popover="auto" role="group" :aria-label="label" :style="position" @toggle="syncOpen" @click.capture="select" @keydown="navigate"><slot /></div>
   </div>
 </template>
 

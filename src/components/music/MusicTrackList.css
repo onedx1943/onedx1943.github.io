@@ -1,8 +1,11 @@
-.music-tracks { margin: 12px 0 0; padding: 0; list-style: none; }
-.music-track-size { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-muted); }
-.music-track-progress, .music-track-error { color: var(--color-muted); font-size: 13px; padding: 0 4px 10px; overflow-wrap: anywhere; }
-.music-track-error, .music-tracks .track-remove { color: var(--color-danger); }
+.music-track-size, .music-track-state { flex: none; width: 86px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.music-track-state { display: flex; justify-content: flex-end; align-items: center; }
+.music-track-progress { position: absolute; z-index: 1; inset: auto 4px 0 60px; height: 2px; background: var(--color-border); }
+.music-track-progress span { display: block; height: 100%; background: var(--color-text); transform-origin: left; }
+.music-track-error { font-size: 13px; padding: 0 4px 10px 60px; overflow-wrap: anywhere; }
+.music-track-error, .track-failed, .music-tracks .track-remove { color: var(--color-danger); }
+.music-tracks :deep(.action-menu-trigger) { width: 44px; height: 44px; }
 @container workspace (max-width: 800px) {
-  .music-tracks { --track-art-size: 64px; }
-  .music-track-size { display: none; }
+  .music-track-size, .music-track-state:empty { display: none; }
+  .music-track-state { width: auto; font-size: 12px; }
 }

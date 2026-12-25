@@ -26,3 +26,10 @@
 .is-compact .settings-form-footer { flex-shrink: 0; margin-top: 0; padding: 16px 4px 0; border-top: 1px solid var(--color-border); }
 .is-compact .settings-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .is-compact .settings-actions .button { padding-inline: 8px; }
+.music-settings .settings-actions .button { border-radius: var(--radius-control); }
+.music-settings .settings-actions .button:not(.button-primary) { border-color: var(--color-control-border); background: transparent; }
+.music-settings .settings-link { margin-top: 4px; }
+@container music-settings (max-width: 479px) {
+  .music-settings:not(.is-compact) .settings-form-footer { margin-top: 12px; }
+  .music-settings .settings-actions .button { width: 100%; }
+}

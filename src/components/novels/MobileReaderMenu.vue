@@ -44,6 +44,7 @@ const paneContent = ref<HTMLElement | null>(null)
 const paneHeight = ref(0)
 const { settings, error: settingsError, toggleNight } = useReadingSettings()
 const { track, state: musicState, toggle: toggleMusic } = useMusicPlayer()
+const musicInfo = computed(() => track.value && getMusicDisplayInfo(track.value))
 const { error, availabilityError } = useSpeechPlayer()
 const night = computed(() => settings.value.bg_color === '#181a1b')
 const title = computed(() => getNovelDisplayInfo(props.book.title).title)
@@ -132,12 +133,12 @@ onBeforeUnmount(() => dialog.value?.close())
               </div>
               <ReadingSettings v-else-if="pane === 'settings'" compact />
               <section v-else class="menu-listening" aria-label="听书控制">
-                <div v-if="track" class="menu-audio">
-                  <Music2 :size="17" aria-hidden="true" />
-                  <span class="menu-audio-title">{{ getMusicDisplayInfo(track).title }}</span>
+                <div v-if="musicInfo" class="menu-audio">
+                  <Music2 :size="18" aria-hidden="true" />
+                  <span class="menu-audio-title">{{ musicInfo.title }}<span v-if="musicInfo.artist"> · {{ musicInfo.artist }}</span></span>
                   <IconButton plain :disabled="musicState === 'loading'" :label="musicState === 'playing' ? '暂停音乐' : '播放音乐'" @click="toggleMusic">
-                    <Pause v-if="musicState === 'playing'" :size="18" aria-hidden="true" />
-                    <Play v-else :size="18" aria-hidden="true" />
+                    <Pause v-if="musicState === 'playing'" :size="18" fill="currentColor" aria-hidden="true" />
+                    <Play v-else :size="18" fill="currentColor" aria-hidden="true" />
                   </IconButton>
                 </div>
                 <p v-if="problem" class="menu-error" role="status">{{ problem }}</p>

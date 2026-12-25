@@ -33,25 +33,36 @@
 .settings-navigation button { font-size: 15px; transition: background-color var(--motion-press), color var(--motion-press); }
 .settings-navigation button:hover { background: var(--color-hover); }
 .settings-navigation button[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 600; }
-.settings-group { scroll-margin-top: calc(var(--app-header-height) + 10px); }
+.settings-group {
+  scroll-margin-top: calc(var(--app-header-height) + 10px);
+  padding: 22px clamp(20px, 3vw, 32px) 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--glass-thick);
+}
 .settings-group h2 { font-size: 24px; }
-.settings-group h2 > span { display: block; padding-block: 9px 20px; }
+.settings-group h2 > span { display: block; padding-bottom: 16px; }
+#settings-music h2 > span { padding-bottom: 4px; }
 .settings-group h2 button, .settings-group:not(.is-current) { display: none; }
 .settings-fields { min-width: 0; }
 
 @container workspace (max-width: 700px) {
   .settings-page::before { top: -24px; right: -16px; width: 56%; height: 122px; }
-  .settings-heading { padding-block: 2px 24px; }
+  .settings-heading { padding-block: 2px 14px; }
   .settings-layout, .settings-group:not(.is-current) { display: block; }
   .settings-navigation, .settings-group h2 > span { display: none; }
-  .settings-group { border-bottom: 1px solid var(--color-border); }
-  .settings-group h2 button { display: flex; width: 100%; min-height: 62px; padding: 0 5px; font-size: 19px; }
+  .settings-group { padding: 0 16px; border-radius: 18px; }
+  .settings-group + .settings-group { margin-top: 8px; }
+  .settings-group h2 button { display: flex; width: 100%; min-height: 46px; padding: 0; font: 550 16px var(--font-body); }
+  .is-expanded h2 { border-bottom: 1px solid var(--color-border); }
+  .is-expanded h2 button { min-height: 50px; font: 650 19px var(--font-display); }
   .settings-chevron { margin-left: auto; transition: transform var(--motion-panel); }
   .is-expanded .settings-chevron { transform: rotate(180deg); }
   .settings-body { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--motion-panel), opacity var(--motion-press), visibility var(--motion-panel); }
   .is-expanded .settings-body { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
   .settings-fields { min-height: 0; overflow: clip; }
-  .settings-fields > * { margin: 3px 4px 22px; }
+  .settings-fields > * { margin: 12px 2px 16px; }
+  #settings-music .settings-fields > * { margin-top: 4px; }
 }
 
 @media (prefers-color-scheme: dark) {

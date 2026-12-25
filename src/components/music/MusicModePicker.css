@@ -1,0 +1,9 @@
+.music-mode-picker {
+  container-type: inline-size;
+  --segment-inset: 4px;
+  --segment-fill: color-mix(in srgb, var(--paper-bright) 15%, var(--color-surface));
+}
+.music-mode-picker button { min-height: 40px; }
+@container (max-width: 240px) {
+  .music-mode-picker svg { display: none; }
+}

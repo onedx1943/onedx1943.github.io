@@ -1,0 +1,14 @@
+.music-rate-slider :deep(.step-caption) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 550;
+}
+.music-rate-value { color: var(--color-muted); font-size: 14px; font-weight: 400; }
+.music-rate-slider :deep(.step-rail) { --slider-color: color-mix(in srgb, var(--paper-bright) 15%, var(--color-surface)); }
+@container (max-width: 220px) {
+  .music-rate-slider :deep(.step-ticks > span) { font-size: 12px; }
+}

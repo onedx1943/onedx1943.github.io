@@ -1,0 +1,8 @@
+.track-viewport { min-height: 0; overflow-anchor: none; }
+.track-viewport:not(.is-page) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.track-space { position: relative; margin: 0; padding: 0; list-style: none; }
+.track-space > li { position: absolute; inset: 0 0 auto; }
+.is-page .track-space > li {
+  scroll-margin-top: calc(var(--app-header-height) + var(--playlist-actions-height) + 60px);
+  scroll-margin-bottom: calc(var(--player-dock-height) + var(--mobile-nav-height) + 12px);
+}
