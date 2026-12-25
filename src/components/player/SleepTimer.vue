@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Timer } from '@lucide/vue'
+import { Clock3, Timer } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import AppSelect from '../common/AppSelect.vue'
 import AppStepSlider from '../common/AppStepSlider.vue'
@@ -50,7 +50,7 @@ function formatMinutes(value: number) {
 </script>
 
 <template>
-  <ListeningPicker v-if="!compact" label="定时关闭" :status="status">
+  <ListeningPicker v-if="!compact" :icon="Clock3" label="定时关闭" :status="status">
     <AppStepSlider autofocus label="定时分钟数" :model-value="selected === 'chapter' ? 0 : selected" :format="formatMinutes"
       :min="0" :max="90" :step="1" :tick-step="5" :label-step="30" @commit="select" v-slot="{ value }">
       <template v-if="value === 0">{{ selected === 'chapter' ? '本章结束' : '不定时' }}</template>

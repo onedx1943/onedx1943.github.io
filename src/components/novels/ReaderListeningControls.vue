@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Pause, Play, RotateCcw, X } from '@lucide/vue'
+import { Gauge, Pause, Play, RotateCcw, Settings, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
-import { SPEECH_RATE } from '../../services/listeningSettings'
+import { listeningVoiceLabel, SPEECH_RATE } from '../../services/listeningSettings'
 import AppStepSlider from '../common/AppStepSlider.vue'
 import ListeningPicker from '../player/ListeningPicker.vue'
 import SleepTimer from '../player/SleepTimer.vue'
 
 const props = defineProps<{ active: boolean; detached?: boolean }>()
-const emit = defineEmits<{ start: []; return: []; fromHere: [] }>()
-const { settings, saveSettings, state, availabilityError, toggle, clear } = useSpeechPlayer()
+const emit = defineEmits<{ settings: []; start: []; return: []; fromHere: [] }>()
+const { settings, voices, saveSettings, state, availabilityError, toggle, clear } = useSpeechPlayer()
 const rateError = ref('')
 const playing = computed(() => props.active && state.value === 'playing')
 const action = computed(() => {
@@ -33,7 +33,9 @@ function changeRate(rate: number) {
 
 <template>
   <div class="listening-controls">
-    <ListeningPicker label="语速" :status="formatRate(settings.rate) + '×'">
+    <ListeningPicker :icon="Settings" label="听书设置" :status="listeningVoiceLabel(settings.voiceURI, voices)"
+      panel-id="player-panel" @open="emit('settings')" />
+    <ListeningPicker :icon="Gauge" label="语速" :status="formatRate(settings.rate) + '×'">
       <AppStepSlider v-bind="SPEECH_RATE" autofocus label="语速" :model-value="settings.rate" :format="formatRate"
         :tick-step="SPEECH_RATE.step" :label-step="0.5" @commit="changeRate" v-slot="{ value }">
         {{ formatRate(value) }}×

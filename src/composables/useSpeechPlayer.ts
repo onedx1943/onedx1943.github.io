@@ -33,15 +33,17 @@ let chapters: NovelChapter[] = []
 let segments: SpeechSegment[] = []
 let initialized = false
 
-const selectedVoice = computed(() => settings.value.voiceURI
-  ? voices.value.find((voice) => voice.voiceURI === settings.value.voiceURI)
-  : voices.value[0])
+function systemVoice(uri: string) {
+  return uri ? voices.value.find(voice => voice.voiceURI === uri) : voices.value[0]
+}
+
+const selectedVoice = computed(() => systemVoice(settings.value.voiceURI))
 const availabilityError = computed(() => {
   if (useTiny.value) return useVoicePack(settings.value.voiceURI).problem
   if (!supported.value || !voices.value.length) return voiceSupported
     ? '未找到本机中文语音，可在听书设置中下载内置语音包。'
     : '未找到本机中文语音，请在系统中安装中文语音或切换浏览器。'
-  if (!selectedVoice.value) return '已保存的人声当前不可用，请前往设置重新选择。'
+  if (!selectedVoice.value) return '已保存的人声当前不可用，请在听书设置中重新选择。'
   return ''
 })
 
@@ -183,10 +185,40 @@ function fail(message: string) {
 
 function speechError(code: string): string {
   if (code === 'not-allowed') return '浏览器阻止了朗读，请点击播放重试。'
-  if (code === 'voice-unavailable' || code === 'language-unavailable') return '所选中文人声不可用，请前往设置重新选择。'
+  if (code === 'voice-unavailable' || code === 'language-unavailable') return '所选中文人声不可用，请在听书设置中重新选择。'
   if (code === 'audio-busy' || code === 'audio-hardware') return '音频设备暂不可用，请检查输出设备后重试。'
   if (code === 'canceled' || code === 'interrupted') return '听书被中断，请点击播放重试。'
   return '语音朗读失败，请检查系统语音或在设置中更换人声后重试。'
+}
+
+function createSpeech(text: string, voice: SpeechSynthesisVoice, options: ListeningSettings) {
+  const speech = new SpeechSynthesisUtterance(text)
+  speech.voice = voice
+  speech.lang = voice.lang
+  speech.rate = options.rate
+  speech.pitch = options.pitch
+  return speech
+}
+
+function previewSystemVoice(text: string, options: ListeningSettings, finish: (error?: string) => void) {
+  const voice = systemVoice(options.voiceURI)
+  if (!synthesis || !voice || state.value === 'playing' || state.value === 'loading') return
+  // 系统只有一个朗读队列。释放暂停的正文，续听时仍从该片段开始。
+  if (utterance) cancelCurrent()
+  const speech = createSpeech(text, voice, options)
+  speech.onend = () => finish()
+  speech.onerror = event => finish(speechError(event.error))
+  try {
+    synthesis.resume()
+    synthesis.speak(speech)
+  } catch {
+    finish('无法试听，请检查本机中文人声。')
+    return
+  }
+  return () => {
+    speech.onend = speech.onerror = null
+    synthesis?.cancel()
+  }
 }
 
 function prepareChapter(offset = -1, exact = false) {
@@ -270,12 +302,8 @@ function speakSegment() {
   }
   if (!synthesis) return
   locateSegment(segment)
-  const speech = new SpeechSynthesisUtterance(text)
+  const speech = createSpeech(text, selectedVoice.value!, settings.value)
   utterance = speech
-  speech.voice = selectedVoice.value!
-  speech.lang = selectedVoice.value!.lang
-  speech.rate = settings.value.rate
-  speech.pitch = settings.value.pitch
   speech.onstart = speech.onresume = () => {
     if (utterance !== speech) return
     checkTimer()
@@ -423,7 +451,7 @@ const player = {
   state: readonly(state), book: readonly(book), range: readonly(range), segmentIndex: readonly(segmentIndex), segmentCount: readonly(segmentCount),
   sleepTimer: readonly(sleepTimer), remainingSeconds: readonly(remainingSeconds), setSleepTimer,
   error: readonly(error), availabilityError, preparing: readonly(preparing),
-  initialize, dispose, start, toggle, clear, clearBook, currentNovel, saveSettings, changeChapter,
+  initialize, dispose, start, toggle, clear, clearBook, currentNovel, saveSettings, changeChapter, previewSystemVoice,
 }
 
 export function useSpeechPlayer() { return player }

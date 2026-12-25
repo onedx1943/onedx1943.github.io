@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ChartPie, ChevronLeft, List, Moon, Music2, Pause, Play, Settings, Sun } from '@lucide/vue'
+import { ChartPie, ChevronLeft, List, Moon, Music2, Pause, Play, Sun } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
@@ -95,10 +95,7 @@ onBeforeUnmount(() => dialog.value?.close())
       <header class="reader-menu-heading">
         <RouterLink class="reader-menu-back glass-surface" :to="{ name: 'novels' }" aria-label="返回书架"><ChevronLeft :size="24" aria-hidden="true" /></RouterLink>
         <h2>{{ title }}</h2>
-        <div class="reader-menu-options glass-surface">
-          <IconButton plain label="听书设置" aria-controls="player-panel" @click="openListeningSettings"><Settings :size="23" aria-hidden="true" /></IconButton>
-          <ReaderBookMenu :book="book" @remove="emit('remove')" />
-        </div>
+        <ReaderBookMenu class="reader-menu-options glass-surface" :book="book" @remove="emit('remove')" />
       </header>
       <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="visible = false" />
       <div class="reader-sheet glass-surface" :class="{ 'is-submenu': pane }">
@@ -124,11 +121,9 @@ onBeforeUnmount(() => dialog.value?.close())
                     <Play v-else :size="18" aria-hidden="true" />
                   </IconButton>
                 </div>
-                <div v-if="problem" class="menu-audio">
-                  <p class="menu-error" role="status">{{ problem }}</p>
-                  <button type="button" @click="openListeningSettings">听书设置</button>
-                </div>
+                <p v-if="problem" class="menu-error" role="status">{{ problem }}</p>
                 <ReaderListeningControls :active="listening" :detached="!following" @start="emit('listen')"
+                  @settings="openListeningSettings"
                   @return="emit('follow'); visible = false" @from-here="emit('listenHere'); visible = false" />
               </section>
             </div>

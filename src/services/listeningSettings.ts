@@ -14,6 +14,13 @@ export const tinyVoices = [
 ]
 export function isTinyVoice(uri: string) { return tinyVoices.some(v => v.value === uri) }
 
+export function listeningVoiceLabel(uri: string, voices: readonly SpeechSynthesisVoice[]): string {
+  if (!uri) return '自动选择中文人声'
+  return tinyVoices.find(voice => voice.value === uri)?.label
+    ?? voices.find(voice => voice.voiceURI === uri)?.name
+    ?? '已保存的人声（当前不可用）'
+}
+
 export const DEFAULT_LISTENING_SETTINGS: ListeningSettings = {
   voiceURI: '',
   rate: 1,

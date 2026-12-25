@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
-import { CircleAlert, Settings, X } from '@lucide/vue'
+import { CircleAlert, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import IconButton from '../common/IconButton.vue'
@@ -93,13 +93,8 @@ function onOutside(event: Event) {
           </IconButton>
         </div>
         <p class="novel-listening-description" :class="{ 'novel-listening-error': message }" role="status">{{ description }}</p>
-        <ReaderListeningControls :active="active" :detached="detached" @start="emit('start')"
+        <ReaderListeningControls :active="active" :detached="detached" @start="emit('start')" @settings="openSettings"
           @return="emit('return'); closePanel()" @from-here="emit('fromHere'); closePanel()" />
-        <div class="novel-listening-actions">
-          <button class="button novel-listening-settings" type="button" aria-label="打开听书设置" :aria-expanded="activePanel === 'listening-settings'" aria-controls="player-panel" @click="openSettings">
-            <Settings :size="16" aria-hidden="true" />听书设置
-          </button>
-        </div>
       </div>
     </Transition>
   </section>

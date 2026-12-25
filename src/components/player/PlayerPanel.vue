@@ -19,23 +19,30 @@ const { queue } = useMusicPlayer()
 const mobile = window.matchMedia('(max-width: 800px)')
 const narrow = ref(mobile.matches)
 const queueSheet = computed(() => narrow.value && !readerPanel.value && activePanel.value === 'queue')
+const listeningSheet = computed(() => readerPanel.value && activePanel.value === 'listening-settings')
+const modal = computed(() => queueSheet.value || (narrow.value && listeningSheet.value))
 const container = ref<HTMLElement | null>(null)
-const heading = ref<HTMLElement | null>(null)
 const titles = { 'music-settings': '音乐设置', 'listening-settings': '听书设置', 'reading-settings': '阅读设置', queue: '播放队列' }
 const title = computed(() => activePanel.value ? titles[activePanel.value] : '')
 
 function updateLayout() { narrow.value = mobile.matches }
-watch([activePanel, queueSheet], () => {
+watch([activePanel, modal], () => {
   if (!activePanel.value) return
   if (container.value instanceof HTMLDialogElement && !container.value.open) container.value.showModal()
-  heading.value?.focus({ preventScroll: true })
+  container.value?.querySelector<HTMLElement>('#player-panel-heading')?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
+function releaseModal(element: Element) {
+  // 先解除原生模态，侧栏关闭后才能把焦点交还阅读页。
+  if (element instanceof HTMLDialogElement) element.close()
+}
 function onBackdrop(event: MouseEvent) {
-  if (queueSheet.value && container.value && event.clientY < container.value.getBoundingClientRect().top) closePanel()
+  if (!modal.value || !container.value) return
+  const { left, right, top, bottom } = container.value.getBoundingClientRect()
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closePanel()
 }
 function onEscape(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open], [popover]:popover-open, [data-app-select-content]')) return
+  if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open], [popover="auto"]:popover-open, [data-app-select-content]')) return
   if (activePanel.value) event.preventDefault()
   closePanel()
 }
@@ -50,12 +57,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <Transition name="reader-panel" :css="readerPanel">
-    <component :is="queueSheet ? 'dialog' : 'aside'" v-if="activePanel" id="player-panel" ref="container"
-      class="player-panel" :class="{ 'is-reader-panel': readerPanel, 'glass-surface': !readerPanel, 'queue-sheet': queueSheet }"
+  <Transition name="reader-panel" :css="readerPanel" @before-leave="releaseModal">
+    <component :is="modal ? 'dialog' : 'aside'" v-if="activePanel" id="player-panel" ref="container"
+      class="player-panel" :class="{ 'is-reader-panel': readerPanel, 'glass-surface': !readerPanel, 'queue-sheet': queueSheet, 'listening-sheet': listeningSheet }"
       aria-labelledby="player-panel-heading" @cancel.prevent="closePanel" @click.self="onBackdrop">
-      <header class="player-panel-heading">
-        <h2 id="player-panel-heading" ref="heading" tabindex="-1">
+      <header v-if="activePanel !== 'listening-settings'" class="player-panel-heading">
+        <h2 id="player-panel-heading" tabindex="-1">
           {{ title }}<span v-if="activePanel === 'queue'" aria-live="polite">{{ queue.length }} 首</span>
         </h2>
         <button v-if="readerPanel" type="button" aria-label="关闭侧栏" title="关闭侧栏" @click="closePanel"><X :size="20" aria-hidden="true" /></button>
@@ -63,7 +70,7 @@ onUnmounted(() => {
       </header>
       <div class="player-panel-content">
         <MusicSettings v-if="activePanel === 'music-settings'" compact @saved="closePanel" @cancel="closePanel" />
-        <ListeningSettings v-else-if="activePanel === 'listening-settings'" compact @saved="closePanel" @cancel="closePanel" />
+        <ListeningSettings v-else-if="activePanel === 'listening-settings'" compact :reader="readerPanel" @saved="closePanel" @cancel="closePanel" />
         <ReadingSettings v-else-if="activePanel === 'reading-settings'" />
         <MusicQueue v-else-if="activePanel === 'queue'" />
       </div>

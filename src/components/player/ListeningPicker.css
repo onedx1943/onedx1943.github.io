@@ -1,6 +1,6 @@
-.picker-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0; border: 0; color: var(--color-muted); background: transparent; font-size: 13px; }
-.picker-trigger span { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: min(63%, 203px); min-height: 36px; padding: 0 13px; color: var(--color-text); font-size: 14px; font-variant-numeric: tabular-nums; }
-.picker-trigger svg { color: var(--color-muted); }
+.picker-trigger { display: grid; grid-template-columns: 19px auto minmax(0, 1fr) 17px; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; color: var(--color-text); background: transparent; font-size: 15px; font-weight: 500; }
+.picker-trigger span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; color: var(--color-muted); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.picker-trigger svg:last-child { color: var(--color-muted); }
 .picker-trigger:hover span { color: var(--color-accent); }
 .picker-trigger:active { opacity: .55; }
 .picker-dialog { align-items: flex-start; justify-content: flex-end; padding: calc(94px + env(safe-area-inset-top)) calc(30px + env(safe-area-inset-right)) calc(var(--player-dock-height, 0px) + 34px) 30px; }

@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, type Component } from 'vue'
 import { ChevronDown, ChevronRight } from '@lucide/vue'
 import ReaderPickerDialog from '../novels/ReaderPickerDialog.vue'
 
-defineProps<{ label: string; status: string }>()
+defineProps<{ icon: Component; label: string; status: string; panelId?: string }>()
+const emit = defineEmits<{ open: [] }>()
 const open = ref(false)
 </script>
 
 <template>
-  <button type="button" class="picker-trigger" aria-haspopup="dialog" :aria-expanded="open" @click="open = true">
+  <button type="button" class="picker-trigger" :aria-controls="panelId" :aria-haspopup="panelId ? undefined : 'dialog'"
+    :aria-expanded="panelId ? undefined : open" @click="panelId ? emit('open') : open = true">
+    <component :is="icon" :size="19" :stroke-width="1.75" aria-hidden="true" />
     {{ label }}
-    <span>{{ status }}<ChevronRight :size="17" aria-hidden="true" /></span>
+    <span>{{ status }}</span>
+    <ChevronRight :size="17" aria-hidden="true" />
   </button>
   <ReaderPickerDialog v-if="open" v-slot="{ close }" class="picker-dialog" :label="label" @close="open = false">
     <section class="picker-sheet glass-surface">

@@ -21,7 +21,6 @@
   .reader-toolbar-progress { inset: auto calc(10px + env(safe-area-inset-right)) calc(78px + var(--player-dock-height) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); width: auto; --progress-shift: 12px; }
   .reader-toolbar-listening, .reader-toolbar-listening :deep(.novel-listening) { position: static; min-width: 0; }
   .reader-toolbar-listening :deep(.novel-listening-panel) { position: absolute; top: auto; right: 0; bottom: calc(100% + 12px); left: 0; width: 100%; max-width: none; max-height: calc(100dvh - var(--player-dock-height) - env(safe-area-inset-bottom) - 170px); overflow-y: auto; transform: none; }
-  .reader-toolbar-listening :deep(.novel-listening-actions .button) { min-height: 44px; }
 }
 .reader-toolbar { margin-inline: env(safe-area-inset-left) env(safe-area-inset-right); margin-top: env(safe-area-inset-top); }
 @media (prefers-reduced-motion: no-preference) {

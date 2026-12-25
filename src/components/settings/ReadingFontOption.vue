@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue'
+import { useOptionPress } from '../../composables/useOptionPress'
 import previews from '../../assets/reading-fonts.svg'
 import type { ReadingFont } from '../../services/readingFonts'
 
@@ -10,51 +10,16 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ select: []; remove: [] }>()
 const custom = props.font.value.startsWith('custom:')
-let timer: number | undefined
-let held = false
-let origin = { x: 0, y: 0 }
-
-function cancelHold() {
-  window.clearTimeout(timer)
-  timer = undefined
-}
-
-function press(event: PointerEvent) {
-  if (!custom || !event.isPrimary || event.button !== 0) return
-  cancelHold()
-  held = false
-  origin = { x: event.clientX, y: event.clientY }
-  timer = window.setTimeout(() => {
-    held = true
-    emit('remove')
-  }, 500)
-}
-
-function move(event: PointerEvent) {
-  if (timer !== undefined && Math.hypot(origin.x - event.clientX, origin.y - event.clientY) > 9) cancelHold()
-}
-
-function select(event: MouseEvent) {
-  cancelHold()
-  if (!held || !event.detail) emit('select')
-}
-
-function remove(event: Event) {
-  if (!custom) return
-  event.preventDefault()
-  cancelHold()
-  held = true
-  emit('remove')
-}
-
-onBeforeUnmount(cancelHold)
+const { press, move, cancelHold, click, requestRemove } = useOptionPress(
+  () => custom, () => emit('select'), () => emit('remove'),
+)
 </script>
 
 <template>
   <button type="button" class="font-option" :aria-pressed="selected" :aria-label="font.label" :title="font.label"
     :aria-busy="progress !== undefined" :class="{ 'has-weight': font.weight }"
-    @click="select" @pointerdown="press" @pointermove="move" @pointerleave="cancelHold" @pointerup="cancelHold"
-    @pointercancel="cancelHold" @contextmenu="remove" @keydown.delete="remove">
+    @click="click" @pointerdown="press" @pointermove="move" @pointerleave="cancelHold" @pointerup="cancelHold"
+    @pointercancel="cancelHold" @contextmenu="requestRemove" @keydown.delete="requestRemove">
     <template v-if="progress !== undefined">
       <i :style="{ width: progress + '%' }" aria-hidden="true" />
       <span role="progressbar" :aria-label="font.label" :aria-valuenow="progress">下载中 {{ progress }}%</span>

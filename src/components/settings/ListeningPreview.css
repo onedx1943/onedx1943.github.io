@@ -1,0 +1,7 @@
+.listen-preview { padding-inline: 10px; border-color: var(--color-control-border); }
+.listen-preview.is-small { justify-self: end; width: 72px; min-height: 34px; gap: 5px; padding: 5px 12px; border: 0; background: var(--color-hover); font-size: 13px; font-weight: 550; }
+.listen-preview.is-small:not(:disabled):hover { background: var(--color-accent-soft); }
+@media (pointer: coarse) {
+  .listen-preview.is-small { position: relative; }
+  .listen-preview.is-small::after { position: absolute; inset: -5px 0; content: ''; }
+}
