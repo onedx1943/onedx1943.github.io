@@ -1,243 +1,174 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { ArrowUp, CheckCircle2, ChevronRight, FileText, Folder, FolderGit2, Upload, X, XCircle } from '@lucide/vue'
-import AppInput from '../common/AppInput.vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { ArrowLeftRight, ChevronLeft, ChevronRight, ChevronUp, FileText, Folder, X } from '@lucide/vue'
 import AppCheckbox from '../common/AppCheckbox.vue'
-import AppFileInput from '../common/AppFileInput.vue'
-import { DEFAULT_NOVEL_API, downloadGithubNovel, downloadGithubNovelCover, loadGithubNovelDirectory } from '../../services/githubNovels'
-import type { GithubNovelDirectory, GithubNovelEntry } from '../../services/githubNovels'
-import { decodeNovelText, parseNovelText } from '../../services/novelParser'
-import { getNovelCacheRevision, saveNovel } from '../../services/novelStorage'
+import AppInput from '../common/AppInput.vue'
+import IconButton from '../common/IconButton.vue'
+import GithubImportList from './GithubImportList.vue'
+import GithubMark from './GithubMark.vue'
+import { fileSize, useGithubNovelImport, type ImportItem } from '../../composables/useGithubNovelImport'
 import { useOffline } from '../../composables/useOffline'
+import { contentsUrl, parseContentsUrl } from '../../services/githubContents'
+import type { NovelBook } from '../../types/novel'
 
-interface ImportResult {
-  id: string
-  name: string
-  ok: boolean
-  message: string
-}
-
-const emit = defineEmits<{ imported: [id: string]; busy: [value: boolean] }>()
+const emit = defineEmits<{ imported: [book: NovelBook]; busy: [value: boolean]; close: [] }>()
+const { directory, address, loading, loadError, load, selection, select, queue, importing, run } =
+  useGithubNovelImport(book => emit('imported', book))
 const offline = useOffline()
-const mode = ref<'local' | 'github'>('local')
-const busy = ref(false)
-const activity = ref('')
-const error = ref('')
-const localFile = ref<File | null>(null)
-const sourceInput = ref(DEFAULT_NOVEL_API)
-const directory = ref<GithubNovelDirectory | null>(null)
+const pane = ref<'directory' | 'source' | 'review' | 'progress'>('directory')
+const heading = ref<HTMLElement>()
+const changeButton = ref<HTMLButtonElement>()
+const selectedButton = ref<HTMLButtonElement>()
 const filter = ref('')
-const selectedFiles = ref<(GithubNovelEntry & { directoryLabel: string })[]>([])
-const results = ref<ImportResult[]>([])
-let controller: AbortController | null = null
-let active = true
-
-const visibleEntries = computed(() => directory.value?.entries.filter((entry) => entry.name.toLocaleLowerCase().includes(filter.value.trim().toLocaleLowerCase())) ?? [])
-const selected = computed(() => new Set(selectedFiles.value.map((file) => file.apiUrl)))
-
-watch(busy, (value) => emit('busy', value), { flush: 'sync' })
-onBeforeUnmount(() => {
-  active = false
-  controller?.abort()
-  emit('busy', false)
+const selected = computed(() => new Set(selection.value.map(file => file.apiUrl)))
+const entries = computed(() => {
+  const query = filter.value.trim().toLocaleLowerCase()
+  return directory.value?.entries.filter(item => item.name.toLocaleLowerCase().includes(query)) ?? []
+})
+const path = computed(() => {
+  if (!directory.value) return []
+  const location = parseContentsUrl(directory.value.apiUrl)
+  const root = location.owner + '/' + location.repo + (location.ref ? '（' + location.ref + '）' : '')
+  return [root, ...location.path].map((label, i) => ({
+    label, url: contentsUrl({ ...location, path: location.path.slice(0, i) }),
+  }))
+})
+const title = computed(() => {
+  if (pane.value === 'source') return '更换仓库'
+  if (pane.value === 'review') return `已选书籍（${selection.value.length}）`
+  return '从 GitHub 导入'
 })
 
-function errorMessage(value: unknown): string {
-  return value instanceof Error ? value.message : '导入失败，请重试。'
+function show(next: typeof pane.value, focusVisible?: boolean) {
+  const previous = pane.value
+  pane.value = next
+  void nextTick(() => {
+    let target = heading.value
+    if (next === 'directory' && previous === 'source') target = changeButton.value
+    if (next === 'directory' && previous === 'review' && selection.value.length) target = selectedButton.value
+    const options = { preventScroll: true, focusVisible }
+    target?.focus(options)
+  })
 }
 
-function switchMode(value: 'local' | 'github') {
-  if (busy.value) return
-  mode.value = value
-  error.value = ''
-  results.value = []
-}
-
-function selectFile(entry: GithubNovelEntry, checked: boolean) {
-  if (busy.value || checked === selected.value.has(entry.apiUrl)) return
-  selectedFiles.value = checked
-    ? [...selectedFiles.value, { ...entry, directoryLabel: directory.value!.label }]
-    : selectedFiles.value.filter((file) => file.apiUrl !== entry.apiUrl)
-}
-
-function chooseFile(event: Event) {
-  const input = event.target as HTMLInputElement
-  chooseLocalFiles(input.files)
-  input.value = ''
-}
-
-function chooseLocalFiles(files: FileList | null) {
-  if (busy.value) return
-  localFile.value = null
-  error.value = ''
-  results.value = []
-  if (files && files.length > 1) {
-    error.value = '一次只能选择一个 TXT 文件，请重新选择。'
-    return
+function back(event?: Event) {
+  if (loading.value) return
+  if (directory.value) {
+    address.value = directory.value.apiUrl
+    loadError.value = ''
   }
-  const file = files?.[0]
-  if (file && !/\.txt$/i.test(file.name)) {
-    error.value = '请选择 TXT 文件。'
-    return
-  }
-  localFile.value = file ?? null
+  // WebKit 轻触进入子面板后，用 Esc 返回时仍可能沿用触摸的焦点样式。
+  show('directory', event instanceof KeyboardEvent ? true : undefined)
 }
 
-async function importLocal() {
-  const file = localFile.value
-  if (!file || busy.value) return
-  error.value = ''
-  results.value = []
-  if (!/\.txt$/i.test(file.name)) {
-    error.value = '请选择 TXT 文件。'
-    return
+function escape(event: KeyboardEvent) {
+  if (pane.value !== 'source' && pane.value !== 'review') return
+  event.preventDefault()
+  back(event)
+}
+
+async function browse(url: string) {
+  heading.value?.focus({ preventScroll: true })
+  if (await load(url)) {
+    filter.value = ''
+    if (pane.value === 'source') pane.value = 'directory'
   }
-  busy.value = true
-  activity.value = `正在导入 ${file.name}…`
+}
+
+function remove(file: ImportItem) {
+  select(file, false)
+  if (!selection.value.length) back()
+}
+
+async function start() {
+  show('progress')
+  emit('busy', true)
   try {
-    const buffer = await file.arrayBuffer()
-    if (!active) return
-    const chapters = parseNovelText(decodeNovelText(buffer))
-    await saveNovel(file.name, { kind: 'local' }, chapters)
-    if (!active) return
-    results.value = [{ id: file.name, name: file.name, ok: true, message: `已导入，共 ${chapters.length} 章。` }]
-    emit('imported', file.name)
-    localFile.value = null
-  } catch (value) {
-    if (active) results.value = [{ id: file.name, name: file.name, ok: false, message: errorMessage(value) }]
+    await run()
   } finally {
-    busy.value = false
-    activity.value = ''
+    emit('busy', false)
   }
 }
 
-async function loadDirectory(apiUrl: string) {
-  if (busy.value) return
-  filter.value = ''
-  results.value = []
-  error.value = ''
-  directory.value = null
-  busy.value = true
-  activity.value = '正在加载 GitHub 目录…'
-  controller = new AbortController()
-  try {
-    const loaded = await loadGithubNovelDirectory(apiUrl, controller.signal)
-    if (!active) return
-    directory.value = loaded
-    sourceInput.value = loaded.apiUrl
-  } catch (value) {
-    if (active) error.value = errorMessage(value)
-  } finally {
-    controller = null
-    busy.value = false
-    activity.value = ''
-  }
-}
-
-async function importGithub() {
-  if (busy.value || !selectedFiles.value.length) return
-  const revision = getNovelCacheRevision()
-  const files = [...selectedFiles.value]
-  error.value = ''
-  results.value = []
-  busy.value = true
-  controller = new AbortController()
-  try {
-    for (const [index, file] of files.entries()) {
-      if (!active) break
-      activity.value = `正在导入 ${index + 1}/${files.length}：${file.name}`
-      try {
-        if (file.size > 100 * 1024 * 1024) throw new Error('GitHub Contents API 不支持超过 100 MB 的文件。')
-        const buffer = await downloadGithubNovel(file.apiUrl, controller.signal)
-        if (!active) break
-        const chapters = parseNovelText(decodeNovelText(buffer))
-        const coverUrl = await downloadGithubNovelCover(file.apiUrl, controller.signal)
-        if (!active) break
-        await saveNovel(file.name, { kind: 'github', apiUrl: file.apiUrl }, chapters, coverUrl, revision)
-        if (!active) break
-        results.value.push({ id: file.apiUrl, name: file.name, ok: true, message: `已导入，共 ${chapters.length} 章。` })
-        selectedFiles.value = selectedFiles.value.filter((entry) => entry.apiUrl !== file.apiUrl)
-        emit('imported', file.name)
-      } catch (value) {
-        if (!active) break
-        results.value.push({ id: file.apiUrl, name: file.name, ok: false, message: errorMessage(value) })
-      }
-    }
-  } finally {
-    controller = null
-    busy.value = false
-    activity.value = ''
-  }
-}
-
-function fileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+onMounted(() => { void load(address.value) })
 </script>
 
 <template>
-  <div class="novel-import" :aria-busy="busy">
-    <div class="import-modes" aria-label="导入方式">
-      <button type="button" :class="{ selected: mode === 'local' }" :aria-pressed="mode === 'local'" :disabled="busy" @click="switchMode('local')">
-        <Upload :size="17" aria-hidden="true" />本地 TXT
-      </button>
-      <button type="button" :class="{ selected: mode === 'github' }" :aria-pressed="mode === 'github'" :disabled="busy" @click="switchMode('github')">
-        <FolderGit2 :size="17" aria-hidden="true" />GitHub 仓库
-      </button>
-    </div>
+  <section class="novel-import" :class="pane" @keydown.esc="escape">
+    <header class="import-head">
+      <GithubMark v-if="pane !== 'review'" />
+      <h2 ref="heading" tabindex="-1" autofocus>{{ title }}</h2>
+      <IconButton v-if="!importing" plain label="关闭弹窗" @click="emit('close')"><X :size="18" aria-hidden="true" /></IconButton>
+    </header>
 
-    <p class="import-note">仅支持 UTF-8 编码的 TXT。导入完整文件名相同的书籍会覆盖正文，原有进度、书签和听读记录将被清除。未识别到章节的文件不会导入。</p>
-
-    <form v-if="mode === 'local'" class="local-import-form" @submit.prevent="importLocal">
-      <AppFileInput id="novel-local-file" label="选择小说文件" accept=".txt,text/plain" dropzone :disabled="busy" :invalid="!!error" @change="chooseFile" @files-dropped="chooseLocalFiles"><span class="local-drop-description">点击选择，或把 TXT 拖到这里</span><small class="local-drop-hint">UTF-8 · .txt</small></AppFileInput>
-      <div v-if="localFile" class="selected-local-file"><FileText :size="18" aria-hidden="true" /><div><strong>{{ localFile.name }}</strong><small>{{ fileSize(localFile.size) }}</small></div><button class="button selected-local-remove" type="button" :disabled="busy" :aria-label="`取消选择 ${localFile.name}`" @click="localFile = null"><X :size="16" aria-hidden="true" /></button></div>
-      <button type="submit" class="button button-primary" :disabled="busy || !localFile"><Upload :size="16" aria-hidden="true" />导入书架</button>
-    </form>
-
-    <div v-else>
-      <p v-if="offline" class="import-note" role="status">当前处于离线状态。请联网后加载 GitHub 目录或下载书籍，也可以切换到本地 TXT 导入。</p>
-      <form @submit.prevent="loadDirectory(sourceInput)">
-        <label class="field-label" for="novel-github-source">公开仓库目录地址</label>
-        <div class="source-input-row">
-          <AppInput id="novel-github-source" v-model="sourceInput" type="url" :disabled="busy" autocomplete="off" :spellcheck="false" aria-describedby="novel-source-help" required />
-          <button type="submit" class="button" :disabled="busy">加载目录</button>
-        </div>
-        <p id="novel-source-help" class="import-help">使用 GitHub Contents API 地址，可加 ?ref=分支名。Token 从设置读取；切换目录后保留已选 TXT，可一次导入。</p>
-      </form>
-
-      <div v-if="directory" class="github-directory">
-        <div class="directory-heading">
-          <button type="button" class="button parent-directory" :disabled="busy || !directory.parentUrl" @click="directory.parentUrl && loadDirectory(directory.parentUrl)"><ArrowUp :size="16" aria-hidden="true" />上级目录</button>
-          <span class="directory-path">{{ directory.label }}</span>
-        </div>
-        <label class="field-label" for="novel-file-filter">筛选当前目录</label>
-        <AppInput id="novel-file-filter" v-model="filter" placeholder="输入文件或目录名称" :disabled="busy" type="search" />
-        <p v-if="directory.mayBeTruncated" class="import-help">GitHub 每个目录最多返回 1,000 项，当前列表可能不完整。</p>
-        <ul v-if="visibleEntries.length" class="github-file-list" aria-label="目录和 TXT 文件">
-          <li v-for="entry in visibleEntries" :key="entry.apiUrl">
-            <button v-if="entry.kind === 'directory'" type="button" class="github-directory-button" :disabled="busy" @click="loadDirectory(entry.apiUrl)"><Folder :size="18" aria-hidden="true" /><span>{{ entry.name }}</span><ChevronRight :size="16" aria-hidden="true" /></button>
-            <AppCheckbox v-else class="github-file-option" :class="{ 'github-file-disabled': busy }" :model-value="selected.has(entry.apiUrl)" :disabled="busy" @update:model-value="selectFile(entry, $event)"><span class="github-file-copy"><FileText :size="17" aria-hidden="true" /><span>{{ entry.name }}</span><small>{{ fileSize(entry.size) }}</small></span></AppCheckbox>
+    <template v-if="pane === 'directory'">
+      <div class="directory-path">
+        <nav aria-label="仓库目录">
+          <template v-for="(part, i) in path" :key="part.url">
+            <ChevronRight v-if="i" :size="15" aria-hidden="true" />
+            <button v-if="i < path.length - 1" class="quiet" :disabled="loading" @click="browse(part.url)">{{ part.label }}</button>
+            <strong v-else>{{ part.label }}</strong>
+          </template>
+        </nav>
+        <button ref="changeButton" class="quiet change-source" :disabled="loading" @click="show('source')">
+          <ArrowLeftRight :size="15" aria-hidden="true" />更换
+        </button>
+      </div>
+      <p v-if="offline" class="note" role="status">当前离线，请联网后加载目录或下载书籍。</p>
+      <p v-if="loading" class="empty" role="status">正在加载 GitHub 目录…</p>
+      <div v-else-if="loadError" class="load-error">
+        <p role="alert">{{ loadError }}</p>
+        <button v-if="directory" class="button" @click="back">返回目录</button>
+        <button class="button" @click="browse(address)">重试</button>
+      </div>
+      <template v-else-if="directory">
+        <AppInput v-model="filter" type="search" class="filter" aria-label="搜索当前目录" placeholder="搜索当前目录" />
+        <p v-if="directory.mayBeTruncated" class="note">当前目录最多显示 1,000 项，列表可能不完整。</p>
+        <ul v-if="entries.length" class="entries" aria-label="目录和 TXT 文件">
+          <li v-for="entry in entries" :key="entry.apiUrl">
+            <button v-if="entry.kind === 'directory'" class="folder quiet" @click="browse(entry.apiUrl)">
+              <Folder :size="22" :stroke-width="1.55" aria-hidden="true" /><span>{{ entry.name }}</span>
+              <ChevronRight :size="18" aria-hidden="true" />
+            </button>
+            <AppCheckbox v-else class="file" :model-value="selected.has(entry.apiUrl)" @update:model-value="select(entry, $event)">
+              <FileText :size="22" :stroke-width="1.55" aria-hidden="true" />
+              <span>{{ entry.name }}</span><small>{{ fileSize(entry.size) }}</small>
+            </AppCheckbox>
           </li>
         </ul>
-        <p v-else class="empty-directory">{{ filter ? '没有匹配的目录或 TXT 文件。' : '当前目录没有可浏览的子目录或 TXT 文件。' }}</p>
-      </div>
-      <ul v-if="selectedFiles.length" class="github-selected-files" aria-label="已选小说">
-        <li v-for="file in selectedFiles" :key="file.apiUrl">
-          <div><strong>{{ file.name }}</strong><small>{{ file.directoryLabel }}</small></div>
-          <button type="button" class="button" :disabled="busy" :aria-label="`取消选择 ${file.name}（${file.directoryLabel}）`" @click="selectFile(file, false)"><X :size="16" aria-hidden="true" /></button>
-        </li>
-      </ul>
-      <div v-if="directory || selectedFiles.length" class="github-import-actions"><span>已选 {{ selectedFiles.length }} 本</span><button type="button" class="button button-primary" :disabled="busy || !selectedFiles.length" @click="importGithub"><Upload :size="16" aria-hidden="true" />导入所选</button></div>
-    </div>
+        <p v-else class="empty" role="status">{{ filter ? '没有匹配的目录或 TXT 文件。' : '当前目录没有子目录或 TXT 文件。' }}</p>
+      </template>
+    </template>
 
-    <p v-if="activity" class="import-activity" role="status">{{ activity }}</p>
-    <p v-if="error" class="import-error" role="alert">{{ error }}</p>
-    <ul v-if="results.length" class="import-results" aria-label="导入结果" aria-live="polite">
-      <li v-for="result in results" :key="result.id" :class="{ 'import-result-error': !result.ok }"><CheckCircle2 v-if="result.ok" :size="18" aria-hidden="true" /><XCircle v-else :size="18" aria-hidden="true" /><div><strong>{{ result.name }}</strong><p>{{ result.message }}</p></div></li>
-    </ul>
-  </div>
+    <form v-else-if="pane === 'source'" id="github-novel-source" @submit.prevent="browse(address)">
+      <label class="field-label" for="novel-api">公开仓库目录地址</label>
+      <textarea id="novel-api" v-model.trim="address" rows="2" required autocomplete="off" autocapitalize="none"
+        :spellcheck="false" :disabled="loading" aria-describedby="source-help" @keydown.enter.prevent="browse(address)"></textarea>
+      <p id="source-help" class="note">请输入 GitHub Contents API 地址。如需指定分支，请在地址后加上 ?ref=分支名。</p>
+      <p v-if="loadError" class="source-error" role="alert">{{ loadError }}</p>
+    </form>
+
+    <GithubImportList v-else :key="pane" :review="pane === 'review'" :files="pane === 'review' ? selection : queue" @remove="remove" />
+
+    <footer v-if="pane === 'source'">
+      <button class="quiet" :disabled="loading" @click="back"><ChevronLeft :size="17" aria-hidden="true" />返回目录</button>
+      <button class="button button-primary" type="submit" form="github-novel-source" :disabled="loading">{{ loading ? '加载中…' : '加载目录' }}</button>
+    </footer>
+    <footer v-else-if="pane === 'progress' && !importing">
+      <button class="quiet" @click="back"><ChevronLeft :size="17" aria-hidden="true" />返回目录</button>
+      <button v-if="selection.length" class="button button-primary" @click="show('review')">核对已选书籍</button>
+      <button v-else class="button button-primary" @click="emit('close')">完成</button>
+    </footer>
+    <footer v-else-if="pane === 'review' || (pane === 'directory' && (directory || selection.length))">
+      <button v-if="pane === 'review'" class="quiet" @click="back"><ChevronLeft :size="17" aria-hidden="true" />返回目录</button>
+      <button v-else ref="selectedButton" class="quiet" :disabled="!selection.length || loading" @click="show('review')">
+        已选 <b>{{ selection.length }}</b> 本 <ChevronUp :size="16" aria-hidden="true" />
+      </button>
+      <button class="button button-primary" :disabled="!selection.length || loading" @click="start">
+        {{ pane === 'review' && selection.every(file => file.error) ? '重新导入' : '加入书架' }}
+      </button>
+    </footer>
+  </section>
 </template>
 
 <style scoped src="./NovelImport.css"></style>

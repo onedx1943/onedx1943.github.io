@@ -52,12 +52,35 @@ export async function loadGithubNovelDirectory(input: string, signal: AbortSigna
   }
 }
 
-export async function downloadGithubNovel(apiUrl: string, signal: AbortSignal): Promise<ArrayBuffer> {
+export async function downloadGithubNovel(apiUrl: string, signal: AbortSignal, onProgress?: (receivedBytes: number) => void): Promise<ArrayBuffer> {
   const location = parseContentsUrl(apiUrl)
   if (!/\.txt$/i.test(location.path.at(-1) ?? '')) throw new Error('仅支持导入 TXT 文件。')
   await requirePublicRepository(location, signal)
   // 原始正文仍通过 GitHub API 获取，不把 Token 交给 download_url 或重定向目标。
-  return githubRequest(contentsUrl(location), 'application/vnd.github.raw+json', signal, (response) => response.arrayBuffer())
+  return githubRequest(contentsUrl(location), 'application/vnd.github.raw+json', signal, async (response) => {
+    if (!onProgress || !response.body) {
+      const buffer = await response.arrayBuffer()
+      onProgress?.(buffer.byteLength)
+      return buffer
+    }
+    const reader = response.body.getReader()
+    const chunks: Uint8Array[] = []
+    let received = 0
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      received += value.byteLength
+      onProgress(received)
+    }
+    const bytes = new Uint8Array(received)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    return bytes.buffer
+  })
 }
 
 export async function downloadGithubNovelCover(apiUrl: string, signal: AbortSignal): Promise<string | undefined> {

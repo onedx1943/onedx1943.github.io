@@ -1,0 +1,13 @@
+.import-toast:popover-open { display: flex; gap: 10px; padding: 14px 18px; text-align: left; }
+.import-toast svg { flex: none; margin-top: 2px; }
+.import-toast strong { display: block; font-size: 15px; }
+.import-toast span { display: block; margin-top: 2px; font-size: 13px; }
+.github-import.app-dialog {
+  width: min(520px, 100% - 32px);
+  padding: 0;
+  border: 0;
+  background: var(--color-surface);
+}
+.github-import.app-dialog::backdrop {
+  background: rgb(var(--color-shadow-rgb) / 36%);
+}

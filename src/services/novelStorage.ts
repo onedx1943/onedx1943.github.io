@@ -134,6 +134,19 @@ export function getNovel(id: string): Promise<StoredNovel | undefined> {
   })
 }
 
+export class DuplicateNovelError extends Error {
+  constructor(fileName: string) {
+    super(`书架中已有「${fileName}」，已跳过。`)
+  }
+}
+
+export function checkNovelName(fileName: string): Promise<void> {
+  return transact(['books'], 'readonly', (transaction, setResult, fail) => {
+    const request = transaction.objectStore('books').getKey(fileName)
+    request.onsuccess = () => request.result === undefined ? setResult() : fail(new DuplicateNovelError(fileName))
+  })
+}
+
 export function saveNovel(
   fileName: string,
   source: NovelSource,
@@ -155,17 +168,20 @@ export function saveNovel(
     chapterCount: chapters.length,
     chapterTitle: chapters[0].title,
   }
-  return transact(['books', 'contents', 'bookmarks', 'activity'], 'readwrite', (transaction, setResult, fail) => {
+  return transact(['books', 'contents'], 'readwrite', (transaction, setResult, fail) => {
     if (source.kind === 'github' && revision !== cacheRevision) {
       fail(new Error('小说缓存已清理，本次导入已取消，请重新导入。'))
       return
     }
-    // 摘要与正文一起提交，同名覆盖失败时仍保留原书及其进度。
-    transaction.objectStore('books').put(book)
-    transaction.objectStore('contents').put({ id: fileName, chapters } satisfies NovelContentRecord)
-    transaction.objectStore('bookmarks').delete(fileName)
-    transaction.objectStore('activity').delete(fileName)
-    setResult(book)
+    // 下载期间其他窗口也可能导入同名书，写入时仍禁止覆盖。
+    const request = transaction.objectStore('books').add(book)
+    request.onerror = () => {
+      if (request.error?.name === 'ConstraintError') fail(new DuplicateNovelError(fileName))
+    }
+    request.onsuccess = () => {
+      transaction.objectStore('contents').put({ id: fileName, chapters } satisfies NovelContentRecord)
+      setResult(book)
+    }
   })
 }
 

@@ -22,7 +22,7 @@ defineExpose({ show, hide })
 </script>
 
 <template>
-  <div ref="toast" class="app-toast" popover="manual" role="status">{{ message }}</div>
+  <div ref="toast" class="app-toast" popover="manual" role="status"><slot :message="message">{{ message }}</slot></div>
 </template>
 
 <style scoped src="./AppToast.css"></style>

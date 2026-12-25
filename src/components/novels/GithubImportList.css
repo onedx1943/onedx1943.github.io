@@ -1,0 +1,29 @@
+.import-list { list-style: none; padding: 0; margin: 18px 0 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.import-list li { position: relative; isolation: isolate; overflow: hidden; padding: 12px 14px; background: var(--color-hover); border-radius: var(--radius-control); }
+.import-list li + li { margin-top: 11px; }
+.fill { position: absolute; inset: 0 auto 0 0; z-index: -1; background: var(--color-accent-soft); }
+.downloading .fill, .importing .fill { background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
+.failed .fill { background: color-mix(in srgb, var(--color-danger) 9%, var(--color-surface)); }
+.file-row, .status { display: flex; align-items: center; }
+.file-row { min-height: 49px; gap: 11px; }
+.file-row > svg { flex: none; color: var(--color-muted); }
+.file-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.file-copy strong { font-size: 15px; font-weight: 500; }
+.file-copy small { display: block; font-size: 12px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.status { gap: 5px; flex: none; font-size: 13px; }
+.status b { color: var(--color-accent); font: 600 18px/1.3 var(--font-body); font-variant-numeric: tabular-nums; }
+.success { border-radius: 50%; padding: 2px; background: var(--color-text); color: var(--color-on-accent); }
+.waiting, .skipped { color: var(--color-muted); }
+.failed .status { color: var(--color-danger); }
+.review { margin-top: 6px; }
+.review li { padding: 13px 0; background: transparent; border-radius: 0; }
+.review li + li { margin: 0; border-top: 1px solid var(--color-border); }
+.review .file-row { gap: 9px; }
+.review .icon-button { margin: 0 -8px; color: var(--color-muted); }
+.review .icon-button:focus-visible { outline-offset: -5px; }
+.review p { margin: 6px 0 0 31px; font-size: 13px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .fill { transition: width 120ms linear; }
+  .loader { animation: import-spin 1s linear infinite; }
+}
+@keyframes import-spin { to { transform: rotate(360deg); } }
