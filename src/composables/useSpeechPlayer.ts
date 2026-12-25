@@ -376,7 +376,9 @@ function start(novel: StoredNovel, offset = novel.book.offset ?? -1, exact = fal
   if (book.value?.id === novel.book.id && book.value.importedAt === novel.book.importedAt) cancelCurrent()
   else clear()
   error.value = ''
-  book.value = { ...toRaw(novel.book) }
+  // 从新位置起听时，首句合成期间沿用指定位置，避免页面跟随旧朗读光标。
+  range.value = null
+  book.value = { ...toRaw(novel.book), offset }
   chapters = toRaw(novel.chapters)
   prepareChapter(offset, exact || (!!novel.book.listening && offset === novel.book.offset))
   state.value = 'playing'

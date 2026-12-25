@@ -62,8 +62,9 @@ export function useReaderScroll(
     }
     if (root) resize.observe(root)
   }, { flush: 'post' })
-  watch([index, offset, tracking], ([chapter, start, playing], [previous, , wasPlaying]) => {
-    const local = reported === start && chapter === previous
+  watch([index, offset, tracking], ([chapter, start, playing], [previous, previousStart, wasPlaying]) => {
+    // 从当前位置恢复跟随时，保留首行在屏幕上的位置。
+    const local = chapter === previous && (reported === start || (playing && start === previousStart))
     reported = undefined
     if (!local) align(playing && wasPlaying && previous === chapter)
   }, { flush: 'post' })
