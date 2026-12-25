@@ -8,7 +8,7 @@
 .checkbox-control input:checked + .checkbox-mark svg { opacity: 1; transform: none; }
 .checkbox-control input:indeterminate + .checkbox-mark::after { position: absolute; content: ''; width: 9px; height: 2px; border-radius: 2px; background: currentColor; }
 .checkbox-control input:focus-visible { outline: none; outline-offset: 0; }
-.checkbox-control input:focus-visible + .checkbox-mark { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft); }
+:where(html:not([data-pointer-input])) .checkbox-control input:focus-visible + .checkbox-mark { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft); }
 .checkbox-label { flex: 1; min-width: 0; font-size: 13px; line-height: 1.6; }
 .app-checkbox.is-invalid .checkbox-mark, .checkbox-control input[aria-invalid='true'] + .checkbox-mark, .checkbox-control input:user-invalid + .checkbox-mark { border-color: var(--color-danger); }
 .app-checkbox.is-disabled { color: var(--color-muted); cursor: not-allowed; opacity: .65; }

@@ -19,14 +19,12 @@ const toastTitle = ref('')
 const github = ref(false)
 const busy = ref(false)
 let origin: HTMLButtonElement | undefined
-let pointer = false
 let active = true
 onBeforeUnmount(() => { active = false })
 
 function open(event: MouseEvent) {
   if (busy.value) return
   const button = event.currentTarget as HTMLButtonElement
-  pointer = event.detail > 0
   toast.value?.hide()
   button.focus({ preventScroll: true })
   origin = trigger.value = button
@@ -39,11 +37,6 @@ function restoreFocus() {
   if (!button) return
   if (document.activeElement === document.body || document.activeElement === picker.value) {
     button.focus({ preventScroll: true })
-  }
-  // WebKit 轻触关闭原生弹窗后也可能匹配 :focus-visible，仅抑制本次回焦的轮廓。
-  if (pointer && button.matches(':focus-visible') && !button.hasAttribute('data-pointer-return')) {
-    button.setAttribute('data-pointer-return', '')
-    button.addEventListener('blur', () => button.removeAttribute('data-pointer-return'), { once: true })
   }
 }
 
@@ -91,15 +84,13 @@ async function importLocal(file: File, count = 1) {
 
 <template>
   <NovelImportMenu ref="menu" @close="closeMenu" @github="github = true"
-    @pointerdown.capture="pointer = true" @keydown.capture="pointer = false"
     @local="picker?.click()" @drop="importLocal($event[0], $event.length)" />
   <input ref="picker" hidden type="file" accept=".txt,text/plain" @change="chooseFile" @cancel="restoreFocus" />
   <AppToast ref="toast" v-slot="{ message }" class="import-toast" role="alert">
     <CircleAlert :size="20" aria-hidden="true" />
     <div><strong>{{ toastTitle }}</strong><span>{{ message }}</span></div>
   </AppToast>
-  <AppDialog class="github-import" :open="github" title="从 GitHub 导入" hide-header :busy="busy" @close="closeGithub"
-    @pointerdown.capture="pointer = true" @keydown.capture="pointer = false">
+  <AppDialog class="github-import" :open="github" title="从 GitHub 导入" hide-header :busy="busy" @close="closeGithub">
     <NovelImport v-if="github" @close="closeGithub" @busy="busy = $event" @imported="emit('imported', $event)" />
   </AppDialog>
 </template>

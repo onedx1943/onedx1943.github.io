@@ -4,7 +4,7 @@ import { useLink } from 'vue-router'
 import { canAnimateBook, openBook } from '../../services/bookOpening'
 
 const props = defineProps<{ bookId: string; removable?: boolean }>()
-const emit = defineEmits<{ hold: [] }>()
+const emit = defineEmits<{ hold: [link: HTMLAnchorElement] }>()
 const { href, navigate } = useLink({
   to: computed(() => ({ name: 'novel-reader', params: { bookId: props.bookId } })),
 })
@@ -22,10 +22,11 @@ function press(event: PointerEvent) {
   cancelHold()
   held = false
   if (!props.removable || !event.isPrimary || event.button !== 0) return
+  const link = event.currentTarget as HTMLAnchorElement
   origin = { x: event.clientX, y: event.clientY }
   timer = window.setTimeout(() => {
     held = true
-    emit('hold')
+    emit('hold', link)
   }, 500)
 }
 
@@ -37,6 +38,12 @@ function context(event: MouseEvent) {
   // 部分触屏浏览器会将长按当作右键，保留桌面鼠标本身的右键菜单。
   if (props.removable && (held || timer !== undefined || event.button !== 2)) event.preventDefault()
 }
+
+function endTouch(event: TouchEvent) {
+  // 弹窗在松手前打开，触屏合成的点击可能直接落在“移除”上。
+  if (held) event.preventDefault()
+}
+
 onBeforeUnmount(cancelHold)
 
 function open(event: MouseEvent) {
@@ -59,7 +66,8 @@ function open(event: MouseEvent) {
 
 <template>
   <a :href="href" :class="{ 'book-link-hold': removable }" @click="open" @contextmenu="context"
-    @pointerdown="press" @pointermove="move" @pointerup="cancelHold" @pointercancel="cancelHold" @pointerleave="cancelHold"><slot /></a>
+    @pointerdown="press" @pointermove="move" @pointerup="cancelHold" @pointercancel="cancelHold" @pointerleave="cancelHold"
+    @touchend="endTouch"><slot /></a>
 </template>
 
 <style src="./BookLink.css"></style>

@@ -2,7 +2,7 @@
 .app-slider-track { position: relative; flex: 1; height: var(--slider-track-height, 4px); overflow: hidden; border-radius: 4px; background: var(--color-border); }
 .app-slider-range { position: absolute; height: 100%; background: var(--slider-color, var(--color-accent)); }
 .app-slider-thumb { display: block; width: var(--slider-thumb-size, 12px); height: var(--slider-thumb-size, 12px); border-radius: 50%; background: var(--slider-color, var(--color-accent)); }
-.app-slider-thumb:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-accent-soft); }
+:where(html:not([data-pointer-input])) .app-slider-thumb:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-accent-soft); }
 .app-slider[data-disabled] { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   .app-slider:not(.is-reading *) .app-slider-thumb { transition: transform .18s cubic-bezier(.22,.82,.36,1.25), box-shadow .18s; }

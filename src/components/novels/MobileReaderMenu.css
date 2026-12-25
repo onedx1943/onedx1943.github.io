@@ -1,6 +1,8 @@
 .mobile-reader-menu { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-width: none; max-height: 100%; border: 0; color: var(--color-text); background: transparent; font: 14px/1.5 var(--font-body); overscroll-behavior: contain; overflow: hidden; }
 .mobile-reader-menu[open] { display: flex; flex-direction: column; }
-.mobile-reader-menu::backdrop { background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+.mobile-reader-menu:not(:modal) { z-index: 9; pointer-events: none; }
+.mobile-reader-menu:not(:modal), .mobile-reader-menu::backdrop { background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+.reader-menu-heading, .reader-sheet { pointer-events: auto; }
 .mobile-reader-menu button, .reader-menu-back { display: flex; justify-content: center; align-items: center; flex-shrink: 0; min-height: 44px; min-width: 44px; padding: 0; color: inherit; }
 .mobile-reader-menu button:not(.icon-button) { border: 0; background: transparent; }
 .mobile-reader-menu button:disabled { opacity: .38; }

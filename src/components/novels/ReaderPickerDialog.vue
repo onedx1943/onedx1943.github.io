@@ -5,6 +5,8 @@ defineProps<{ label: string; maskLabel?: string }>()
 const emit = defineEmits<{ open: []; close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const visible = ref(true)
+// 子弹窗在长按中打开时，松手产生的 click 可能以外层 dialog 为目标。
+const pressedBackdrop = ref(false)
 
 function close() {
   visible.value = false
@@ -23,7 +25,9 @@ onBeforeUnmount(() => dialog.value?.close())
 <template>
   <Transition name="reader-picker" appear @after-leave="emit('close')">
     <dialog v-show="visible" ref="dialog" class="reader-picker" :aria-label="label" :inert="!visible"
-      @cancel.stop.prevent="close" @keydown.stop @click.stop.self="!maskLabel && close()" @pointerdown.stop @pointerup.stop>
+      @cancel.stop.prevent="close" @keydown.stop @pointerup.stop
+      @pointerdown.stop="pressedBackdrop = $event.target === $event.currentTarget"
+      @click.stop.self="pressedBackdrop && !maskLabel && close()">
       <button v-if="maskLabel" class="picker-mask" type="button" :aria-label="maskLabel" tabindex="-1" @click="close" />
       <slot :close="close" />
     </dialog>

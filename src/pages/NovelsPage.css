@@ -36,7 +36,6 @@
   border-radius: inherit;
 }
 .shelf-heading .shelf-import { color: var(--color-on-accent); }
-.shelf-import[data-pointer-return]:focus, .shelf-empty button[data-pointer-return]:focus { outline: none; }
 .shelf-heading .shelf-import::before { background: var(--color-accent); }
 .shelf-heading button:hover::before { border-color: var(--color-control-border); }
 .shelf-heading button:active { scale: .94; }

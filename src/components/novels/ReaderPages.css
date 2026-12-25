@@ -8,7 +8,7 @@
 .reader-pages :deep(.chapter-start h2) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 @media (max-height: 420px) { .reader-pages :deep(.chapter-start h2) { -webkit-line-clamp: 1; } }
 .sheet + .sheet, .dragging .sheet, .settling .sheet { box-shadow: 0 0 15px rgb(var(--color-shadow-rgb) / 14%); }
-.dragging :deep(.reader-body p) { user-select: none; -webkit-user-select: none; }
+.dragging :deep(.reader-body p), .menu-open :deep(.reader-body p) { user-select: none; -webkit-user-select: none; }
 .settling:not(.curling) .sheet { transition: transform 220ms cubic-bezier(.22, .66, .3, 1); }
 .curling .sheet { box-shadow: none; pointer-events: none; }
 .curling .sheet-back { transform-origin: 0 0; }

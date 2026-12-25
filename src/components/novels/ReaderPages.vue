@@ -15,10 +15,12 @@ const props = defineProps<{
   settings: ReadingSettings
   family: string
   highlight?: TextSpan | null
+  menuOpen: boolean
 }>()
 const emit = defineEmits<{
   move: [index: number, offset: number]
   menu: []
+  closeMenu: []
   notice: [message: string]
 }>()
 
@@ -132,6 +134,7 @@ function settle(advance: boolean) {
     return
   }
   commit = advance
+  if (advance && !automatic && props.menuOpen) emit('closeMenu')
   if (animation.value === 'none') { finish(); return }
   settling.value = true
   if (animation.value === 'curl') { curl.settle(advance, finish); return }
@@ -192,7 +195,7 @@ function press(event: PointerEvent) {
   const edges = getComputedStyle(viewport.value!)
   const insideX = event.clientX >= parseFloat(edges.paddingLeft) && event.clientX <= window.innerWidth - parseFloat(edges.paddingRight)
   const insideY = event.clientY >= parseFloat(edges.paddingTop) && event.clientY <= window.innerHeight - parseFloat(edges.paddingBottom)
-  const allowTap = insideX && insideY
+  const allowTap = props.menuOpen || (insideX && insideY)
   const allowDrag = curlMode.value || (insideY && (insideX || event.pointerType === 'touch'))
   if (!event.isPrimary || !window.getSelection()?.isCollapsed || event.button !== 0 || !allowDrag) {
     cancel()
@@ -255,7 +258,8 @@ function release(event: PointerEvent) {
 // 触屏的 click 晚于 pointerup，等 click 再打开弹窗，避免同一次轻点落在遮罩上。
 function click() {
   if (tap === undefined) return
-  if (tap.x >= 1 / 3 && tap.x < 2 / 3) {
+  if (props.menuOpen) emit('closeMenu')
+  else if (tap.x >= 1 / 3 && tap.x < 2 / 3) {
     if (settling.value) finish()
     emit('menu')
   } else void turn(tap.x < 1 / 3 ? -1 : 1, tap.y)
@@ -306,7 +310,7 @@ defineExpose({ turn, current, pageLabel })
 </script>
 
 <template>
-  <div ref="viewport" class="reader-pages" :class="{ settling, dragging: adjacent && !settling, curling: !!curl.styles.value }"
+  <div ref="viewport" class="reader-pages" :class="{ settling, dragging: adjacent && !settling, curling: !!curl.styles.value, 'menu-open': menuOpen }"
     @click="click" @pointerdown="press" @pointermove="swipe" @pointerup="release" @pointercancel="cancel" @contextmenu="cancel">
     <div ref="probes" class="reader-measure" aria-hidden="true" inert>
       <ReaderText v-for="i in measuring" :key="i" :chapter="chapters[i]" :data-chapter="i" />

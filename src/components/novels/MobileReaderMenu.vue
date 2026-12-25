@@ -35,6 +35,7 @@ const emit = defineEmits<{
   remove: []
 }>()
 const dialog = ref<HTMLDialogElement | null>(null)
+const origin = document.activeElement
 const visible = ref(true)
 let openSettingsAfterClose = false
 type Pane = 'catalog' | 'progress' | 'settings' | 'listening'
@@ -68,14 +69,22 @@ function dismiss() {
   else visible.value = false
 }
 
+function close() {
+  visible.value = false
+}
+defineExpose({ dismiss, close })
+
 function openListeningSettings() {
   openSettingsAfterClose = true
   visible.value = false
 }
 
 function finishClose() {
-  // 原生弹窗退场前保持模态，关闭后才能将焦点交给听书设置。
+  // 等工具栏退场后再把焦点交给听书设置。
   dialog.value?.close()
+  if (document.activeElement === document.body && origin instanceof HTMLElement && origin.isConnected) {
+    origin.focus({ preventScroll: true })
+  }
   if (openSettingsAfterClose) emit('listeningSettings')
   else emit('close')
 }
@@ -85,19 +94,29 @@ function jump(index: number, start: number, end?: number) {
   visible.value = false
 }
 
-onMounted(() => dialog.value?.showModal())
+function showMenu() {
+  const element = dialog.value!
+  const active = document.activeElement
+  // 分页时保持正文可交互，上下滚动模式仍由模态菜单锁住背景。
+  if (element.open) element.close()
+  if (settings.value.mode === 'paged') element.show()
+  else element.showModal()
+  if (active instanceof HTMLElement && element.contains(active)) active.focus({ preventScroll: true })
+}
+onMounted(showMenu)
+watch(() => settings.value.mode, showMenu, { flush: 'post' })
 onBeforeUnmount(() => dialog.value?.close())
 </script>
 
 <template>
   <Transition name="reader-menu" appear @after-leave="finishClose">
-    <dialog v-show="visible" ref="dialog" class="mobile-reader-menu" :inert="!visible" aria-label="阅读菜单" @cancel.prevent="dismiss" @keydown.stop @click.stop @pointerdown.stop @pointerup.stop>
+    <dialog v-show="visible" ref="dialog" class="mobile-reader-menu" :inert="!visible" aria-label="阅读菜单" closedby="closerequest" @cancel.prevent="dismiss" @click.stop @pointerdown.stop @pointerup.stop>
       <header class="reader-menu-heading">
         <RouterLink class="reader-menu-back glass-surface" :to="{ name: 'novels' }" aria-label="返回书架"><ChevronLeft :size="24" aria-hidden="true" /></RouterLink>
         <h2>{{ title }}</h2>
         <ReaderBookMenu class="reader-menu-options glass-surface" :book="book" @remove="emit('remove')" />
       </header>
-      <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="visible = false" />
+      <button class="reader-menu-dismiss" type="button" aria-label="收起阅读菜单" autofocus @click="close" />
       <div class="reader-sheet glass-surface" :class="{ 'is-submenu': pane }">
         <p v-if="settingsError && pane !== 'settings'" class="menu-error" role="status">{{ settingsError }}</p>
         <div class="reader-pane" :style="{ height: paneHeight + 'px' }">

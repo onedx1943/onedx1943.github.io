@@ -1,8 +1,9 @@
 .novel-import {
+  --import-inset: 20px;
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px);
-  padding: 18px 20px 20px;
+  padding: 18px var(--import-inset) 20px;
   color: var(--color-text);
 }
 .import-head, .directory-path, .quiet, footer, nav { display: flex; align-items: center; }
@@ -39,10 +40,14 @@ nav svg, .entries svg { flex-shrink: 0; color: var(--color-faint); }
   list-style: none;
   min-height: 56px;
   max-height: 46dvh;
-  margin: 7px 0 9px;
+  margin-block: 7px 9px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0;
+}
+/* 滚动区域延伸到弹窗边缘，列表内容仍与标题对齐。 */
+.novel-import :is(.entries, .import-list, footer) {
+  margin-inline: calc(-1 * var(--import-inset));
+  padding-inline: var(--import-inset);
 }
 .entries li { position: relative; }
 .entries li + li::before { content: ''; position: absolute; inset: 0 0 auto 34px; height: 1px; background: var(--color-border); }
@@ -81,17 +86,16 @@ textarea {
 }
 textarea:focus-visible { outline-offset: -2px; }
 .note { font-size: 13px; margin-top: 10px; color: var(--color-muted); }
-footer { flex: none; justify-content: space-between; gap: 12px; padding: 16px 20px 0; margin: 0 -20px; border-top: 1px solid var(--color-border); }
+footer { flex: none; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--color-border); }
 footer b { font-size: 17px; color: var(--color-accent); }
 footer .button { min-width: min(48%, 155px); min-height: 47px; border-radius: 15px; font-size: 15px; }
 .progress footer { margin-top: 18px; padding-top: 0; border: 0; }
 @media (max-width: 360px) {
-  .novel-import { padding-inline: 14px; }
-  footer { margin-inline: -14px; padding-inline: 14px; }
+  .novel-import { --import-inset: 14px; }
   .file, .file :deep(.checkbox-label), .folder { gap: 8px; }
 }
 @media (max-height: 440px) {
-  .novel-import { padding-block: 10px; max-height: none; }
+  .novel-import { padding-block: 10px; }
   .directory-path { margin-block: 0; }
   .entries, .novel-import .import-list { max-height: 40dvh; }
   footer { padding-top: 8px; }

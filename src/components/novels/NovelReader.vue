@@ -57,6 +57,7 @@ const media = window.matchMedia('(max-width: 600px)')
 const mobile = ref(media.matches)
 const paged = computed(() => mobile.value && settings.value.mode === 'paged')
 const menuOpen = ref(false)
+const menu = ref<InstanceType<typeof MobileReaderMenu>>()
 const removing = ref<NovelBook | null>(null)
 const pages = ref<InstanceType<typeof ReaderPages> | null>(null)
 const pageLabel = computed(() => paged.value ? pages.value?.pageLabel ?? '分页中…' : `第 ${props.book.chapterIndex + 1}/${props.chapters.length} 章`)
@@ -232,10 +233,11 @@ function selectChapter(index: number, offset = -1, end?: number) {
 }
 
 function onReadingKey(event: KeyboardEvent) {
-  if (event.key === 'Escape' && catalogOpen.value && !event.defaultPrevented) {
+  if (event.key === 'Escape' && (menuOpen.value || catalogOpen.value) && !event.defaultPrevented) {
     if (document.querySelector('dialog:modal, [popover]:popover-open, [data-app-select-content]')) return
     event.preventDefault()
-    closeCatalog()
+    if (menu.value) menu.value.dismiss()
+    else closeCatalog()
     return
   }
   if (!window.getSelection()?.isCollapsed || !immersive.value || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || activePanel.value) return
@@ -303,7 +305,7 @@ onBeforeUnmount(() => {
         <span>{{ currentChapter.title }}</span>
       </button>
       <footer v-if="!paged" class="mobile-running-foot">{{ pageLabel }}</footer>
-      <MobileReaderMenu v-if="menuOpen" :book="book" :chapters="chapters" :page-label="pageLabel" :offset="bookmarkOffset" :following="following"
+      <MobileReaderMenu v-if="menuOpen" ref="menu" :book="book" :chapters="chapters" :page-label="pageLabel" :offset="bookmarkOffset" :following="following"
         :listening="listening"
         @close="menuOpen = false" @select-chapter="selectChapter" @listen="startListening()"
         @follow="follow" @listen-here="startListening(true)" @remove="removing = book"
@@ -314,7 +316,8 @@ onBeforeUnmount(() => {
       <BookCover hidden class="reader-cover" :title="bookInfo.title" :author="bookInfo.author" :book-id="book.id" :cover-url="book.coverUrl" />
     </Teleport>
     <ReaderPages v-if="paged" ref="pages" :chapters="chapters" :book="book" :offset="displayOffset" :tracking="tracking"
-      :settings="settings" :family="family" :highlight="highlight" @move="move" @menu="openMenu" @notice="notify" />
+      :settings="settings" :family="family" :highlight="highlight" :menu-open="menuOpen"
+      @move="move" @menu="openMenu" @close-menu="menu?.close()" @notice="notify" />
     <div v-else class="reader-layout">
       <article class="reader-paper" :aria-label="currentChapter.title" @click="onProseClick">
         <div class="reader-prose">

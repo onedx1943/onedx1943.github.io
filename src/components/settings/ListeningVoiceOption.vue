@@ -27,7 +27,7 @@ function activate() {
   else if (pack?.state === 'loading') emit('remove')
 }
 
-const { press, move, cancelHold, click, requestRemove } = useOptionPress(
+const { press, move, cancelHold, endTouch, click, requestRemove } = useOptionPress(
   () => !!pack && !pack.busy && (ready.value || pack.partial || pack.state === 'loading'),
   activate, () => emit('remove'),
 )
@@ -36,7 +36,7 @@ const { press, move, cancelHold, click, requestRemove } = useOptionPress(
 <template>
   <button type="button" class="voice-option" :aria-pressed="selected && ready && !disabled" :disabled="unavailable"
     @click="click" @pointerdown="press" @pointermove="move" @pointerleave="cancelHold" @pointerup="cancelHold"
-    @pointercancel="cancelHold" @contextmenu="requestRemove" @keydown.delete="requestRemove">
+    @pointercancel="cancelHold" @touchend="endTouch" @contextmenu="requestRemove" @keydown.delete="requestRemove">
     <component :is="pack ? AudioLines : Smartphone" :size="20" :stroke-width="1.75" aria-hidden="true" />
     <span class="voice-info">
       <span class="voice-label"><span>{{ label }}</span><small>{{ pack ? '内置' : '系统' }}</small></span>

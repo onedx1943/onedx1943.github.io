@@ -2,14 +2,14 @@
 .app-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-text); background: color-mix(in srgb, var(--color-surface) 68%, transparent); text-align: left; line-height: 1.5; transition: border-color 150ms, box-shadow 150ms; }
 .app-select-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-select-trigger:hover:not(:disabled) { border-color: var(--color-muted); }
-.app-select-trigger:focus-visible, .app-select-trigger[data-state='open'] { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft); }
+:where(html:not([data-pointer-input])) .app-select-trigger:focus, .app-select-trigger[data-state='open'] { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft); }
 .app-select-trigger[aria-invalid='true'] { border-color: var(--color-danger); }
 .app-select-trigger:disabled { color: var(--color-muted); background: var(--color-soft); opacity: .65; }
 .app-select-trigger[data-placeholder] { color: var(--color-muted); }
 .app-select-chevron { color: var(--color-muted); transition: transform 150ms; }
 .settings-choice .app-select-trigger { justify-content: flex-end; gap: 10px; min-height: 44px; padding: 6px 2px 6px 8px; border-color: transparent; color: var(--color-text); background: transparent; font-size: 15px; font-weight: 500; text-align: right; }
 .settings-choice .app-select-trigger:hover:not(:disabled) { border-color: transparent; color: var(--color-accent); }
-.settings-choice .app-select-trigger:focus-visible, .settings-choice .app-select-trigger[data-state='open'] { border-color: var(--color-accent); }
+:where(html:not([data-pointer-input])) .settings-choice .app-select-trigger:focus, .settings-choice .app-select-trigger[data-state='open'] { border-color: var(--color-accent); }
 .settings-choice .app-select-chevron { color: inherit; }
 .app-select-trigger[data-state='open'] .app-select-chevron { transform: rotate(180deg); }
 .app-select-content { z-index: 30; min-width: max(100px, var(--reka-select-trigger-width)); max-width: calc(100vw - 24px); max-height: min(300px, var(--reka-select-content-available-height)); overflow: hidden; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)); }

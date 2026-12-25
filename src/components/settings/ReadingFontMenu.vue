@@ -51,9 +51,16 @@ async function onImport() {
 
 async function confirmDelete() {
   if (!pending.value || deleting.value) return
+  const index = groups.value[tab.value].indexOf(pending.value)
   deleting.value = true
-  if (await remove(pending.value)) pending.value = undefined
+  const removed = await remove(pending.value)
   deleting.value = false
+  if (!removed) return
+  pending.value = undefined
+  await nextTick()
+  // 列表为空时，唯一的按钮是本机字体导入入口。
+  const buttons = list.value?.querySelectorAll('button')
+  buttons?.[Math.min(index, buttons.length - 1)]?.focus({ preventScroll: true })
 }
 </script>
 

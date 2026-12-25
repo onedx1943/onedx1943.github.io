@@ -10,7 +10,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ select: []; remove: [] }>()
 const custom = props.font.value.startsWith('custom:')
-const { press, move, cancelHold, click, requestRemove } = useOptionPress(
+const { press, move, cancelHold, endTouch, click, requestRemove } = useOptionPress(
   () => custom, () => emit('select'), () => emit('remove'),
 )
 </script>
@@ -19,7 +19,7 @@ const { press, move, cancelHold, click, requestRemove } = useOptionPress(
   <button type="button" class="font-option" :aria-pressed="selected" :aria-label="font.label" :title="font.label"
     :aria-busy="progress !== undefined" :class="{ 'has-weight': font.weight }"
     @click="click" @pointerdown="press" @pointermove="move" @pointerleave="cancelHold" @pointerup="cancelHold"
-    @pointercancel="cancelHold" @contextmenu="requestRemove" @keydown.delete="requestRemove">
+    @pointercancel="cancelHold" @touchend="endTouch" @contextmenu="requestRemove" @keydown.delete="requestRemove">
     <template v-if="progress !== undefined">
       <i :style="{ width: progress + '%' }" aria-hidden="true" />
       <span role="progressbar" :aria-label="font.label" :aria-valuenow="progress">下载中 {{ progress }}%</span>

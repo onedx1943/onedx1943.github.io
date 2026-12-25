@@ -1,4 +1,4 @@
-.import-list { list-style: none; padding: 0; margin: 18px 0 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.import-list { list-style: none; margin-block: 18px 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .import-list li { position: relative; isolation: isolate; overflow: hidden; padding: 12px 14px; background: var(--color-hover); border-radius: var(--radius-control); }
 .import-list li + li { margin-top: 11px; }
 .fill { position: absolute; inset: 0 auto 0 0; z-index: -1; background: var(--color-accent-soft); }

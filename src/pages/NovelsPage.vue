@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { Check, ListChecks, Plus } from '@lucide/vue'
 import OfflineStatus from '../components/common/OfflineStatus.vue'
 import NovelShelf from '../components/novels/NovelShelf.vue'
@@ -24,6 +24,14 @@ function imported(book: NovelBook) {
 
 async function removed() {
   removing.value = null
+  // 原生弹窗先回焦原书卡，在列表开始退场动画前把焦点交给相邻书籍。
+  await nextTick()
+  const card = document.activeElement?.closest('.novel-card')
+  if (card) {
+    const neighbor = card.nextElementSibling ?? card.previousElementSibling
+    const target = neighbor?.querySelector<HTMLElement>('.novel-open') ?? headerImport.value
+    target?.focus({ preventScroll: true })
+  }
   await refresh()
   if (!books.value.length) managing.value = false
 }
