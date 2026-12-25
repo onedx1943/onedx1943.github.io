@@ -1,6 +1,6 @@
 import workerUrl from '../workers/tinyVoice.js?url&no-inline'
 import type { ListeningSettings } from './listeningSettings'
-import { voiceRoot, voiceCache } from '../composables/useVoicePack'
+import { useVoicePack, voiceRoot, voiceCache } from '../composables/useVoicePack'
 import { createTinyAudio, sampleRate, type Pcm } from './tinyAudio'
 
 interface Playback {
@@ -40,8 +40,11 @@ export function createTinyPlayer() {
       abort = () => finish()
       thread.onerror = () => finish()
       thread.onmessage = event => finish(event.data?.error ? undefined : event.data)
+      const pack = useVoicePack(settings.voiceURI)
       thread.postMessage({
-        root: voiceRoot, cacheName: voiceCache, text, voice: settings.voiceURI === 'tinyvoca:male' ? 0 : 1,
+        root: voiceRoot, cacheName: voiceCache, text,
+        trained: pack.trained ? { root: pack.root, cacheName: pack.cacheName } : undefined,
+        voice: settings.voiceURI === 'tinyvoca:female' ? 1 : 0,
         rate: settings.rate, pitch: settings.pitch,
       })
     })

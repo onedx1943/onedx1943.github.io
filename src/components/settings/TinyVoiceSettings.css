@@ -1,5 +1,6 @@
 .tiny-voice { min-width: 0; padding: 8px 0 12px; border-bottom: 1px solid var(--color-border); color: var(--color-muted); font-size: 13px; }
 .tiny-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tiny-choices button:last-child { grid-column: 1 / -1; }
 .tiny-choices button, .tiny-action, .tiny-remove { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; min-height: 42px; border-radius: 999px; color: var(--color-text); background: transparent; border: 1px solid var(--color-control-border); font-size: 13px; white-space: nowrap; }
 .tiny-choices button[aria-pressed='true'] { color: var(--color-accent); background: var(--color-accent-soft); border-color: color-mix(in srgb, var(--color-accent) 50%, transparent); font-weight: 600; }
 .tiny-voice button:disabled { opacity: .55; }

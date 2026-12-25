@@ -6,14 +6,13 @@ import { getReadingProgress } from '../services/readerLayout'
 import { setListeningActivity } from '../services/readingActivity'
 import { chapterSpeechSegments, speechStartIndex, type SpeechSegment } from '../services/speechText'
 import { createTinyPlayer } from '../services/tinyVoice'
-import { useVoicePack } from './useVoicePack'
+import { useVoicePack, voiceSupported } from './useVoicePack'
 import type { NovelBook, NovelChapter, StoredNovel } from '../types/novel'
 
 type SpeechState = 'idle' | 'playing' | 'paused' | 'loading' | 'ended' | 'error'
 const supported = ref(false)
 const voices = shallowRef<SpeechSynthesisVoice[]>([])
 const settings = ref<ListeningSettings>({ ...DEFAULT_LISTENING_SETTINGS })
-const pack = useVoicePack()
 const tiny = createTinyPlayer()
 const useTiny = computed(() => isTinyVoice(settings.value.voiceURI))
 const preparing = ref(false)
@@ -38,8 +37,8 @@ const selectedVoice = computed(() => settings.value.voiceURI
   ? voices.value.find((voice) => voice.voiceURI === settings.value.voiceURI)
   : voices.value[0])
 const availabilityError = computed(() => {
-  if (useTiny.value) return pack.problem.value
-  if (!supported.value || !voices.value.length) return pack.supported
+  if (useTiny.value) return useVoicePack(settings.value.voiceURI).problem
+  if (!supported.value || !voices.value.length) return voiceSupported
     ? '未找到本机中文语音，可在听书设置中下载内置语音包。'
     : '未找到本机中文语音，请在系统中安装中文语音或切换浏览器。'
   if (!selectedVoice.value) return '已保存的人声当前不可用，请前往设置重新选择。'
@@ -86,7 +85,7 @@ function initialize() {
   const loaded = loadListeningSettings()
   if (loaded.ok) settings.value = loaded.value
   else settingsError.value = loaded.error
-  if (useTiny.value) void pack.prepare()
+  if (useTiny.value) void useVoicePack(settings.value.voiceURI).prepare()
   supported.value = !!window.speechSynthesis && !!window.SpeechSynthesisUtterance
   if (supported.value) {
     synthesis = window.speechSynthesis
@@ -397,7 +396,8 @@ function changeChapter(direction: -1 | 1) {
 
 function saveSettings(value: ListeningSettings) {
   if (isTinyVoice(value.voiceURI)) {
-    if (pack.problem.value) return { ok: false as const, error: pack.problem.value }
+    const problem = useVoicePack(value.voiceURI).problem
+    if (problem) return { ok: false as const, error: problem }
   } else if (value.voiceURI && !voices.value.some((voice) => voice.voiceURI === value.voiceURI)) {
     return { ok: false as const, error: '所选人声当前不可用，请重新选择后保存。' }
   }

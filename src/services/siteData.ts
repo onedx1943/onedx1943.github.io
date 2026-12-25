@@ -6,7 +6,7 @@ import { useMusicLibrary } from '../composables/useMusicLibrary'
 import { useMusicPlayer } from '../composables/useMusicPlayer'
 import { useSpeechPlayer } from '../composables/useSpeechPlayer'
 import { useReadingFonts } from '../composables/useReadingFonts'
-import { useVoicePack } from '../composables/useVoicePack'
+import { removeVoicePack } from '../composables/useVoicePack'
 import { isTinyVoice } from './listeningSettings'
 
 export async function clearDownloadedData(): Promise<void> {
@@ -15,11 +15,8 @@ export async function clearDownloadedData(): Promise<void> {
   useMusicPlayer().clearQueue()
   const speech = useSpeechPlayer()
   if (speech.book.value?.source.kind === 'github' || isTinyVoice(speech.settings.value.voiceURI)) speech.clear()
-  const pack = useVoicePack()
-  await pack.remove()
   const failures: string[] = []
-  if (pack.error.value) failures.push(pack.error.value)
-  for (const clear of [() => clearMusicCache('all'), clearNovelContents, useReadingFonts().clearDownloads, clearLegacyData]) {
+  for (const clear of [removeVoicePack, () => clearMusicCache('all'), clearNovelContents, useReadingFonts().clearDownloads, clearLegacyData]) {
     try { await clear() }
     catch (cause) { failures.push(cause instanceof Error ? cause.message : '部分下载内容清理失败。') }
   }

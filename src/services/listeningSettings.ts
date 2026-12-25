@@ -6,9 +6,11 @@ export interface ListeningSettings {
 
 export const LISTENING_SETTINGS_STORAGE_KEY = 'onedx:v1:listening-settings'
 export const SPEECH_RATE = { min: 0.5, max: 3, step: 0.1 } as const
+export const trainedVoiceURI = 'tinyvoca:芽衣'
 export const tinyVoices = [
   { value: 'tinyvoca:female', label: '普通话女声' },
   { value: 'tinyvoca:male', label: '普通话男声' },
+  { value: trainedVoiceURI, label: '芽衣' },
 ]
 export function isTinyVoice(uri: string) { return tinyVoices.some(v => v.value === uri) }
 

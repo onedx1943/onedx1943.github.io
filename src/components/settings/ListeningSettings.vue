@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId, watch } from 'vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
-import { useVoicePack } from '../../composables/useVoicePack'
+import { useVoicePack, voiceSupported } from '../../composables/useVoicePack'
 import { isTinyVoice, SPEECH_RATE, tinyVoices, type ListeningSettings } from '../../services/listeningSettings'
 import AppSegments from '../common/AppSegments.vue'
 import AppSelect from '../common/AppSelect.vue'
@@ -13,7 +13,6 @@ const props = defineProps<{ compact?: boolean }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
 const fieldId = useId()
 const { supported, voices, settings, settingsError, saveSettings, state } = useSpeechPlayer()
-const pack = useVoicePack()
 const tiny = ref(isTinyVoice(settings.value.voiceURI))
 const voicePanel = ref<InstanceType<typeof TinyVoiceSettings>>()
 // 切换人声来源时分别保留两套草稿。
@@ -24,7 +23,8 @@ function createDraft(value: ListeningSettings, builtin: boolean) {
 const systemDraft = reactive(createDraft(settings.value, false))
 const tinyDraft = reactive(createDraft(settings.value, true))
 const draft = computed(() => tiny.value ? tinyDraft : systemDraft)
-const canSave = computed(() => tiny.value ? pack.state.value === 'ready' : supported.value)
+const packState = computed(() => tiny.value && useVoicePack(tinyDraft.voiceURI).state)
+const canSave = computed(() => tiny.value ? packState.value === 'ready' : supported.value)
 const numberFields = [
   { key: 'rate', label: '语速', ...SPEECH_RATE },
   { key: 'pitch', label: '音高', min: 0, max: 2, step: 0.1 },
@@ -53,7 +53,7 @@ watch(settings, (value, previous) => {
     if (target.pitch === before.pitch) target.pitch = after.pitch
   }
 })
-watch([draft, () => tiny.value && pack.state.value], () => { feedback.value = '' }, { deep: true })
+watch([draft, packState], () => { feedback.value = '' }, { deep: true })
 
 function save() {
   if (!canSave.value) return
@@ -82,7 +82,7 @@ function save() {
     </AppSegments>
     <p v-if="!tiny && (!supported || !voices.length)" class="settings-description" role="status">
       {{ supported ? '暂未检测到本机中文语音。' : '当前浏览器不支持系统语音。' }}
-      {{ pack.supported ? '可切换至内置 TinyVoca，下载普通话语音包。' : '请检查系统语音或更换浏览器。' }}
+      {{ voiceSupported ? '可切换至内置 TinyVoca，下载普通话语音包。' : '请检查系统语音或更换浏览器。' }}
     </p>
 
     <TinyVoiceSettings v-if="tiny" ref="voicePanel" :draft="tinyDraft" @select="tinyDraft.voiceURI = $event" />
@@ -111,7 +111,7 @@ function save() {
           :max="field.max"
           :step="field.step"
           required
-          :disabled="tiny ? !pack.supported : !supported"
+          :disabled="tiny ? !voiceSupported : !supported"
           :aria-describedby="`${fieldId}-${field.key}-description`"
         />
         <span :id="`${fieldId}-${field.key}-description`" class="listening-range">范围 {{ field.min }}–{{ field.max }}</span>
