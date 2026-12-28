@@ -3,7 +3,7 @@ import { trainedVoiceURI } from '../services/listeningSettings'
 
 export const voiceRoot = '/voices/tinyvoca-v1/'
 export const voiceCache = 'onedx-tinyvoca-v1'
-const trainedVersion = '4a786a123f44'
+const trainedVersion = '1799e9f6d350'
 const trainedRoot = `/voices/tinyvoca-${trainedVersion}/`
 const trainedCachePrefix = 'onedx-tinyvoca-trained-'
 const trainedCache = trainedCachePrefix + trainedVersion
@@ -17,7 +17,7 @@ const sharedFiles = [
 const standardFiles = [['model_fp16.onnx', 14340887, 'CffKiJj+WnkR4GW2KM/FVOJUKSEMim1leY6QK30GgiA=']] as const
 const trainedFiles = [
   ['frontend.js', 2477, 'zYOpnbotRi24Ae1j7Ggp9O4f+h1pLBTjJ3TOTtwAwMc='],
-  ['model.onnx', 21417172, 'SnhqEj9EbwLYkQYD9dSeA9v2NnXsjgKpVn453jy0iLQ='],
+  ['model.onnx', 21417172, 'F5np9tNQ6YCv2L0no9pFx7x2x6JqU5f+LEoej0bCXnM='],
 ] as const
 
 export const voiceSupported = typeof Audio !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Worker !== 'undefined' &&
