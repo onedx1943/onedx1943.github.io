@@ -1,5 +1,6 @@
 import { clearMusicCache } from './musicStorage'
 import { clearNovelContents } from './novelStorage'
+import { clearPaginationCache } from './readerLayout'
 import { clearLegacyData } from './legacyStorage'
 import { useMusicDownloads } from '../composables/useMusicDownloads'
 import { useMusicLibrary } from '../composables/useMusicLibrary'
@@ -9,17 +10,34 @@ import { useReadingFonts } from '../composables/useReadingFonts'
 import { removeVoicePack } from '../composables/useVoicePack'
 import { isTinyVoice } from './listeningSettings'
 
-export async function clearDownloadedData(): Promise<void> {
-  // 先释放下载和播放中的内容，避免清理后仍在使用被移除的缓存。
-  useMusicDownloads().cancelAll()
-  useMusicPlayer().clearQueue()
-  const speech = useSpeechPlayer()
-  if (speech.book.value?.source.kind === 'github' || isTinyVoice(speech.settings.value.voiceURI)) speech.clear()
-  const failures: string[] = []
-  for (const clear of [removeVoicePack, () => clearMusicCache('all'), clearNovelContents, useReadingFonts().clearDownloads, clearLegacyData]) {
-    try { await clear() }
-    catch (cause) { failures.push(cause instanceof Error ? cause.message : '部分下载内容清理失败。') }
+const cleaners = {
+  books: clearNovelContents,
+  pagination: clearPaginationCache,
+  fonts: () => useReadingFonts().clearDownloads(),
+  voices: () => removeVoicePack(),
+  audio: () => clearMusicCache('audio'),
+  images: () => clearMusicCache('images'),
+  lyrics: () => clearMusicCache('lyrics'),
+  legacy: clearLegacyData,
+}
+
+export type CleanupType = keyof typeof cleaners
+export interface CleanupFailure { type: CleanupType; message: string }
+
+export async function clearDownloadedData(types: CleanupType[], all = false): Promise<CleanupFailure[]> {
+  // 只中断受影响的播放和下载。单独移除音频时，已载入的曲目仍可播放。
+  if (types.includes('audio')) {
+    useMusicDownloads().cancelAll()
+    if (all) useMusicPlayer().clearQueue()
   }
-  await useMusicLibrary().load()
-  if (failures.length) throw new Error('部分内容未清理：' + failures.join(' '))
+  const speech = useSpeechPlayer()
+  if ((types.includes('books') && speech.book.value?.source.kind === 'github')
+    || (types.includes('voices') && speech.book.value && isTinyVoice(speech.settings.value.voiceURI))) speech.clear()
+
+  // 同步启动各类清理，使在途写入立即失效。某项失败不影响其余项。
+  const results = await Promise.allSettled(types.map(async type => cleaners[type]()))
+  if (types.includes('audio') || types.includes('images')) await useMusicLibrary().load()
+  return results.flatMap((result, index) => result.status === 'rejected'
+    ? [{ type: types[index], message: result.reason instanceof Error ? result.reason.message : '清理失败，请重试。' }]
+    : [])
 }

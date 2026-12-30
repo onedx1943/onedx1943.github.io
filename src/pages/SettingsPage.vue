@@ -67,7 +67,7 @@ watch(activeSection, () => { switched.value = true })
           </h2>
           <div :id="section.id + '-body'" class="settings-body">
             <div class="settings-fields">
-              <component :is="section.panel" />
+              <component :is="section.panel" v-bind="section.id === 'settings-cache' ? { active: section.id === activeSection && !collapsed } : {}" />
             </div>
           </div>
         </section>

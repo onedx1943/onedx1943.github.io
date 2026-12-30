@@ -40,7 +40,7 @@
   .app-shell { --app-header-height: calc(60px + env(safe-area-inset-top)); --mobile-nav-height: calc(84px + env(safe-area-inset-bottom)); --music-player-height: 68px; --speech-player-height: 78px; }
   /* 合书时阅读菜单会把焦点还给主容器，避免在书架底部画出浏览器轮廓。 */
   .is-shelf .main-content:focus { outline: none; }
-  .app-shell:not(.is-reading,.is-shelf,.is-now-playing) { --app-header-height: env(safe-area-inset-top); padding-top: env(safe-area-inset-top); }
+  .app-shell:not(.is-reading,.is-shelf,.is-now-playing) { --app-header-height: env(safe-area-inset-top); }
   .main-content { padding: 24px 22px 28px; }
   .is-reading { --app-header-height: 0px; --mobile-nav-height: 0px; }
   .is-reading .main-content { padding: 0; }

@@ -322,6 +322,7 @@ function onCacheCleared(event: Event) {
   if (type === 'lyrics' || type === 'all') {
     lyricRequest?.abort()
     lyricGeneration += 1
+    lyricIndex = null
     lyrics.value = null
     lyricsLoading.value = false
     lyricsError.value = ''

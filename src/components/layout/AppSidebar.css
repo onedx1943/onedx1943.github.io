@@ -6,13 +6,14 @@
   padding-inline: max(40px, (100% - 1280px) / 2);
   background: var(--color-background);
 }
-.app-header.nav-only {
-  background: linear-gradient(color-mix(in srgb, var(--color-background) 74%, transparent), color-mix(in srgb, var(--color-background) 46%, transparent));
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .app-header.nav-only { background: var(--color-background); }
+@media (min-width: 701px) and (display-mode: browser) {
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .app-header.nav-only {
+      background: linear-gradient(color-mix(in srgb, var(--color-background) 74%, transparent), color-mix(in srgb, var(--color-background) 46%, transparent));
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
+    }
+  }
 }
 .app-header:not(.nav-only)::after {
   content: '';
@@ -56,7 +57,8 @@
 .is-active .nav-icon svg { stroke-width: 2.45; }
 @media (max-width: 700px) {
   .app-header { padding-inline: 20px; }
-  .app-header.nav-only { display: none; }
+  /* 音乐和设置只保留实色吸顶安全区，拦住滚入状态栏下方的内容。 */
+  .app-header.nav-only .brand { display: none; }
   .brand { font-size: 26px; }
   .brand img { width: 38px; height: 38px; }
   .navigation {

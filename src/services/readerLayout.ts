@@ -2,7 +2,19 @@ import type { NovelBook, NovelChapter } from '../types/novel'
 
 export interface TextSpan { start: number; end: number }
 
-export function paginationKey(id: string) { return 'onedx:v1:pagination:' + id }
+const paginationPrefix = 'onedx:v1:pagination:'
+export function paginationKey(id: string) { return paginationPrefix + id }
+
+export function clearPaginationCache() {
+  try {
+    // 按前缀清理，覆盖本地书籍和已不在书架中的残留分页。
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(paginationPrefix)) localStorage.removeItem(key)
+    }
+  } catch {
+    throw new Error('无法清理分页缓存，请检查浏览器的存储权限后重试。')
+  }
+}
 
 interface Paragraph extends TextSpan { text: string }
 

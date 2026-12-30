@@ -43,9 +43,9 @@ function isLegacyWorkHour(key: string, raw: string | null): boolean {
 function clearLegacyLocalStorage(): void {
   try {
     const storage = window.localStorage
-    for (let index = storage.length - 1; index >= 0; index -= 1) {
-      const key = storage.key(index)
-      if (key && (key.startsWith('localforage/') || isLegacyWorkHour(key, storage.getItem(key)))) storage.removeItem(key)
+    for (const key of Object.keys(storage)) {
+      if (key.startsWith('onedx:')) continue
+      if (key.startsWith('localforage/') || isLegacyWorkHour(key, storage.getItem(key))) storage.removeItem(key)
     }
   } catch {
     throw new Error('清理旧版本地存储失败，请检查浏览器的存储权限后重试。')
@@ -63,7 +63,7 @@ export async function clearLegacyData(): Promise<void> {
   }
   // WebSQL 没有枚举/删除数据库的 API，探测会创建空库，交由浏览器站点数据管理处理。
   if (typeof (window as Window & { openDatabase?: unknown }).openDatabase === 'function') {
-    errors.push('当前浏览器仍支持 WebSQL，无法在不新建空库的情况下确认旧版数据。若曾使用旧版 WebSQL，请在浏览器的站点数据管理中单独删除 localforage 数据库；新版数据无需删除。')
+    errors.push('无法自动检查旧版 WebSQL。若曾使用，请在浏览器站点数据中单独删除 localforage 数据库。')
   }
   if (errors.length) throw new Error(errors.join(' '))
 }
