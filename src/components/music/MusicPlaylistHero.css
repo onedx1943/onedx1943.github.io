@@ -7,21 +7,10 @@
   justify-content: space-between;
   gap: 12px;
   height: var(--playlist-actions-height);
+  margin-inline: calc(-1 * var(--music-gutter));
+  padding-inline: var(--music-gutter);
   background: var(--color-background);
-  box-shadow: 0 calc(-1 * env(safe-area-inset-top)) var(--color-background);
-}
-.playlist-actions::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: min(100%, 168px);
-  background: var(--art-paper), var(--art-bamboo) right top / auto var(--music-art-height) no-repeat var(--art-base);
-  background-blend-mode: var(--art-blend);
-  mask-image: linear-gradient(to left, #000, transparent), linear-gradient(black, rgb(0 0 0 / 73%) 48%, transparent 99%);
-  mask-composite: intersect;
-  opacity: .34;
-  pointer-events: none;
-  content: '';
+  box-shadow: 0 calc(-1 * env(safe-area-inset-top)) var(--color-background), 0 6px 6px -2px var(--color-background);
 }
 .playlist-actions a { flex: none; display: flex; align-items: center; min-height: 44px; color: var(--color-accent); font-weight: 600; }
 .playlist-compact { gap: 10px; min-width: 0; font: 700 20px/1.4 var(--font-reading); }
