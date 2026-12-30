@@ -37,10 +37,10 @@
 .playlist-info p { margin: 5px 0 12px; color: var(--color-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
 .playlist-info .button-primary { padding-block: 7px; font-size: 15px; }
 @media (prefers-reduced-motion: no-preference) {
-  .playlist-cover, .playlist-info h1 { animation: playlist-reveal var(--motion-content); }
+  .playlist-summary { animation: playlist-reveal var(--motion-panel); }
   .compact-title-enter-active { transition: opacity var(--motion-content), transform var(--motion-content); }
   .compact-title-leave-active { transition: opacity var(--motion-exit), transform var(--motion-exit); }
   .compact-title-enter-from, .compact-title-leave-to { opacity: 0; transform: translateY(5px); }
 }
-@keyframes playlist-reveal { from { opacity: 0; transform: translateY(6px); } }
+@keyframes playlist-reveal { from { opacity: 0; transform: translateY(18px); } }
 @container workspace (max-width: 800px) { .playlist-cover { width: clamp(92px, 31cqw, 146px); } }

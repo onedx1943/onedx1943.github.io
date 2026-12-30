@@ -76,12 +76,14 @@ onUnmounted(() => {
         <button v-if="readerPanel" type="button" aria-label="关闭侧栏" title="关闭侧栏" @click="closePanel"><X :size="20" aria-hidden="true" /></button>
         <IconButton v-else plain :label="queueSheet ? '关闭播放队列' : '关闭侧栏'" @click="closePanel"><X :size="20" aria-hidden="true" /></IconButton>
       </header>
-      <div class="player-panel-content">
-        <MusicSettings v-if="activePanel === 'music-settings'" compact @saved="saved" @cancel="closePanel" />
-        <ListeningSettings v-else-if="activePanel === 'listening-settings'" compact :reader="readerPanel" @saved="saved" @cancel="closePanel" />
-        <ReadingSettings v-else-if="activePanel === 'reading-settings'" />
-        <MusicQueue v-else-if="activePanel === 'queue'" />
-      </div>
+      <Transition name="panel-swap">
+        <div :key="activePanel" class="player-panel-content">
+          <MusicSettings v-if="activePanel === 'music-settings'" compact @saved="saved" @cancel="closePanel" />
+          <ListeningSettings v-else-if="activePanel === 'listening-settings'" compact :reader="readerPanel" @saved="saved" @cancel="closePanel" />
+          <ReadingSettings v-else-if="activePanel === 'reading-settings'" />
+          <MusicQueue v-else-if="activePanel === 'queue'" />
+        </div>
+      </Transition>
     </component>
   </Transition>
   <AppToast ref="confirmation" success />

@@ -43,11 +43,22 @@
 .music-player-control:disabled { opacity: .75; }
 @media (prefers-reduced-motion: no-preference) {
   .music-player-loading { animation: music-player-loading 1s linear infinite; }
-  .music-player:not(.dock-enter-active) :is(.music-player-art, .music-player-copy > a > span, .music-player-copy > p:not(.music-player-status)) { animation: track-in var(--motion-content); }
-  :is(.music-mode-popup, .music-rate-popup):popover-open { transform-origin: bottom; animation: player-menu var(--motion-content); }
+  .music-player :is(.music-player-art, .music-player-copy > a > span, .music-player-copy > p:not(.music-player-status)) { animation: track-in var(--motion-content); }
+  .music-mode-popup { transform-origin: 20% bottom; }
+  .music-rate-popup { transform-origin: 75% bottom; }
+  :is(.music-mode-popup, .music-rate-popup):popover-open { animation: player-menu var(--motion-popover); }
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    :is(.music-mode-popup, .music-rate-popup):not(:popover-open) {
+      opacity: 0;
+      transform: translateY(10px) scale(.92);
+      pointer-events: none;
+      interactivity: inert;
+      transition: opacity var(--motion-exit), transform var(--motion-exit), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+    }
+  }
 }
 @keyframes track-in { from { opacity: .35; } }
-@keyframes player-menu { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes player-menu { from { opacity: 0; transform: translateY(14px) scale(.82); } }
 @keyframes music-player-loading { to { transform: rotate(360deg); } }
 .music-player-center { position: relative; display: grid; grid-template-rows: 16px 44px 20px; align-items: center; min-width: 0; }
 .music-player-current-line { color: var(--color-muted); font-size: 12px; line-height: 16px; text-align: center; }
@@ -84,7 +95,6 @@
   inset: auto 0 calc(var(--music-player-height) + 6px);
   margin: 0 auto;
   color: var(--color-text);
-  background: var(--glass-thick);
 }
 .music-rate-popup {
   right: calc(94px + env(safe-area-inset-right));

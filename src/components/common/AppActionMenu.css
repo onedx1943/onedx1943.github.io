@@ -3,6 +3,7 @@
 .app-action-menu .action-menu-trigger:disabled { opacity: .45; }
 .app-action-menu .action-menu-trigger[aria-expanded='true'] { color: var(--color-accent); background: var(--color-soft); }
 .action-menu-content { position: fixed; inset: auto; width: 190px; max-height: calc(100dvh - 16px); overflow: auto; margin: 0; padding: 6px; border-radius: 20px; color: var(--color-text); }
+.action-menu-content:popover-open[inert] { visibility: hidden; }
 .action-menu-content :deep(button), .action-menu-content :deep(a) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 14px; color: var(--color-text); background: transparent; text-align: left; white-space: nowrap; font-size: 14px; }
 .action-menu-content :deep(button:not(:disabled):active), .action-menu-content :deep(a:active) { background: var(--color-accent-soft); }
 .action-menu-content :deep(button:disabled) { opacity: .45; }
@@ -12,14 +13,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .action-menu-trigger :deep(svg) { transition: scale var(--motion-spring); }
   .action-menu-trigger:not(:disabled):active :deep(svg) { scale: .9; transition-duration: 100ms; }
-  .action-menu-content:popover-open { animation: reveal-menu var(--menu-enter); }
+  .action-menu-content:popover-open:not([inert]) { animation: reveal-menu var(--motion-popover); }
   @supports (overlay: auto) and (transition-behavior: allow-discrete) {
     .action-menu-content:not(:popover-open) {
       opacity: 0;
-      transform: scale(.97);
+      transform: scale(.88);
       pointer-events: none;
       transition: opacity var(--menu-leave), transform var(--menu-leave), display var(--menu-leave) allow-discrete, overlay var(--menu-leave) allow-discrete;
     }
   }
 }
-@keyframes reveal-menu { from { opacity: 0; transform: scale(.96); } }
+@keyframes reveal-menu { from { opacity: 0; transform: scale(.78); } }

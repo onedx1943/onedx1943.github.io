@@ -16,7 +16,7 @@ const trigger = shallowRef<HTMLButtonElement>()
 const picker = ref<HTMLInputElement>()
 const toast = ref<InstanceType<typeof AppToast>>()
 const toastTitle = ref('')
-const github = ref(false)
+const githubOrigin = shallowRef<DOMRect>()
 const busy = ref(false)
 let origin: HTMLButtonElement | undefined
 let active = true
@@ -46,7 +46,7 @@ function closeMenu() {
 }
 
 function closeGithub() {
-  github.value = false
+  githubOrigin.value = undefined
   void nextTick(restoreFocus)
 }
 
@@ -83,15 +83,15 @@ async function importLocal(file: File, count = 1) {
 </script>
 
 <template>
-  <NovelImportMenu ref="menu" @close="closeMenu" @github="github = true"
+  <NovelImportMenu ref="menu" @close="closeMenu" @github="githubOrigin = $event"
     @local="picker?.click()" @drop="importLocal($event[0], $event.length)" />
   <input ref="picker" hidden type="file" accept=".txt,text/plain" @change="chooseFile" @cancel="restoreFocus" />
   <AppToast ref="toast" v-slot="{ message }" class="import-toast" role="alert">
     <CircleAlert :size="20" aria-hidden="true" />
     <div><strong>{{ toastTitle }}</strong><span>{{ message }}</span></div>
   </AppToast>
-  <AppDialog class="github-import" :open="github" title="从 GitHub 导入" hide-header :busy="busy" @close="closeGithub">
-    <NovelImport v-if="github" @close="closeGithub" @busy="busy = $event" @imported="emit('imported', $event)" />
+  <AppDialog class="github-import" :open="!!githubOrigin" :origin="githubOrigin" title="从 GitHub 导入" hide-header :busy="busy" @close="closeGithub">
+    <NovelImport @close="closeGithub" @busy="busy = $event" @imported="emit('imported', $event)" />
   </AppDialog>
 </template>
 

@@ -12,11 +12,15 @@
 :where(html:not([data-pointer-input])) .settings-choice .app-select-trigger:focus, .settings-choice .app-select-trigger[data-state='open'] { border-color: var(--color-accent); }
 .settings-choice .app-select-chevron { color: inherit; }
 .app-select-trigger[data-state='open'] .app-select-chevron { transform: rotate(180deg); }
-.app-select-content { z-index: 30; min-width: max(100px, var(--reka-select-trigger-width)); max-width: calc(100vw - 24px); max-height: min(300px, var(--reka-select-content-available-height)); overflow: hidden; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--glass-thick); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
+.app-select-content { z-index: 30; min-width: max(100px, var(--reka-select-trigger-width)); max-width: calc(100vw - 24px); max-height: min(300px, var(--reka-select-content-available-height)); overflow: hidden; padding: 5px; border-color: var(--color-border); border-radius: var(--radius-control); color: var(--color-text); }
 @media (prefers-reduced-motion: no-preference) {
-  .app-select-content[data-state='open'] { transform-origin: var(--reka-select-content-transform-origin); animation: show-select var(--menu-enter); }
+  .app-select-content { --select-offset: -8px; transform-origin: var(--reka-select-content-transform-origin); }
+  .app-select-content[data-side='top'] { --select-offset: 8px; }
+  .app-select-content[data-state='open'] { animation: show-select var(--motion-popover); }
+  .app-select-content[data-state='closed'] { animation: hide-select var(--menu-leave) forwards; }
 }
-@keyframes show-select { from { opacity: 0; transform: scale(.97); } }
+@keyframes show-select { from { opacity: 0; transform: translateY(var(--select-offset)) scale(.91); } }
+@keyframes hide-select { to { opacity: 0; transform: translateY(var(--select-offset)) scale(.95); } }
 .app-select-item { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 37px; padding: 8px 10px; border-radius: 4px; font-size: 14px; line-height: 1.45; cursor: pointer; outline: none; user-select: none; overflow-wrap: anywhere; }
 .app-select-item[data-state='checked'] { color: var(--color-accent); background: var(--color-accent-soft); }
 .app-select-item[data-highlighted] { background: var(--color-soft); }

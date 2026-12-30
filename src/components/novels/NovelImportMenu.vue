@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useId } from 'vue'
+import { nextTick, onBeforeUnmount, ref, useId } from 'vue'
 import { ChevronRight, FolderOpen } from '@lucide/vue'
 import GithubMark from './GithubMark.vue'
 
-const emit = defineEmits<{ local: []; github: []; drop: [files: FileList]; close: [] }>()
+const emit = defineEmits<{ local: []; github: [origin: DOMRect]; drop: [files: FileList]; close: [] }>()
 const description = useId()
 const dialog = ref<HTMLDialogElement>()
 const menu = ref<HTMLElement>()
 const local = ref<HTMLButtonElement>()
 const github = ref<HTMLButtonElement>()
 const dragging = ref(false)
+const forwarding = ref(false)
 const position = ref({})
 let trigger: HTMLButtonElement | null = null
 
@@ -34,7 +35,10 @@ function place() {
 
 function open(button: HTMLButtonElement) {
   trigger = button
-  dialog.value?.showModal()
+  forwarding.value = false
+  const element = dialog.value!
+  element.inert = false
+  element.showModal()
   place()
   window.addEventListener('resize', place)
 }
@@ -42,9 +46,20 @@ function open(button: HTMLButtonElement) {
 function close() {
   window.removeEventListener('resize', place)
   dragging.value = false
-  dialog.value?.close()
+  const element = dialog.value!
+  element.close()
+  element.inert = true
   trigger = null
   emit('close')
+}
+
+async function chooseGithub() {
+  const origin = menu.value!.getBoundingClientRect()
+  // 先停用旧遮罩的退场，再交给新窗口，避免两个原生模态叠加变暗。
+  forwarding.value = true
+  await nextTick()
+  close()
+  emit('github', origin)
 }
 
 function drop(event: DragEvent) {
@@ -59,7 +74,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <dialog ref="dialog" class="import-menu" aria-label="导入书籍" :aria-describedby="description"
+  <dialog ref="dialog" class="import-menu" :class="{ forwarding }" aria-label="导入书籍" :aria-describedby="description"
     @click.self="close" @cancel.prevent="close" @wheel.self.prevent @touchmove.self.prevent
     @dragover.prevent @drop.prevent @keydown.home.prevent="local?.focus()" @keydown.end.prevent="github?.focus()">
     <section class="menu-panel" :style="position">
@@ -73,7 +88,7 @@ defineExpose({ open })
           @drop.prevent="drop" @click="close(); emit('local')">
           <FolderOpen :size="25" :stroke-width="1.75" aria-hidden="true" />从本地导入<ChevronRight :size="18" aria-hidden="true" />
         </button>
-        <button ref="github" type="button" aria-haspopup="dialog" @keydown.up.down.prevent="local?.focus()" @click="close(); emit('github')">
+        <button ref="github" type="button" aria-haspopup="dialog" @keydown.up.down.prevent="local?.focus()" @click="chooseGithub">
           <GithubMark aria-hidden="true" />从 GitHub 导入<ChevronRight :size="18" aria-hidden="true" />
         </button>
       </div>

@@ -38,22 +38,27 @@
 .app-dialog :deep(.dialog-actions .button-danger:not(:disabled)) { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 6%, transparent); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .app-dialog[open] { animation: reveal-dialog var(--motion-panel); }
-  .app-dialog[open]::backdrop { animation: dim-backdrop var(--motion-press); }
-  /* 关闭时调用方可能同步清空内容，只淡出遮罩，焦点由原生对话框立即交还。 */
+  .app-dialog[open] { animation: reveal-dialog var(--motion-dialog); }
+  .app-dialog[open]::backdrop { animation: dim-backdrop var(--menu-enter); }
   @supports (overlay: auto) and (transition-behavior: allow-discrete) {
     .app-dialog:not([open]), .app-dialog:not([open])::backdrop {
       opacity: 0;
       pointer-events: none;
-      transition: display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+      transition: opacity var(--motion-exit), transform var(--motion-exit), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
     }
-    .app-dialog:not([open])::backdrop {
-      transition: opacity var(--motion-exit), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+    .app-dialog:not([open]) {
+      transform: translateY(14px) scale(.94);
     }
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   .app-dialog::backdrop { backdrop-filter: none; }
 }
-@keyframes reveal-dialog { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes reveal-dialog {
+  from {
+    opacity: 0;
+    transform: translate(clamp(-46px, var(--from-x, 0px), 46px), clamp(-64px, var(--from-y, 36px), 64px)) scale(.88);
+  }
+  70% { opacity: 1; transform: scale(1.012); }
+}
 @keyframes dim-backdrop { from { opacity: 0; } }

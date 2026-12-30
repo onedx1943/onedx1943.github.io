@@ -43,7 +43,7 @@ function syncProgress(event: ToggleEvent) {
       <button ref="progressButton" class="reader-toolbar-item" type="button" aria-label="阅读进度" title="阅读进度" :aria-expanded="progressOpen" :aria-controls="progressId" :popovertarget="progressId">
         <ChartPie :size="20" aria-hidden="true" />
       </button>
-      <div :id="progressId" class="reader-toolbar-progress glass-surface" popover="auto" @toggle="syncProgress">
+      <div :id="progressId" class="reader-toolbar-progress glass-surface" popover="auto" :inert="!progressOpen" @toggle="syncProgress">
         <ReaderProgress :index="chapterIndex" :count="chapterCount" :label="`第 ${chapterIndex + 1}/${chapterCount} 章`" @select="emit('selectChapter', $event)" />
       </div>
       <button class="reader-toolbar-item" type="button" aria-label="阅读设置" title="阅读设置" :aria-expanded="settingsOpen" aria-controls="player-panel" @click="emit('settings')">

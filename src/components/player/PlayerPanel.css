@@ -9,15 +9,29 @@
 .player-panel-content > * { height: 100%; min-height: 0; }
 .player-panel.is-reader-panel { border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); top: 94px; right: 30px; bottom: calc(var(--player-dock-height, 0px) + 34px); width: 348px; }
 .reader-panel-leave-active { pointer-events: none; }
+.player-panel .player-panel-content.panel-swap-leave-active { display: none; }
 @media (prefers-reduced-motion: no-preference) {
+  .panel-swap-enter-active { transition: opacity var(--motion-content), transform var(--motion-panel); }
+  .panel-swap-enter-from { transform: translateY(14px); opacity: 0; }
   .reader-panel-enter-active { transition: transform var(--motion-panel), opacity var(--motion-content); }
   .is-reader-panel.reader-panel-enter-active { transition: transform var(--menu-enter), opacity var(--motion-content); }
   .reader-panel-leave-active { transition: transform var(--motion-exit), opacity var(--motion-exit); }
-  .reader-panel-enter-from, .reader-panel-leave-to { transform: translateX(24px); opacity: 0; }
+  .reader-panel-enter-from, .reader-panel-leave-to { transform: translateX(18%); opacity: 0; }
+  dialog.player-panel[open]::backdrop { animation: dim-sheet var(--motion-content); }
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    /* 原生模态立即回焦，只让面板与遮罩在顶层完成退场。 */
+    dialog.player-panel:not([open]) {
+      pointer-events: none;
+      transition: transform var(--motion-exit), opacity var(--motion-exit), overlay var(--motion-exit) allow-discrete;
+    }
+    dialog.player-panel:not([open])::backdrop {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--motion-exit), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+    }
+  }
 }
-@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
-  .reader-panel-enter-from, .reader-panel-leave-to { transform: translateY(32px); }
-}
+@keyframes dim-sheet { from { opacity: 0; } }
 @media (max-width: 800px) { .player-panel, .player-panel.is-reader-panel { top: calc(var(--app-header-height, 72px) + 10px); right: 10px; bottom: calc(var(--player-dock-height, 0px) + var(--mobile-nav-height, 76px) + 10px); left: 10px; width: auto; border-radius: 24px; } .player-panel-heading { margin-inline: 18px; padding-block: 14px 12px; } .player-panel-heading h2 { font-size: 19px; } .player-panel-content { padding: 14px 18px 18px; } .player-panel.is-reader-panel { top: 86px; bottom: calc(var(--player-dock-height, 0px) + 86px); } }
 
 .player-panel:not(.is-reader-panel) .player-panel-heading { padding-block: 12px 6px; border: 0; }
@@ -84,6 +98,6 @@ dialog.listening-sheet:focus { outline: none; }
   .player-panel.listening-sheet { top: max(10px, env(safe-area-inset-top)); }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-  .player-panel:is(.reader-panel-enter-from, .reader-panel-leave-to) { transform: translateY(32px); }
-  .queue-sheet:is(.reader-panel-enter-from, .reader-panel-leave-to) { transform: translateY(100%); }
+  .player-panel:is(.reader-panel-enter-from, .reader-panel-leave-to) { transform: translateY(18%); }
+  dialog.player-panel:is(.reader-panel-enter-from, .reader-panel-leave-to) { transform: translateY(calc(100% + 14px + env(safe-area-inset-bottom))); }
 }

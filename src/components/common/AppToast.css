@@ -17,7 +17,7 @@
 }
 .app-toast.is-success:popover-open { display: flex; align-items: center; gap: 8px; }
 @media (prefers-reduced-motion: no-preference) {
-  .app-toast:popover-open { animation: show-toast var(--motion-content); }
+  .app-toast:popover-open { animation: show-toast var(--motion-popover); }
   @supports (overlay: auto) and (transition-behavior: allow-discrete) {
     .app-toast:not(:popover-open) {
       opacity: 0;
@@ -26,4 +26,4 @@
     }
   }
 }
-@keyframes show-toast { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes show-toast { from { opacity: 0; transform: translateY(-16px) scale(.92); } }

@@ -13,13 +13,15 @@
   background: transparent;
   color: var(--color-accent);
 }
-.import-menu::backdrop { background: rgb(var(--color-shadow-rgb) / 41%); }
+.import-menu::backdrop { background: rgb(var(--color-shadow-rgb) / 36%); }
 .menu-panel {
   position: absolute;
   width: min(100%, 360px);
   border-radius: 21px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-panel);
+  background: var(--glass-thick);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow), var(--shadow-panel);
   --anchor: clamp(24px, var(--tip), 100% - 24px);
   transform-origin: var(--anchor) var(--edge);
 }
@@ -88,8 +90,24 @@
   .import-menu { inset-inline: calc(16px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-right)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .import-menu[open] .menu-panel { animation: reveal-import var(--menu-enter); }
+  .import-menu[open]::backdrop { animation: dim-import var(--menu-enter); }
+  .import-menu[open] .menu-panel { animation: reveal-import var(--motion-popover); }
+  .import-menu[open] .menu-content button { animation: show-choice var(--menu-enter) 65ms backwards; }
+  .import-menu[open] .menu-content button + button { animation-delay: 105ms; }
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    .import-menu:not([open], .forwarding), .import-menu:not([open], .forwarding)::backdrop {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--menu-leave), display var(--menu-leave) allow-discrete, overlay var(--menu-leave) allow-discrete;
+    }
+    .import-menu:not([open], .forwarding) .menu-panel {
+      transform: scale(.84);
+      transition: transform var(--menu-leave);
+    }
+  }
   .menu-content button > svg:first-child { transition: transform var(--motion-panel); }
   .menu-content button.dragging > svg:first-child { transform: translateY(-2px) scale(1.1); }
 }
-@keyframes reveal-import { from { opacity: 0; transform: scale(.94); } }
+@keyframes dim-import { from { opacity: 0; } }
+@keyframes reveal-import { from { opacity: 0; transform: scale(.72); } }
+@keyframes show-choice { from { opacity: 0; transform: translateY(12px); } }

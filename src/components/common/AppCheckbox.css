@@ -1,4 +1,4 @@
-.app-checkbox { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--color-text); cursor: pointer; }
+.app-checkbox { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--color-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .checkbox-control { position: relative; display: inline-flex; flex: 0 0 18px; width: 18px; height: 18px; }
 .checkbox-control input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: inherit; outline: none; outline-offset: 0; }
 .checkbox-mark { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--color-control-border); border-radius: 50%; color: var(--color-on-accent); background: var(--color-surface); transition: border-color var(--motion-press), background-color var(--motion-press), box-shadow var(--motion-press); }

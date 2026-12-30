@@ -6,6 +6,11 @@
   padding: 18px var(--import-inset) 20px;
   color: var(--color-text);
 }
+/* 目录占位与列表等高，网络响应和搜索结果不挪动关闭按钮与搜索框。 */
+.directory { height: min(74dvh, 720px); }
+.directory :is(.entries, .empty, .load-error) { flex: 1; }
+.directory :is(.empty, .load-error) { align-content: center; overflow: auto; }
+.directory .entries { max-height: none; }
 .import-head, .directory-path, .quiet, footer, nav { display: flex; align-items: center; }
 .import-head { gap: 10px; min-height: 39px; color: var(--color-accent); }
 .import-head h2 { font: 700 20px/1.45 var(--font-display); }
@@ -100,4 +105,10 @@ footer .button { min-width: min(48%, 155px); min-height: 47px; border-radius: 15
   .directory-path { margin-block: 0; }
   .entries, .novel-import .import-list { max-height: 40dvh; }
   footer { padding-top: 8px; }
+  .directory { height: 100dvh; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .novel-import { interpolate-size: allow-keywords; transition: height var(--motion-panel); }
+  .novel-import :is(.entries, .load-error, .import-list, form) { animation: import-content var(--motion-panel); }
+}
+@keyframes import-content { from { opacity: 0; transform: translateY(14px); } }

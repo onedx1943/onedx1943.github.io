@@ -6,8 +6,21 @@
   width: min(520px, 100% - 32px);
   padding: 0;
   border: 0;
-  background: var(--color-surface);
+  background: var(--glass-thick);
 }
 .github-import.app-dialog::backdrop {
   background: rgb(var(--color-shadow-rgb) / 36%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 从来源菜单原位展开，沿用已有遮罩的明度。 */
+  .github-import.app-dialog[open] { animation: expand-import var(--motion-dialog); }
+  .github-import.app-dialog[open]::backdrop { animation: none; }
+}
+@keyframes expand-import {
+  from {
+    opacity: .6;
+    transform: translate(var(--from-x), var(--from-y));
+    clip-path: inset(max(0px, (100% - var(--from-height)) / 2) max(0px, (100% - var(--from-width)) / 2) round 21px);
+  }
+  to { clip-path: inset(0 round var(--radius-panel)); }
 }

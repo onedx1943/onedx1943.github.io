@@ -3,19 +3,17 @@
 .reader-picker::backdrop { background: rgb(var(--color-shadow-rgb) / 11%); }
 .picker-mask { flex: 1; align-self: stretch; min-height: 0; margin-inline: -12px; padding: 0; border: 0; outline: none; background: transparent; touch-action: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .reader-picker-enter-active { transition: transform var(--menu-enter), opacity var(--motion-content); }
-  .reader-picker-leave-active { transition: transform var(--menu-leave), opacity var(--menu-leave); }
-  .reader-picker-enter-from, .reader-picker-leave-to { transform: translateY(24px); opacity: 0; }
-  .reader-picker::backdrop { transition: background-color var(--motion-content); }
-  .reader-picker-enter-from::backdrop, .reader-picker-leave-to::backdrop { background-color: transparent; }
-}
-@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
   /* 只移动面板，避免初始聚焦时滚动整个弹窗。 */
   .reader-picker { overflow: clip; }
   .reader-picker-enter-active { transition: opacity var(--menu-enter); }
   .reader-picker-leave-active { transition: opacity var(--menu-leave); }
-  .reader-picker-enter-from, .reader-picker-leave-to { transform: none; }
+  .reader-picker-enter-from, .reader-picker-leave-to { opacity: 0; }
   .reader-picker-enter-active > :deep(.glass-surface) { transition: transform var(--menu-enter); }
   .reader-picker-leave-active > :deep(.glass-surface) { transition: transform var(--menu-leave); }
-  .reader-picker-enter-from > :deep(.glass-surface), .reader-picker-leave-to > :deep(.glass-surface) { transform: translateY(100%); }
+  .reader-picker-enter-from > :deep(.glass-surface), .reader-picker-leave-to > :deep(.glass-surface) { transform: translateY(32px) scale(.93); }
+  .reader-picker::backdrop { transition: background-color var(--motion-content); }
+  .reader-picker-enter-from::backdrop, .reader-picker-leave-to::backdrop { background-color: transparent; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .reader-picker-enter-from > :deep(.glass-surface), .reader-picker-leave-to > :deep(.glass-surface) { transform: translateY(calc(100% + max(14px, env(safe-area-inset-bottom)))); }
 }

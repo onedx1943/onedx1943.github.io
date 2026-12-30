@@ -3,5 +3,6 @@
 .collect-track > div { min-width: 0; }
 .collect-track-title { font-size: 16px; font-weight: 650; }
 .collect-track-artist { margin-top: 4px; color: var(--color-muted); font-size: 13px; }
-.collect-hint { color: var(--color-muted); }
+/* 读取和空态为字段标签与选择框留位，避免弹窗在入场途中突然变高。 */
+.collect-hint { display: flex; align-items: center; min-height: 74px; color: var(--color-muted); }
 .collect-error { margin-top: 16px; color: var(--color-danger); }

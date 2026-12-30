@@ -54,7 +54,7 @@ function onCloseFocus(event: Event) {
         <SelectValue :placeholder="placeholder">{{ selected?.label }}</SelectValue><ChevronDown class="app-select-chevron" :size="16" aria-hidden="true" />
       </SelectTrigger>
       <SelectPortal :to="portalTarget">
-        <SelectContent class="app-select-content" data-app-select-content position="popper" :side-offset="6" :collision-padding="12" :body-lock="false" @escape-key-down="onEscape" @keydown.capture="onTab" @close-auto-focus="onCloseFocus">
+        <SelectContent class="app-select-content glass-surface" data-app-select-content :inert="!open" position="popper" :side-offset="6" :collision-padding="12" :body-lock="false" @escape-key-down="onEscape" @keydown.capture="onTab" @close-auto-focus="onCloseFocus">
           <SelectScrollUpButton class="app-select-scroll"><ChevronUp :size="14" aria-hidden="true" /></SelectScrollUpButton>
           <SelectViewport>
             <SelectItem v-for="option in options" :key="keyFor(option.value)" class="app-select-item" :value="keyFor(option.value)" :disabled="option.disabled">

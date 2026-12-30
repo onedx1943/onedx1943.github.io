@@ -82,7 +82,7 @@ async function confirmDelete() {
         </button>
       </AppSegments>
       <p v-if="(error && !pending) || settingsError" class="font-error" role="alert">{{ error || settingsError }}</p>
-      <div ref="list" class="font-list">
+      <div :key="tab" ref="list" class="font-list">
         <div v-if="!groups[tab].length" class="font-empty">
           <button type="button" class="button button-primary" :disabled="importing" @click="input?.click()">
             <Plus :size="17" aria-hidden="true" />{{ importing ? '正在导入…' : '从本机导入字体' }}

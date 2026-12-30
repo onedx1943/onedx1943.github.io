@@ -30,6 +30,7 @@
 .bars i { display: flex; align-items: end; width: 1.9%; height: 100%; background: var(--color-soft); border-radius: 3px; }
 .bars span { width: 100%; height: 100%; transform-origin: bottom; background: var(--color-text); border-radius: inherit; transition: transform var(--motion-panel); }
 .week > span { display: grid; justify-items: center; gap: 5px; font-size: 10px; line-height: 1.1; color: var(--color-faint); }
+.week :is(i, svg) { grid-area: 1 / 1; }
 .week .read { color: var(--color-muted); }
 .week i { width: 14px; height: 14px; background: var(--color-soft); border-radius: 3px; }
 .week svg { width: 16px; height: 16px; margin: -1px; color: var(--color-seal); transform: rotate(-4deg); }

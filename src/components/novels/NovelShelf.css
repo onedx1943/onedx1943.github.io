@@ -49,16 +49,17 @@
 }
 .novel-open:active :deep(.book-cover) { box-shadow: 0 3px 6px -2px rgb(var(--color-shadow-rgb) / 30%), 0 1px 2px rgb(var(--color-shadow-rgb) / 16%); }
 .shelf-leave-active { position: absolute; }
-.mark-leave-active { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   .shelf-enter-active, .shelf-move { transition: transform var(--motion-panel), opacity var(--motion-panel); }
-  .shelf-enter-from { opacity: 0; transform: translateY(-8px) scale(.98); }
+  .shelf-enter-from { opacity: 0; transform: translateY(-18px) scale(.93); }
   .shelf-leave-active { transition: opacity var(--motion-press), scale var(--motion-exit); }
   .shelf-leave-to { opacity: 0; scale: .94; }
   .mark-enter-active { transition: scale var(--motion-spring), opacity var(--motion-press); }
-  .mark-enter-from { scale: .65; opacity: 0; }
+  .mark-leave-active { transition: scale var(--motion-press), opacity var(--motion-press); }
+  .mark-enter-from, .mark-leave-to { scale: .48; opacity: 0; }
   :global(:is(.opening-book, .closing-book) .shelf-move) { transition: none; }
 }
+@media (prefers-reduced-motion: reduce) { .mark-leave-active { display: none; } }
 @container workspace (max-width: 1130px) { .novel-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
 @container workspace (max-width: 900px) { .novel-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 @container workspace (max-width: 700px) {

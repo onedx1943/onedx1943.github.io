@@ -32,11 +32,13 @@
 .is-dark .reader-paper { box-shadow: inset 0 0 0 1px rgb(var(--color-highlight-rgb) / 8%), 0 36px 80px -36px rgb(var(--color-shadow-rgb) / 70%); }
 .is-dark.is-immersive .reader-paper { box-shadow: none; }
 .reader-catalog-dialog { position: fixed; z-index: 9; top: 94px; right: auto; bottom: calc(var(--player-dock-height) + 28px); left: 30px; width: min(392px, calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: calc(100dvh - var(--player-dock-height) - 122px); margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-panel); color: var(--color-text); background: var(--glass-thick); }
-.reader-catalog-dialog[open] { display: flex; flex-direction: column; }
+.reader-catalog-dialog[open] { display: flex; flex-direction: column; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .reader-catalog-enter-active { transition: transform var(--menu-enter), opacity var(--motion-content); }
   .reader-catalog-leave-active { transition: transform var(--menu-leave), opacity var(--menu-leave); }
-  .reader-catalog-enter-from, .reader-catalog-leave-to { transform: translateX(-24px); opacity: 0; }
+  .reader-catalog-enter-from, .reader-catalog-leave-to { transform: translateX(-16%); opacity: 0; }
+  .reader-feedback { animation: reader-notice var(--menu-enter); }
+  @keyframes reader-notice { from { translate: 0 16px; opacity: 0; } }
 }
 .reader-dialog-heading { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 22px 16px; border-bottom: 1px solid var(--glass-border); }
 .reader-dialog-heading > div { min-width: 0; }

@@ -21,23 +21,29 @@ defineProps<{
   compact?: boolean
 }>()
 const emit = defineEmits<{ jump: [index: number, offset: number, end?: number] }>()
-const active = ref<(typeof tabs)[number]['id']>('catalog')
+const active = ref(0)
+const backwards = ref(false)
+function selectTab(index: number) {
+  if (index === active.value) return
+  backwards.value = index < active.value
+  active.value = index
+}
 const catalog = ref<InstanceType<typeof NovelCatalog> | null>(null)
 defineExpose({ scrollToCurrent: () => catalog.value?.scrollToCurrent() })
 </script>
 
 <template>
-  <div class="reader-navigation">
-    <AppSegments class="navigation-tabs" label="书内导航" :count="tabs.length" :index="tabs.findIndex(tab => tab.id === active)">
-      <button v-for="tab in tabs" :key="tab.id" type="button" :aria-pressed="active === tab.id" @click="active = tab.id">
+  <div class="reader-navigation" :class="{ backwards }">
+    <AppSegments class="navigation-tabs" label="书内导航" :count="tabs.length" :index="active">
+      <button v-for="(tab, i) in tabs" :key="tab.id" type="button" :aria-pressed="active === i" @click="selectTab(i)">
         <component :is="tab.icon" :size="16" aria-hidden="true" />{{ tab.label }}
       </button>
     </AppSegments>
-    <Transition name="navigation-tab">
+    <Transition name="navigation-tab" @before-leave="el => el.setAttribute('inert', '')">
       <div :key="active" class="navigation-content">
-        <NovelCatalog v-if="active === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
+        <NovelCatalog v-if="tabs[active].id === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
           :compact="compact" @select="emit('jump', $event, -1)" />
-        <ReaderBookmarks v-else-if="active === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"
+        <ReaderBookmarks v-else-if="tabs[active].id === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"
           @jump="(chapter, start) => emit('jump', chapter, start)" />
         <ReaderSearch v-else :chapters="chapters" @jump="(chapter, start, end) => emit('jump', chapter, start, end)" />
       </div>

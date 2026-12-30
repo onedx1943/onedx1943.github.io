@@ -18,7 +18,7 @@
   .reader-toolbar { position: fixed; z-index: 6; top: auto; right: 10px; bottom: calc(10px + var(--player-dock-height) + env(safe-area-inset-bottom)); left: 10px; margin: 0; padding: 5px; border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass-surface); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
   .reader-toolbar-main { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; }
   .reader-toolbar-item, .reader-toolbar-listening, .reader-toolbar-listening :deep(.novel-listening-toggle) { width: 100%; }
-  .reader-toolbar-progress { inset: auto calc(10px + env(safe-area-inset-right)) calc(78px + var(--player-dock-height) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); width: auto; --progress-shift: 12px; }
+  .reader-toolbar-progress { inset: auto calc(10px + env(safe-area-inset-right)) calc(78px + var(--player-dock-height) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); width: auto; --progress-shift: 18px; --progress-origin: 25% 100%; }
   .reader-toolbar-listening, .reader-toolbar-listening :deep(.novel-listening) { position: static; min-width: 0; }
   .reader-toolbar-listening :deep(.novel-listening-panel) { position: absolute; top: auto; right: 0; bottom: calc(100% + 12px); left: 0; width: 100%; max-width: none; max-height: calc(100dvh - var(--player-dock-height) - env(safe-area-inset-bottom) - 170px); overflow-y: auto; transform: none; }
 }
@@ -26,6 +26,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .reader-toolbar-item, .reader-toolbar-listening :deep(.novel-listening-toggle) { transition: scale var(--motion-spring), background-color var(--motion-press); }
   .reader-toolbar-item:active, .reader-toolbar-listening :deep(.novel-listening-toggle:active) { scale: .93; transition-duration: 100ms; }
-  .reader-toolbar-progress:popover-open { animation: reveal-progress var(--menu-enter); }
+  .reader-toolbar-progress { transform-origin: var(--progress-origin, 36% 0); }
+  .reader-toolbar-progress:popover-open { animation: reveal-progress var(--motion-popover); }
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    .reader-toolbar-progress:not(:popover-open) {
+      pointer-events: none;
+      transform: translateY(var(--progress-shift, -18px)) scale(.9);
+      opacity: 0;
+      transition: transform var(--menu-leave), opacity var(--menu-leave), display var(--menu-leave) allow-discrete, overlay var(--menu-leave) allow-discrete;
+    }
+  }
 }
-@keyframes reveal-progress { from { opacity: 0; transform: translateY(var(--progress-shift, -12px)); } }
+@keyframes reveal-progress { from { opacity: 0; transform: translateY(var(--progress-shift, -18px)) scale(.84); } }

@@ -1,8 +1,16 @@
-.reader-navigation, .navigation-content { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; }
-.navigation-tab-leave-active { display: none; }
+.reader-navigation { position: relative; display: grid; flex: 1; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; min-width: 0; overflow: clip; }
+.navigation-content { grid-area: 2 / 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.navigation-tab-leave-active { position: absolute; inset: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .navigation-tab-enter-active { transition: opacity var(--motion-content); }
-  .navigation-tab-enter-from { opacity: 0; }
+  .reader-navigation { --tab-shift: 28px; }
+  .reader-navigation.backwards { --tab-shift: -28px; }
+  .navigation-tab-enter-active { transition: transform var(--menu-enter), opacity var(--motion-content); }
+  .navigation-tab-leave-active { transition: transform var(--motion-press), opacity 100ms ease-out; }
+  .navigation-tab-enter-from { transform: translateX(var(--tab-shift)); opacity: 0; }
+  .navigation-tab-leave-to { transform: translateX(calc(-1 * var(--tab-shift))); opacity: 0; }
 }
-.navigation-tabs { flex-shrink: 0; margin: 12px 16px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .navigation-tab-leave-active { display: none; }
+}
+.navigation-tabs { margin: 12px 16px 0; }
 @media (max-width: 360px) { .navigation-tabs svg { display: none; } }
