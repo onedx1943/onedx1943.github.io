@@ -1,4 +1,5 @@
 .novel-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   column-gap: clamp(24px, 3vw, 44px);
@@ -44,12 +45,19 @@
 .remove-icon { display: grid; place-items: center; width: 26px; height: 26px; color: var(--paper-bright); }
 @media (hover:hover) {
   .novel-open:hover { color: var(--color-accent); }
-  .novel-open:hover :deep(.book-cover) { box-shadow: 0 9px 17px -6px rgb(var(--color-shadow-rgb) / 44%); }
+  .novel-open:hover :deep(.book-cover) { box-shadow: 0 10px 18px -6px rgb(var(--color-shadow-rgb) / 40%), 0 2px 4px rgb(var(--color-shadow-rgb) / 16%); }
 }
+.novel-open:active :deep(.book-cover) { box-shadow: 0 3px 6px -2px rgb(var(--color-shadow-rgb) / 30%), 0 1px 2px rgb(var(--color-shadow-rgb) / 16%); }
+.shelf-leave-active { position: absolute; }
+.mark-leave-active { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   .shelf-enter-active, .shelf-move { transition: transform var(--motion-panel), opacity var(--motion-panel); }
   .shelf-enter-from { opacity: 0; transform: translateY(-8px) scale(.98); }
-  :global(.closing-book .shelf-move) { transition: none; }
+  .shelf-leave-active { transition: opacity var(--motion-press), scale var(--motion-exit); }
+  .shelf-leave-to { opacity: 0; scale: .94; }
+  .mark-enter-active { transition: scale var(--motion-spring), opacity var(--motion-press); }
+  .mark-enter-from { scale: .65; opacity: 0; }
+  :global(:is(.opening-book, .closing-book) .shelf-move) { transition: none; }
 }
 @container workspace (max-width: 1130px) { .novel-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
 @container workspace (max-width: 900px) { .novel-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }

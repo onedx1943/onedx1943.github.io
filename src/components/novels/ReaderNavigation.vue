@@ -33,11 +33,15 @@ defineExpose({ scrollToCurrent: () => catalog.value?.scrollToCurrent() })
         <component :is="tab.icon" :size="16" aria-hidden="true" />{{ tab.label }}
       </button>
     </AppSegments>
-    <NovelCatalog v-if="active === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
-      :compact="compact" @select="emit('jump', $event, -1)" />
-    <ReaderBookmarks v-else-if="active === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"
-      @jump="(chapter, start) => emit('jump', chapter, start)" />
-    <ReaderSearch v-else :chapters="chapters" @jump="(chapter, start, end) => emit('jump', chapter, start, end)" />
+    <Transition name="navigation-tab">
+      <div :key="active" class="navigation-content">
+        <NovelCatalog v-if="active === 'catalog'" ref="catalog" :chapters="chapters" :current-index="index"
+          :compact="compact" @select="emit('jump', $event, -1)" />
+        <ReaderBookmarks v-else-if="active === 'bookmarks'" :book="book" :chapters="chapters" :index="index" :offset="offset"
+          @jump="(chapter, start) => emit('jump', chapter, start)" />
+        <ReaderSearch v-else :chapters="chapters" @jump="(chapter, start, end) => emit('jump', chapter, start, end)" />
+      </div>
+    </Transition>
   </div>
 </template>
 

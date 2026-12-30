@@ -9,7 +9,7 @@ import ReaderListeningIcon from './ReaderListeningIcon.vue'
 
 const props = defineProps<{ active: boolean; detached?: boolean }>()
 const emit = defineEmits<{ start: []; return: []; fromHere: []; panelChange: [] }>()
-const { state, book, segmentIndex, segmentCount, error, availabilityError, preparing } = useSpeechPlayer()
+const { state, book, segmentIndex, segmentCount, error, availabilityError, preparing, speaking } = useSpeechPlayer()
 const { activePanel, togglePanel, closePanel: closeSettings } = usePlayerPanel()
 const panelId = useId()
 const panelOpen = ref(false)
@@ -31,7 +31,7 @@ const description = computed(() => {
 
 function closePanel() {
   panelOpen.value = false
-  toggleButton.value?.focus()
+  toggleButton.value?.focus({ preventScroll: true })
 }
 
 function toggleListening() {
@@ -59,7 +59,7 @@ onUnmounted(() => {
 
 function openSettings() {
   panelOpen.value = false
-  toggleButton.value?.focus()
+  toggleButton.value?.focus({ preventScroll: true })
   togglePanel('listening-settings')
 }
 
@@ -82,10 +82,10 @@ function onOutside(event: Event) {
       @click="toggleListening"
     >
       <CircleAlert v-if="message" :size="21" aria-hidden="true" />
-      <ReaderListeningIcon v-else :active="panelOpen" />
+      <ReaderListeningIcon v-else :active="panelOpen" :playing="active && speaking" />
     </button>
     <Transition name="listening" @after-leave="emit('panelChange')">
-      <div v-show="panelOpen" :id="panelId" class="novel-listening-panel" :inert="!panelOpen">
+      <div v-show="panelOpen" :id="panelId" class="novel-listening-panel glass-surface" :inert="!panelOpen">
         <div class="novel-listening-heading">
           <h2>听书</h2>
           <IconButton plain label="关闭听书控制" @click="closePanel">

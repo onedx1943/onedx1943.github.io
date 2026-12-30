@@ -16,8 +16,9 @@ const description = computed(() => {
   if (!voiceSupported) return '浏览器不支持'
   if (pack.state === 'checking') return '正在检查…'
   if (pack.state === 'removing') return '正在删除…'
-  if (pack.state === 'loading') return '正在下载 ' + pack.count + '/' + pack.total
-  if (pack.state === 'empty') return pack.size + ' MB' + (pack.partial ? ' · ' + pack.count + '/' + pack.total : '')
+  const files = `${pack.count}/${pack.total} 个文件`
+  if (pack.state === 'loading') return `正在下载 · ${files}`
+  if (pack.state === 'empty') return pack.size + ' MB' + (pack.partial ? ' · ' + files : '')
   return ''
 })
 
@@ -50,6 +51,9 @@ const { press, move, cancelHold, endTouch, click, requestRemove } = useOptionPre
       <Download :size="15" aria-hidden="true" />{{ pack.error ? '重试' : '下载' }}
     </span>
     <span v-else-if="pack?.state === 'loading'" class="voice-action">取消</span>
+    <span v-if="pack?.state === 'loading'" class="voice-progress" aria-hidden="true">
+      <i :style="{ transform: `scaleX(${pack.count / pack.total})` }" />
+    </span>
   </button>
 </template>
 

@@ -7,3 +7,5 @@
 .music-queue-clear { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; color: var(--color-danger); background: transparent; font-size: 16px; }
 .music-queue-clear:hover:not(:disabled) { background: var(--color-hover); }
 .music-queue-clear:disabled { color: var(--color-muted); opacity: .5; }
+.music-queue-remove, .music-queue-clear { transition: color var(--motion-press), background-color var(--motion-press), scale var(--motion-spring); }
+.music-queue-remove:active, .music-queue-clear:not(:disabled):active { scale: .94; }

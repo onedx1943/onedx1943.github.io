@@ -45,7 +45,7 @@ const paneHeight = ref(0)
 const { settings, error: settingsError, toggleNight } = useReadingSettings()
 const { track, state: musicState, toggle: toggleMusic } = useMusicPlayer()
 const musicInfo = computed(() => track.value && getMusicDisplayInfo(track.value))
-const { error, availabilityError } = useSpeechPlayer()
+const { error, availabilityError, speaking } = useSpeechPlayer()
 const night = computed(() => settings.value.bg_color === '#181a1b')
 const title = computed(() => getNovelDisplayInfo(props.book.title).title)
 const problem = computed(() => (props.listening && error.value) || availabilityError.value)
@@ -157,7 +157,7 @@ onBeforeUnmount(() => dialog.value?.close())
             <Sun v-if="night" :size="23" aria-hidden="true" /><Moon v-else :size="23" aria-hidden="true" />
           </button>
           <button type="button" aria-label="听书" :aria-expanded="pane === 'listening'" @click="togglePane('listening')">
-            <ReaderListeningIcon :active="pane === 'listening'" />
+            <ReaderListeningIcon :active="pane === 'listening'" :playing="listening && speaking" />
           </button>
         </div>
       </div>

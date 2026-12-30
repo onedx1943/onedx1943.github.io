@@ -11,10 +11,16 @@
 .has-music-player { --player-dock-height: var(--music-player-height); }
 .has-both-players { --player-dock-height: calc(var(--music-player-height) + var(--speech-player-height)); }
 .has-music-player :deep(.speech-player) { bottom: calc(var(--music-player-height) + var(--mobile-nav-height) + 10px); }
-.now-playing-workspace { min-width: 0; }
+.now-playing-workspace { position: fixed; z-index: 7; inset: 0; }
 .now-playing-enter-active, .now-playing-leave-active { transition: opacity var(--motion-panel), transform var(--motion-panel); }
 .now-playing-enter-from, .now-playing-leave-to { opacity: 0; transform: translateY(16px); }
 .now-playing-leave-active { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-enter-active { transition: translate var(--motion-panel), opacity var(--motion-content); }
+  .dock-leave-active { transition: translate var(--motion-exit), opacity var(--motion-exit); }
+  .dock-enter-from, .dock-leave-to { translate: 0 12px; opacity: 0; }
+  .app-shell:not(.is-reading, .is-now-playing) :deep(.speech-player:not(.dock-enter-active, .dock-leave-active)) { transition: bottom var(--motion-panel); }
+}
 .app-shell :deep(.music-player), .app-shell :deep(.speech-player) { z-index: 7; }
 .main-content { max-width: 1392px; margin: 0 auto; padding: 30px 56px 64px; }
 .is-music .main-content { max-width: none; padding: 0; }

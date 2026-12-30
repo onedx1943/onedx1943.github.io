@@ -5,6 +5,7 @@ import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { useVoicePack, voiceSupported } from '../../composables/useVoicePack'
 import { isTinyVoice, listeningVoiceLabel, SPEECH_RATE } from '../../services/listeningSettings'
 import AppStepSlider from '../common/AppStepSlider.vue'
+import AppToast from '../common/AppToast.vue'
 import ListeningPreview from './ListeningPreview.vue'
 import ListeningVoiceMenu from './ListeningVoiceMenu.vue'
 import SettingsForm from './SettingsForm.vue'
@@ -16,6 +17,7 @@ const draft = reactive({ ...settings.value })
 const menuOpen = ref(false)
 const voiceTrigger = ref<HTMLButtonElement>()
 const preview = ref<InstanceType<typeof ListeningPreview>>()
+const toast = ref<InstanceType<typeof AppToast>>()
 const voiceLabel = computed(() => listeningVoiceLabel(draft.voiceURI, voices.value))
 const voiceProblem = computed(() => {
   if (isTinyVoice(draft.voiceURI)) return useVoicePack(draft.voiceURI).problem
@@ -31,10 +33,7 @@ const numberFields = [
   { key: 'rate', label: '语速', ...SPEECH_RATE },
   { key: 'pitch', label: '音高', min: 0, max: 2, step: 0.1 },
 ] as const
-const feedback = ref('')
-const isError = ref(false)
-const displayedFeedback = computed(() => feedback.value || settingsError.value)
-const feedbackIsError = computed(() => isError.value || (!feedback.value && !!settingsError.value))
+const error = ref('')
 
 onMounted(() => { void useVoicePack(draft.voiceURI).prepare() })
 watch(settings, (value, previous) => {
@@ -42,7 +41,7 @@ watch(settings, (value, previous) => {
   if (draft.rate === previous.rate) draft.rate = value.rate
   if (draft.pitch === previous.pitch) draft.pitch = value.pitch
 })
-watch([draft, voiceProblem], () => { feedback.value = '' })
+watch([draft, voiceProblem], () => { error.value = '' })
 
 function formatValue(value: number) {
   return value.toFixed(1)
@@ -59,20 +58,16 @@ function save() {
   if (voiceProblem.value) return
   preview.value?.stopPreview()
   const result = saveSettings({ ...draft })
-  if (!result.ok) {
-    feedback.value = result.error
-    isError.value = true
-    return
-  }
-  feedback.value = '已保存'
-  isError.value = false
+  error.value = result.ok ? '' : result.error
+  if (!result.ok) { toast.value?.hide(); return }
   if (props.compact) emit('saved')
+  else toast.value?.show('已保存')
 }
 </script>
 
 <template>
   <SettingsForm label="听书设置" :hash="reader ? undefined : '#settings-listening'" :compact="compact"
-    :disabled="!!voiceProblem" :feedback="displayedFeedback" :error="feedbackIsError"
+    :disabled="!!voiceProblem" :error="error || settingsError"
     @save="save" @cancel="emit('cancel')">
     <template v-if="compact" #heading>
       <header class="listening-heading">
@@ -101,6 +96,7 @@ function save() {
     <template v-if="!compact" #preview>
       <ListeningPreview ref="preview" :draft="draft" :problem="previewProblem" />
     </template>
+    <AppToast v-if="!compact" ref="toast" success />
   </SettingsForm>
 </template>
 

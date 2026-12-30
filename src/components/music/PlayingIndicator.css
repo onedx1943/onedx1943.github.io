@@ -11,6 +11,11 @@
 .playing-indicator i:nth-child(2) { height: 100%; animation-delay: -.36s; }
 .playing-indicator i:nth-child(3) { height: 74%; animation-delay: -.17s; }
 @media (prefers-reduced-motion: no-preference) {
-  .playing-indicator i { animation: beat .58s ease-in-out infinite alternate; }
-  @keyframes beat { from { transform: scaleY(.42); } to { transform: scaleY(1); } }
+  .playing-indicator i { animation: beat 1.16s ease-in-out infinite; }
+  @keyframes beat {
+    0%, 100% { transform: scaleY(.42); }
+    28% { transform: scaleY(1); }
+    52% { transform: scaleY(.55); }
+    74% { transform: scaleY(.8); }
+  }
 }

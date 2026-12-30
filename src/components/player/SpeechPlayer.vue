@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Headphones, Pause, Play, RotateCcw, Settings, X } from '@lucide/vue'
+import { Headphones, LoaderCircle, Pause, Play, RotateCcw, Settings, X } from '@lucide/vue'
 import { useSpeechPlayer } from '../../composables/useSpeechPlayer'
 import { usePlayerPanel } from '../../composables/usePlayerPanel'
 import { getNovelDisplayInfo } from '../../services/novelDisplay'
@@ -60,8 +60,9 @@ function closePlayer() {
       </div>
     </div>
     <div class="speech-player-controls" role="group" aria-label="听书播放控制">
-      <button class="speech-player-toggle" type="button" :aria-label="actionLabel" :title="actionLabel" :aria-busy="state === 'loading'" :disabled="actionDisabled" @click="toggle">
-        <Pause v-if="playing" :size="20" aria-hidden="true" />
+      <button class="speech-player-toggle icon-swap" type="button" :aria-label="actionLabel" :title="actionLabel" :aria-busy="state === 'loading'" :disabled="actionDisabled" @click="toggle">
+        <LoaderCircle v-if="state === 'loading'" :size="20" aria-hidden="true" />
+        <Pause v-else-if="playing" :size="20" aria-hidden="true" />
         <RotateCcw v-else-if="state === 'ended' || state === 'error'" :size="20" aria-hidden="true" />
         <Play v-else :size="20" aria-hidden="true" />
       </button>

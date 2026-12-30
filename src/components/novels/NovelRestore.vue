@@ -49,7 +49,7 @@ async function restore() {
 </script>
 
 <template>
-  <section class="novel-restore" :aria-busy="busy">
+  <section class="novel-restore glass-surface" :aria-busy="busy">
     <span class="novel-restore-icon"><Download :size="26" aria-hidden="true" /></span>
     <h1>{{ title }}</h1>
     <p>正文缓存已清理，书架和阅读进度仍保留。</p>

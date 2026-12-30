@@ -3,10 +3,10 @@
 .reader-picker::backdrop { background: rgb(var(--color-shadow-rgb) / 11%); }
 .picker-mask { flex: 1; align-self: stretch; min-height: 0; margin-inline: -12px; padding: 0; border: 0; outline: none; background: transparent; touch-action: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .reader-picker-enter-active { transition: transform var(--menu-enter, var(--motion-panel)), opacity 180ms ease-out; }
-  .reader-picker-leave-active { transition: transform var(--menu-leave, 170ms ease-in), opacity 170ms ease-in; }
+  .reader-picker-enter-active { transition: transform var(--menu-enter), opacity var(--motion-content); }
+  .reader-picker-leave-active { transition: transform var(--menu-leave), opacity var(--menu-leave); }
   .reader-picker-enter-from, .reader-picker-leave-to { transform: translateY(24px); opacity: 0; }
-  .reader-picker::backdrop { transition: background-color 170ms ease; }
+  .reader-picker::backdrop { transition: background-color var(--motion-content); }
   .reader-picker-enter-from::backdrop, .reader-picker-leave-to::backdrop { background-color: transparent; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {

@@ -15,3 +15,15 @@
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+.app-toast.is-success:popover-open { display: flex; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .app-toast:popover-open { animation: show-toast var(--motion-content); }
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    .app-toast:not(:popover-open) {
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity var(--motion-exit), transform var(--motion-exit), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+    }
+  }
+}
+@keyframes show-toast { from { opacity: 0; transform: translateY(-6px); } }

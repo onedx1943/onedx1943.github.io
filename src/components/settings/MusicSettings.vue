@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, useId, watch } from 'vue'
-import { Check, Volume2, VolumeX } from '@lucide/vue'
+import { Volume2, VolumeX } from '@lucide/vue'
 import { useMusicPlayer } from '../../composables/useMusicPlayer'
 import { parseContentsUrl } from '../../services/githubContents'
 import SettingsForm from './SettingsForm.vue'
@@ -31,6 +31,7 @@ function save() {
   feedback.value = ''
   const result = saveSettings({ ...draft, lyricsApi: draft.lyricsApi.trim() })
   if (!result.ok) {
+    toast.value?.hide()
     try {
       parseContentsUrl(draft.lyricsApi)
       feedback.value = result.error
@@ -47,11 +48,11 @@ function save() {
 
 <template>
   <SettingsForm class="music-settings" label="音乐设置" hash="#settings-music" :compact="compact"
-    :feedback="feedback || settingsError" error @save="save" @cancel="emit('cancel')">
+    :error="feedback || settingsError" @save="save" @cancel="emit('cancel')">
     <div class="music-volume-row">
       <label class="field-label" :for="`${fieldId}-volume`">音量</label>
       <div class="music-volume-control">
-        <IconButton v-if="compact" plain :label="muted ? '取消静音' : '静音'" :aria-pressed="muted" @click="toggleMuted">
+        <IconButton v-if="compact" class="icon-swap" plain :label="muted ? '取消静音' : '静音'" :aria-pressed="muted" @click="toggleMuted">
           <VolumeX v-if="muted" :size="19" aria-hidden="true" /><Volume2 v-else :size="19" aria-hidden="true" />
         </IconButton>
         <AppSlider :id="`${fieldId}-volume`" v-model="draft.volume" class="music-volume-slider" aria-label="音量" :min="0" :max="100" :step="1" :aria-valuetext="`${draft.volume}%`" />
@@ -71,9 +72,7 @@ function save() {
         {{ sourceError || '公开 GitHub 仓库的 Contents API 目录地址，支持 ?ref=分支名。' }}
       </p>
     </div>
-    <AppToast v-if="!compact" ref="toast" v-slot="{ message }" class="music-settings-toast">
-      <Check :size="17" aria-hidden="true" />{{ message }}
-    </AppToast>
+    <AppToast v-if="!compact" ref="toast" success />
   </SettingsForm>
 </template>
 

@@ -1,6 +1,7 @@
 .music-row { position: relative; }
+:where(div).music-row { border-radius: var(--radius-control); transition: background-color var(--motion-content); }
 :where(div).music-row::after { position: absolute; inset: auto 4px 0 60px; height: 1px; background: color-mix(in srgb, var(--color-border) 70%, transparent); content: ''; }
-.music-row.is-current { border-radius: var(--radius-control); background: var(--color-soft); }
+.music-row.is-current { background: var(--color-soft); }
 .music-row.is-current::after { display: none; }
 .music-row-main, .music-row-play { display: flex; align-items: center; gap: 10px; }
 .music-row-play {
@@ -24,6 +25,7 @@
 .is-current .music-row-title { font-weight: 650; }
 .music-row-artist { margin-top: 2px; color: var(--color-muted); font-size: 13px; line-height: 1.5; }
 .music-row-playing { color: var(--color-accent); font-size: 18px; }
+div.music-row .music-row-playing { width: 18px; height: 18px; }
 .music-row-number { flex: none; display: grid; place-items: center; width: 4ch; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .is-numbered::after { left: 100px; }
 @container workspace (min-width: 801px) {
@@ -31,7 +33,7 @@
   .is-numbered .music-row-artist { margin: 0; font-size: 14px; }
 }
 @container workspace (max-width: 800px) {
-  .is-cache .music-row-number { order: 1; width: auto; }
+  .is-cache .music-row-number { order: 1; width: 18px; }
   .is-cache .music-row-play:not([aria-current]) .music-row-number { display: none; }
   .music-row.is-cache::after { left: 60px; }
 }

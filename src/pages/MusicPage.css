@@ -48,6 +48,10 @@
 .music-library-empty :deep(.empty-state h2) { font-size: 20px; }
 .music-page-error { flex-wrap: wrap; margin-bottom: 16px; color: var(--color-danger); overflow-wrap: anywhere; }
 .music-page-status { display: flex; align-items: center; gap: 10px; margin-block: 8px 16px; color: var(--color-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .music-page-status svg { animation: syncing 1s linear infinite; }
+}
+@keyframes syncing { to { transform: rotate(360deg); } }
 .music-remove-copy { line-height: 1.8; overflow-wrap: anywhere; }
 .music-remove-note { margin-top: 10px; color: var(--color-muted); font-size: 13px; }
 .music-remove-error { margin-top: 16px; color: var(--color-danger); }

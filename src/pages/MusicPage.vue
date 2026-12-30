@@ -63,7 +63,13 @@ watch(selectedId, (id, previous) => {
   filter.value = ''
   batchOpen.value = false
   if (!previous) overviewScroll = window.scrollY
-  void nextTick(() => window.scrollTo({ top: id ? 0 : overviewScroll, behavior: 'instant' }))
+  const fromContent = content.value?.contains(document.activeElement)
+  void nextTick(() => {
+    window.scrollTo({ top: id ? 0 : overviewScroll, behavior: 'instant' })
+    if (!fromContent || document.activeElement !== document.body) return
+    const selector = id ? '.playlist-actions button' : `[data-playlist-id="${CSS.escape(previous)}"]`
+    content.value?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
+  })
 })
 
 watch(filter, () => {
@@ -147,7 +153,7 @@ async function confirmRemove() {
         <MusicLibraryOverview v-if="!loading || playlists.length" :playlists="playlists" @select="library.selectPlaylist" />
       </template>
       <template v-if="cacheView || selectedPlaylist">
-        <MusicPlaylistHero :title="heading" :count="tracks.length" :cached-bytes="cachedBytes"
+        <MusicPlaylistHero :key="selectedId" :title="heading" :count="tracks.length" :cached-bytes="cachedBytes"
           :kind="cacheView ? 'cache' : selectedPlaylist!.kind" :artwork="artwork"
           :syncing="isSyncing" :busy="busy" :sync-disabled="busy || !!syncingId"
           @back="library.selectPlaylist('')" @batch="batchOpen = true" @play="player.playAll(tracks)"

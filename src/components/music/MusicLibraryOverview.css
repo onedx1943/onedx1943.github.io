@@ -11,6 +11,10 @@
 .playlist-card-title { display: block; overflow: hidden; margin-top: 9px; text-overflow: ellipsis; white-space: nowrap; font: 700 19px/1.4 var(--font-reading); }
 .playlist-card-meta { display: block; color: var(--color-muted); font-size: 14px; margin-top: 2px; }
 .playlist-card:hover { color: var(--color-accent); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .playlist-card-cover { transition: transform var(--motion-panel), box-shadow var(--motion-panel); }
+  .playlist-card:is(:hover, :focus-visible) .playlist-card-cover { transform: translateY(-3px); box-shadow: 0 10px 17px -7px rgb(var(--color-shadow-rgb) / 40%); }
+}
 @container workspace (max-width: 800px) {
   .music-overview-heading { margin-bottom: 10px; }
   .music-overview-heading h2 { font-size: 21px; }

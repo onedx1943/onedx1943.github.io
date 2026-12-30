@@ -16,9 +16,11 @@ import { useReadingMode } from '../../composables/useReadingMode'
 import { useReadingSettings } from '../../composables/useReadingSettings'
 import { getMusicDisplayInfo } from '../../services/musicDisplay'
 import { useMusicDownloads } from '../../composables/useMusicDownloads'
+import { useShellMotion } from '../../composables/useShellMotion'
 
 const route = useRoute()
 const mainContent = ref<HTMLElement | null>(null)
+useShellMotion(mainContent)
 const player = useSpeechPlayer()
 const music = useMusicPlayer()
 const { activePanel, closePanel } = usePlayerPanel()
@@ -32,6 +34,9 @@ const hasSpeech = computed(() => player.book.value !== null)
 const narrowPanel = ref(false)
 const panelMedia = window.matchMedia('(max-width: 1099px)')
 function updatePanelLayout() { narrowPanel.value = panelMedia.matches }
+function retireDock(element: Element) {
+  if (element instanceof HTMLElement) element.inert = true
+}
 function onMusicKey(event: KeyboardEvent) {
   if ((route.name !== 'music' && !expanded.value) || !music.track.value || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || activePanel.value) return
   if (document.querySelector('dialog[open], [popover]:popover-open, [data-app-select-content]')) return
@@ -97,8 +102,12 @@ function focusMainContent() {
       <main v-if="expanded" class="now-playing-workspace" :inert="!expanded || (activePanel !== null && narrowPanel)"><MusicNowPlaying @close="closeNowPlaying" /></main>
     </Transition>
     <div v-show="!immersive">
-      <SpeechPlayer />
-      <MusicPlayer v-if="showMusic" />
+      <Transition name="dock" @before-leave="retireDock">
+        <SpeechPlayer v-if="hasSpeech" />
+      </Transition>
+      <Transition name="dock" @before-leave="retireDock">
+        <MusicPlayer v-if="showMusic" />
+      </Transition>
     </div>
     <PlayerPanel />
   </div>

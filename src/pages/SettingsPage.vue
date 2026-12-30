@@ -18,6 +18,7 @@ const sections = [
 const route = useRoute()
 const activeSection = ref(sections[0].id)
 const collapsed = ref(false)
+const switched = ref(false)
 
 function refreshPage() {
   window.location.reload()
@@ -31,6 +32,7 @@ function selectSection(id: string, toggle = false) {
 watch(() => route.hash, hash => {
   selectSection(sections.find(section => '#' + section.id === hash)?.id ?? sections[0].id)
 }, { immediate: true })
+watch(activeSection, () => { switched.value = true })
 </script>
 
 <template>
@@ -39,8 +41,9 @@ watch(() => route.hash, hash => {
       <h1 id="settings-heading">设置</h1>
       <IconButton label="刷新页面" @click="refreshPage"><RefreshCw :size="21" aria-hidden="true" /></IconButton>
     </header>
-    <div class="settings-layout">
-      <nav class="settings-navigation" aria-label="设置分类">
+    <div class="settings-layout" :class="{ 'has-switched': switched }">
+      <nav class="settings-navigation" aria-label="设置分类"
+        :style="{ '--section-index': sections.findIndex(section => section.id === activeSection) }">
         <button v-for="section in sections" :key="section.id" type="button"
           :aria-current="activeSection === section.id ? 'true' : undefined"
           :aria-controls="section.id" @click="selectSection(section.id)">

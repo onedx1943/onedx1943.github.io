@@ -6,20 +6,27 @@ import { useMusicLyrics } from '../../composables/useMusicLyrics'
 
 const props = defineProps<{ switchable: boolean }>()
 const emit = defineEmits<{ showCover: [] }>()
-const { track, lyrics, lyricsLoading, lyricsError, reloadLyrics } = useMusicPlayer()
+const { track, state, seekRevision, lyrics, lyricsLoading, lyricsError, reloadLyrics } = useMusicPlayer()
 const { activeIndex, hasLyrics } = useMusicLyrics()
 const viewport = ref<HTMLElement | null>(null)
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function centerLine() {
+function centerLine(smooth = false) {
   const container = viewport.value
-  const current = container?.querySelector<HTMLElement>('[aria-current="true"]')
-  if (container && current) container.scrollTop = current.offsetTop + (current.offsetHeight - container.clientHeight) / 2
+  if (!container || !lyrics.value?.lines.length) return
+  const current = container.querySelector<HTMLElement>('[aria-current="true"]')
+  const top = current ? current.offsetTop + (current.offsetHeight - container.clientHeight) / 2 : 0
+  container.scrollTo({ top, behavior: smooth && !reducedMotion.matches ? 'smooth' : 'instant' })
 }
 
-const resize = new ResizeObserver(centerLine)
+const resize = new ResizeObserver(() => centerLine())
 onMounted(() => resize.observe(viewport.value!))
 onUnmounted(() => resize.disconnect())
-watch([activeIndex, lyrics], centerLine, { flush: 'post' })
+watch([activeIndex, lyrics, seekRevision], ([index, source, seek], [previous, oldSource, oldSeek]) => {
+  // 只平滑跟随连续播放的下一句。切歌、跳播与重排都直接定位。
+  const adjacent = source === oldSource && previous >= 0 && index === previous + 1
+  centerLine(adjacent && seek === oldSeek && state.value === 'playing')
+}, { flush: 'post' })
 watch(() => track.value?.id, () => { if (viewport.value) viewport.value.scrollTop = 0 })
 
 let pressed: { x: number; y: number } | null = null
@@ -48,7 +55,7 @@ defineExpose({ focus: (options?: FocusOptions) => viewport.value?.focus(options)
     <p v-if="track && lyricsError && hasLyrics" class="lyrics-error" role="status">{{ lyricsError }}</p>
     <div ref="viewport" class="lyrics-viewport" :aria-busy="lyricsLoading" tabindex="0" role="region"
       :aria-label="switchable ? '歌词内容，点按或按回车键返回封面' : '歌词内容'"
-      @pointerdown="press" @pointercancel="pressed = null" @scroll="pressed = null" @click="showCover" @keydown.enter.self="showCover">
+      @pointerdown="press" @pointercancel="pressed = null" @click="showCover" @keydown.enter.self="showCover">
       <div v-if="!track" class="lyrics-state"><Music2 :size="28" aria-hidden="true" /><p>播放歌曲后查看歌词</p></div>
       <p v-else-if="lyricsLoading" class="lyrics-state" role="status">正在加载歌词…</p>
       <div v-else-if="lyricsError && !hasLyrics" class="lyrics-state lyrics-error"><p role="alert">{{ lyricsError }}</p><button type="button" class="button" @click.stop="reload">重试</button></div>

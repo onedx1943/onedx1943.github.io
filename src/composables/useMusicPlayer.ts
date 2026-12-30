@@ -18,6 +18,7 @@ const queue = shallowRef<MusicTrack[]>([])
 const state = ref<MusicState>('idle')
 const error = ref('')
 const currentTime = ref(0)
+const seekRevision = ref(0)
 const duration = ref(0)
 const downloadProgress = ref<number | null>(null)
 const cacheError = ref('')
@@ -294,6 +295,7 @@ function seek(time: number) {
   if (audio && duration.value > 0 && Number.isFinite(time)) {
     audio.currentTime = Math.max(0, Math.min(time, duration.value))
     currentTime.value = audio.currentTime
+    seekRevision.value++
     savePosition(true)
   }
 }
@@ -384,6 +386,7 @@ function saveSettings(value: MusicSettings) {
 const player = {
   track: shallowReadonly(track), queue: shallowReadonly(queue), state: shallowReadonly(state), error: shallowReadonly(error),
   currentTime: shallowReadonly(currentTime), duration: shallowReadonly(duration), downloadProgress: shallowReadonly(downloadProgress),
+  seekRevision: shallowReadonly(seekRevision),
   cacheError: shallowReadonly(cacheError), settings: shallowReadonly(settings), settingsError: shallowReadonly(settingsError), muted: shallowReadonly(muted),
   lyrics: shallowReadonly(lyrics), lyricsLoading: shallowReadonly(lyricsLoading), lyricsError: shallowReadonly(lyricsError),
   history: shallowReadonly(history), historyError: shallowReadonly(historyError),

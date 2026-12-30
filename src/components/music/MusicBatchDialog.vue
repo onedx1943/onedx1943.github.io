@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
+import AppAnimatedNumber from '../common/AppAnimatedNumber.vue'
 import AppCheckbox from '../common/AppCheckbox.vue'
 import AppDialog from '../common/AppDialog.vue'
 import AppSelect from '../common/AppSelect.vue'
@@ -64,7 +65,7 @@ async function apply(action: 'collect' | 'remove') {
     <p class="music-batch-name" :title="playlist?.name">{{ playlist?.name }}</p>
     <div class="music-batch-selection">
       <AppCheckbox :model-value="allSelected" :indeterminate="selected.size > 0 && !allSelected" :disabled="blocked || !tracks.length" @update:model-value="selectAll">全选</AppCheckbox>
-      <span>已选 {{ selected.size }} / {{ tracks.length }} 首</span>
+      <span role="status">已选 <AppAnimatedNumber :value="selected.size" /> / {{ tracks.length }} 首</span>
     </div>
     <MusicVirtualList v-if="open" v-slot="{ track }" class="music-batch-tracks" :tracks="tracks" label="选择歌曲" :row-height="54">
       <AppCheckbox class="music-batch-track" :model-value="selected.has(track.id)" :disabled="blocked" @update:model-value="selectTrack(track.id, $event)">

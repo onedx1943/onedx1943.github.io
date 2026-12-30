@@ -2,7 +2,12 @@
 .reader-progress button { display: flex; flex: none; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: inherit; font-weight: 500; }
 .reader-progress button:disabled { opacity: .38; }
 .reader-progress button:not(:disabled):active { opacity: .55; }
-.reader-progress span { text-align: center; font-variant-numeric: tabular-nums; }
+.reader-progress span { flex: 1; min-width: 0; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .reader-progress button svg { transition: transform var(--motion-spring); }
+  .reader-progress button:not(:disabled):active svg { transform: translateX(-3px); transition-duration: 100ms; }
+  .reader-progress button:last-child:not(:disabled):active svg { transform: translateX(3px); }
+}
 @media (max-width: 350px) {
   .reader-progress { font-size: 13px; }
   .reader-progress button { padding: 0; gap: 2px; }

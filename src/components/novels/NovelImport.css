@@ -49,7 +49,7 @@ nav svg, .entries svg { flex-shrink: 0; color: var(--color-faint); }
   margin-inline: calc(-1 * var(--import-inset));
   padding-inline: var(--import-inset);
 }
-.entries li { position: relative; }
+.entries li { position: relative; border-radius: var(--radius-control); transition: background-color var(--motion-press); }
 .entries li + li::before { content: ''; position: absolute; inset: 0 0 auto 34px; height: 1px; background: var(--color-border); }
 .folder, .file {
   width: 100%;
@@ -65,8 +65,9 @@ nav svg, .entries svg { flex-shrink: 0; color: var(--color-faint); }
 .file :deep(.checkbox-control), .file :deep(.checkbox-mark) { flex-basis: 21px; width: 21px; height: 21px; }
 .folder span, .file span { flex: 1; overflow-wrap: anywhere; padding: 9px 0; }
 .file small { flex: none; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.entries li:has(input:checked), .entries li:active { background: var(--color-accent-soft); }
 @media (hover: hover) {
-  .entries li:hover { background: var(--color-hover); border-radius: var(--radius-control); }
+  .entries li:where(:hover) { background: var(--color-hover); }
 }
 .empty, .load-error { text-align: center; padding: 30px 0; color: var(--color-muted); }
 .load-error p, .source-error { color: var(--color-danger); margin: 10px 0; overflow-wrap: anywhere; }
@@ -87,7 +88,7 @@ textarea {
 textarea:focus-visible { outline-offset: -2px; }
 .note { font-size: 13px; margin-top: 10px; color: var(--color-muted); }
 footer { flex: none; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--color-border); }
-footer b { font-size: 17px; color: var(--color-accent); }
+footer b { font-size: 17px; color: var(--color-accent); font-variant-numeric: tabular-nums; }
 footer .button { min-width: min(48%, 155px); min-height: 47px; border-radius: 15px; font-size: 15px; }
 .progress footer { margin-top: 18px; padding-top: 0; border: 0; }
 @media (max-width: 360px) {

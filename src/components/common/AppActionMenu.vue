@@ -7,7 +7,7 @@ const menuId = useId()
 const trigger = ref<HTMLButtonElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
 const open = ref(false)
-const position = ref({ top: '0px', left: '0px' })
+const position = ref({ top: '0px', left: '0px', transformOrigin: 'top right' })
 
 function items() { return Array.from(menu.value?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []) }
 function dismiss() { menu.value?.hidePopover() }
@@ -24,15 +24,19 @@ function syncOpen() {
   window.addEventListener('resize', dismiss)
   const anchor = trigger.value.getBoundingClientRect()
   const height = menu.value.offsetHeight
+  const width = menu.value.offsetWidth
+  const above = anchor.bottom + height + 8 > window.innerHeight
+  const left = Math.max(8, Math.min(anchor.right - width, window.innerWidth - width - 8))
   position.value = {
-    top: `${Math.max(8, anchor.bottom + height + 8 > window.innerHeight ? anchor.top - height - 6 : anchor.bottom + 6)}px`,
-    left: `${Math.max(8, Math.min(anchor.right - menu.value.offsetWidth, window.innerWidth - menu.value.offsetWidth - 8))}px`,
+    top: `${Math.max(8, above ? anchor.top - height - 6 : anchor.bottom + 6)}px`,
+    left: `${left}px`,
+    transformOrigin: `${anchor.left + anchor.width / 2 - left}px ${above ? 'bottom' : 'top'}`,
   }
 }
 async function openWithKeyboard() {
   menu.value?.showPopover()
-  await nextTick()
   syncOpen()
+  await nextTick()
   items()[0]?.focus()
 }
 function select(event: MouseEvent) {
@@ -59,7 +63,7 @@ function navigate(event: KeyboardEvent) {
     <button ref="trigger" type="button" class="action-menu-trigger" :disabled="disabled" :aria-label="label" :title="label" :aria-expanded="open" :aria-controls="menuId" :popovertarget="menuId" @keydown.down.prevent="openWithKeyboard">
       <slot name="trigger"><Ellipsis :size="20" aria-hidden="true" /></slot>
     </button>
-    <div :id="menuId" ref="menu" class="action-menu-content glass-surface" popover="auto" role="group" :aria-label="label" :style="position" @toggle="syncOpen" @click.capture="select" @keydown="navigate"><slot /></div>
+    <div :id="menuId" ref="menu" class="action-menu-content glass-surface" popover="auto" role="group" :aria-label="label" :style="position" :inert="!open" @toggle="syncOpen" @click.capture="select" @keydown="navigate"><slot /></div>
   </div>
 </template>
 

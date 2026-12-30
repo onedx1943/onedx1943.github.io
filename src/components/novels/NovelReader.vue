@@ -279,8 +279,8 @@ onBeforeUnmount(() => {
             <h1>{{ bookInfo.title }}</h1>
             <p v-if="bookInfo.author" class="reader-author">{{ bookInfo.author }} 著</p>
           </div>
-          <div class="reader-top-progress" :aria-label="`全书进度 ${progress}%`">
-            <span><i :style="{ width: `${progress}%` }" /></span><small>{{ progress }}%</small>
+          <div class="reader-top-progress" role="progressbar" aria-label="全书进度" :aria-valuenow="progress">
+            <span><i :style="{ transform: 'scaleX(' + progress / 100 + ')' }" /></span><small>{{ progress }}%</small>
           </div>
         </header>
         <NovelReaderToolbar
@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
         :inert="!catalogOpen"
         ref="catalogDialog"
         id="reader-catalog"
-        class="reader-catalog-dialog"
+        class="reader-catalog-dialog glass-surface"
         aria-modal="false"
         aria-labelledby="reader-mobile-catalog-heading"
         @cancel.prevent="closeCatalog"

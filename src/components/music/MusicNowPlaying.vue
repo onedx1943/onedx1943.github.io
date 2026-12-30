@@ -29,8 +29,13 @@ onUnmounted(() => mobile.removeEventListener('change', updateLayout))
 async function switchView(showLyrics: boolean) {
   showingLyrics.value = showLyrics
   await nextTick()
+  if (!narrow.value || showingLyrics.value !== showLyrics) return
   const target = showLyrics ? lyrics.value : cover.value
   target?.focus({ preventScroll: true })
+}
+
+function leaveView(element: Element) {
+  element.setAttribute('inert', '')
 }
 </script>
 
@@ -46,11 +51,13 @@ async function switchView(showLyrics: boolean) {
     <div v-if="track" class="now-playing-content">
       <div class="now-playing-album">
         <MusicArtwork v-if="!narrow" :src="track.artwork" class="now-playing-cover" aria-hidden="true" />
-        <div v-else-if="!showingLyrics" class="now-playing-art">
-          <button ref="cover" type="button" aria-label="查看歌词" @click="switchView(true)">
-            <MusicArtwork :src="track.artwork" class="now-playing-cover" />
-          </button>
-        </div>
+        <Transition name="album-view" @before-leave="leaveView">
+          <div v-if="narrow && !showingLyrics" class="now-playing-art">
+            <button ref="cover" type="button" aria-label="查看歌词" @click="switchView(true)">
+              <MusicArtwork :src="track.artwork" class="now-playing-cover" />
+            </button>
+          </div>
+        </Transition>
         <div class="now-playing-info">
           <h1 :title="trackInfo.title">{{ trackInfo.title }}</h1>
           <p v-if="trackInfo.artist || trackInfo.album" class="now-playing-artist">
@@ -59,7 +66,9 @@ async function switchView(showLyrics: boolean) {
           <MusicCollectButton class="now-playing-collect" :track="track" @click="collecting = { ...track }" />
         </div>
       </div>
-      <MusicLyrics v-if="!narrow || showingLyrics" ref="lyrics" class="now-playing-lyrics" :switchable="narrow" @show-cover="switchView(false)" />
+      <Transition name="album-view" @before-leave="leaveView">
+        <MusicLyrics v-if="!narrow || showingLyrics" ref="lyrics" class="now-playing-lyrics" :switchable="narrow" @show-cover="switchView(false)" />
+      </Transition>
     </div>
     <p v-else class="now-playing-empty">暂无正在播放的歌曲</p>
     <MusicCollectDialog :open="collecting !== null" :track="collecting" @close="collecting = null" />

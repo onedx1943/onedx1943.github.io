@@ -9,7 +9,7 @@ const offline = useOffline()
 </script>
 
 <template>
-  <div v-if="production && (showVersion || offline || shellState !== 'ready')" class="offline-status" role="status">
+  <div v-if="production && (showVersion || offline || shellState !== 'ready')" class="offline-status icon-swap" role="status">
     <WifiOff v-if="offline" :size="14" aria-hidden="true" />
     <CircleCheck v-else-if="shellState === 'ready'" :size="14" aria-hidden="true" />
     <span v-if="shellState === 'ready'">

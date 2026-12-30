@@ -15,7 +15,7 @@ const label = computed(() => props.track ? `${action.value} ${getMusicDisplayInf
 
 <template>
   <button class="music-collect-button" :class="{ 'is-collected': collected, 'has-label': showLabel }" type="button" :aria-label="label" :title="label" aria-haspopup="dialog" :disabled="disabled || !track || busy || loading" @click="$emit('click')">
-    <Heart :size="20" :fill="collected ? 'currentColor' : 'none'" aria-hidden="true" /><span v-if="showLabel">{{ action }}</span>
+    <Heart :key="track?.id" :size="20" aria-hidden="true" /><span v-if="showLabel">{{ action }}</span>
   </button>
 </template>
 

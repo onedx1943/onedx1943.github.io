@@ -3,7 +3,7 @@ import { DEFAULT_LISTENING_SETTINGS, isTinyVoice, loadListeningSettings, saveLis
 import type { ListeningSettings } from '../services/listeningSettings'
 import { markNovelFinished, NOVEL_FINISHED_EVENT, updateNovelProgress } from '../services/novelStorage'
 import { getReadingProgress } from '../services/readerLayout'
-import { setListeningActivity } from '../services/readingActivity'
+import { setListeningActivity as recordListeningActivity } from '../services/readingActivity'
 import { chapterSpeechSegments, speechStartIndex, type SpeechSegment } from '../services/speechText'
 import { createTinyPlayer } from '../services/tinyVoice'
 import { useVoicePack, voiceSupported } from './useVoicePack'
@@ -16,6 +16,7 @@ const settings = ref<ListeningSettings>({ ...DEFAULT_LISTENING_SETTINGS })
 const tiny = createTinyPlayer()
 const useTiny = computed(() => isTinyVoice(settings.value.voiceURI))
 const preparing = ref(false)
+const speaking = ref(false)
 const settingsError = ref('')
 const state = ref<SpeechState>('idle')
 const book = shallowRef<NovelBook | null>(null)
@@ -32,6 +33,12 @@ let utterance: SpeechSynthesisUtterance | null = null
 let chapters: NovelChapter[] = []
 let segments: SpeechSegment[] = []
 let initialized = false
+
+// 播放请求会早于实际发声。声波与听书计时共用起止事件。
+function setListeningActivity(current: NovelBook | null) {
+  speaking.value = current !== null
+  recordListeningActivity(current)
+}
 
 function systemVoice(uri: string) {
   return uri ? voices.value.find(voice => voice.voiceURI === uri) : voices.value[0]
@@ -452,7 +459,7 @@ const player = {
   supported: readonly(supported), voices: readonly(voices), settings: readonly(settings), settingsError: readonly(settingsError),
   state: readonly(state), book: readonly(book), range: readonly(range), segmentIndex: readonly(segmentIndex), segmentCount: readonly(segmentCount),
   sleepTimer: readonly(sleepTimer), remainingSeconds: readonly(remainingSeconds), setSleepTimer,
-  error: readonly(error), availabilityError, preparing: readonly(preparing),
+  error: readonly(error), availabilityError, preparing: readonly(preparing), speaking: readonly(speaking),
   initialize, dispose, start, toggle, clear, clearBook, currentNovel, saveSettings, changeChapter, previewSystemVoice,
 }
 

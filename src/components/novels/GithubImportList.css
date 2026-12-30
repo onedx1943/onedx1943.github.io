@@ -1,7 +1,7 @@
 .import-list { list-style: none; margin-block: 18px 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .import-list li { position: relative; isolation: isolate; overflow: hidden; padding: 12px 14px; background: var(--color-hover); border-radius: var(--radius-control); }
 .import-list li + li { margin-top: 11px; }
-.fill { position: absolute; inset: 0 auto 0 0; z-index: -1; background: var(--color-accent-soft); }
+.fill { position: absolute; inset: 0; z-index: -1; background: var(--color-accent-soft); transform-origin: left; }
 .downloading .fill, .importing .fill { background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
 .failed .fill { background: color-mix(in srgb, var(--color-danger) 9%, var(--color-surface)); }
 .file-row, .status { display: flex; align-items: center; }
@@ -10,8 +10,9 @@
 .file-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .file-copy strong { font-size: 15px; font-weight: 500; }
 .file-copy small { display: block; font-size: 12px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-.status { gap: 5px; flex: none; font-size: 13px; }
-.status b { color: var(--color-accent); font: 600 18px/1.3 var(--font-body); font-variant-numeric: tabular-nums; }
+.status { gap: 5px; flex: none; justify-content: flex-end; font-size: 13px; white-space: nowrap; }
+.import-list:not(.review) .status { min-width: calc(5em + 21px); }
+.status b { min-width: calc(3ch + 1em); text-align: right; color: var(--color-accent); font: 600 18px/1.3 var(--font-body); font-variant-numeric: tabular-nums; }
 .success { border-radius: 50%; padding: 2px; background: var(--color-text); color: var(--color-on-accent); }
 .waiting, .skipped { color: var(--color-muted); }
 .failed .status { color: var(--color-danger); }
@@ -23,7 +24,9 @@
 .review .icon-button:focus-visible { outline-offset: -5px; }
 .review p { margin: 6px 0 0 31px; font-size: 13px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) {
-  .fill { transition: width 120ms linear; }
+  .fill { transition: transform 120ms linear, background-color var(--motion-press); }
   .loader { animation: import-spin 1s linear infinite; }
+  .success { animation: import-saved var(--motion-spring); }
 }
 @keyframes import-spin { to { transform: rotate(360deg); } }
+@keyframes import-saved { from { scale: .6; opacity: 0; } }

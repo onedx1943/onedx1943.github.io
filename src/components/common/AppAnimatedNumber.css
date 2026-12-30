@@ -1,0 +1,14 @@
+.animated-number { display: inline-flex; position: relative; font-variant-numeric: tabular-nums; }
+.number-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.number-place { display: grid; overflow: clip; }
+.number-place > span { grid-area: 1 / 1; }
+@media (prefers-reduced-motion: reduce) {
+  .digit-leave-active { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animated-number { --digit-shift: 70%; }
+  .descending { --digit-shift: -70%; }
+  .digit-enter-active, .digit-leave-active { transition: transform var(--motion-panel), opacity var(--motion-press); }
+  .digit-enter-from { opacity: 0; transform: translateY(var(--digit-shift)); }
+  .digit-leave-to { opacity: 0; transform: translateY(calc(-1 * var(--digit-shift))); }
+}

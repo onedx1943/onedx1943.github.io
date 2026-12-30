@@ -6,15 +6,18 @@
 .lyrics-error { color: var(--color-danger); overflow-wrap: anywhere; }
 .music-lyrics > .lyrics-error { flex-shrink: 0; margin-bottom: 8px; font-size: 13px; }
 .lyrics-lines { margin: 0; padding: max(0px, 50cqh - 24px) 0; list-style: none; }
-.lyrics-lines li { position: relative; width: fit-content; max-width: 100%; padding-block: 13px; font: 450 clamp(20px, 1.8vw, 23px)/1.5 var(--font-reading); color: var(--color-muted); overflow-wrap: anywhere; transition: color var(--motion-press); }
-.lyrics-lines li.current { color: var(--color-accent); font-size: clamp(24px, 2.4vw, 31px); font-weight: 700; }
+.lyrics-lines li { position: relative; width: fit-content; max-width: 86%; padding-block: 13px; font: 500 clamp(20px, 1.8vw, 23px)/1.5 var(--font-reading); color: var(--color-muted); overflow-wrap: anywhere; transform-origin: left center; }
+.lyrics-lines li.current { color: var(--color-accent); text-shadow: .02em 0 currentColor; }
 .lyrics-lines li.current::before { content: ''; position: absolute; top: 50%; left: -.8em; width: .22em; height: .22em; transform: translateY(-50%); border-radius: 50%; background: var(--color-seal); }
+@media (prefers-reduced-motion: no-preference) {
+  .lyrics-lines li { transition: color var(--motion-content), transform var(--motion-panel); }
+  .lyrics-lines li.current { transform: scale(1.15); }
+}
 .lyrics-plain { padding: 28px 0; font: 22px/2 var(--font-reading); white-space: pre-wrap; overflow-wrap: anywhere; }
 .lyrics-reload { position: absolute; bottom: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
 .lyrics-reload:hover { color: var(--color-accent); background: var(--color-hover); }
 @media (max-width: 800px) {
   .lyrics-viewport { text-align: center; cursor: pointer; }
-  .lyrics-lines li { margin-inline: auto; padding-block: 11px; font-size: 18px; }
-  .lyrics-lines li.current { font-size: 23px; }
+  .lyrics-lines li { margin-inline: auto; padding-block: 11px; font-size: 18px; transform-origin: center; }
   .lyrics-plain { padding: 20px 0; font-size: 17px; }
 }

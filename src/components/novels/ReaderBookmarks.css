@@ -3,6 +3,10 @@
 .bookmark-tools button, .bookmark-item button { border: 0; border-radius: 10px; min-height: 44px; padding: 0; background: none; }
 .bookmark-tools button { display: inline-flex; gap: 6px; align-items: center; justify-content: center; padding: 0 14px; color: var(--color-accent); background: var(--color-accent-soft); border-radius: 22px; font-weight: 600; font-size: 13px; }
 .bookmark-tools button:not(:disabled):hover { color: var(--color-accent-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .bookmark-tools .lucide-bookmark-check { animation: bookmark-saved var(--motion-spring); }
+  @keyframes bookmark-saved { from { scale: .65; opacity: 0; } }
+}
 .bookmark-error { margin: 0 20px; color: var(--color-danger); font-size: 13px; }
 .bookmark-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 12px; scrollbar-width: thin; }
 .bookmark-item + .bookmark-item { border-top: 1px solid var(--color-border); }

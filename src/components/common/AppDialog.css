@@ -5,7 +5,8 @@
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-panel);
   background: var(--glass-thick);
-  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   color: var(--color-text);
   box-shadow: var(--glass-shadow), 0 28px 70px -30px rgb(var(--color-shadow-rgb) / 31%);
   overscroll-behavior: contain;
@@ -39,6 +40,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .app-dialog[open] { animation: reveal-dialog var(--motion-panel); }
   .app-dialog[open]::backdrop { animation: dim-backdrop var(--motion-press); }
+  /* 关闭时调用方可能同步清空内容，只淡出遮罩，焦点由原生对话框立即交还。 */
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    .app-dialog:not([open]), .app-dialog:not([open])::backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+    }
+    .app-dialog:not([open])::backdrop {
+      transition: opacity var(--motion-exit), display var(--motion-exit) allow-discrete, overlay var(--motion-exit) allow-discrete;
+    }
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
   .app-dialog::backdrop { backdrop-filter: none; }

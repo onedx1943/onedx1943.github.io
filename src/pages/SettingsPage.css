@@ -17,12 +17,30 @@
 .settings-heading { display: flex; align-items: center; justify-content: space-between; padding-block: 8px 34px; }
 .settings-page h1 { font-size: clamp(30px, 3vw, 40px); }
 .settings-layout { display: grid; grid-template-columns: clamp(176px, 23%, 232px) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 72px); }
-.settings-navigation { position: sticky; top: calc(var(--app-header-height) + 22px); display: grid; gap: 4px; }
+.settings-navigation {
+  --row-height: 50px;
+  --row-gap: 4px;
+  position: sticky;
+  top: calc(var(--app-header-height) + 22px);
+  display: grid;
+  gap: var(--row-gap);
+}
+.settings-navigation::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--row-height);
+  border-radius: 16px;
+  background: var(--color-accent-soft);
+  content: '';
+  transform: translateY(calc(var(--section-index) * (100% + var(--row-gap))));
+  transition: transform var(--motion-spring);
+}
 .settings-navigation button, .settings-group h2 button {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 50px;
+  min-height: var(--row-height, 50px);
   padding-inline: 16px;
   border: 0;
   border-radius: 16px;
@@ -31,8 +49,10 @@
   text-align: left;
 }
 .settings-navigation button { font-size: 15px; transition: background-color var(--motion-press), color var(--motion-press); }
-.settings-navigation button:hover { background: var(--color-hover); }
-.settings-navigation button[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 600; }
+.settings-navigation button[aria-current] { color: var(--color-accent); font-weight: 600; }
+@media (hover: hover) {
+  .settings-navigation button:not([aria-current]):hover { background: var(--color-hover); }
+}
 .settings-group {
   scroll-margin-top: calc(var(--app-header-height) + 10px);
   padding: 22px clamp(20px, 3vw, 32px) 24px;
@@ -46,6 +66,13 @@
 .settings-group h2 button, .settings-group:not(.is-current) { display: none; }
 .settings-fields { min-width: 0; }
 
+@media (prefers-reduced-motion: no-preference) {
+  @container workspace (width > 700px) {
+    .has-switched .settings-group.is-current { animation: show-settings var(--motion-content); }
+  }
+}
+@keyframes show-settings { from { opacity: 0; } }
+
 @container workspace (max-width: 700px) {
   .settings-page::before { top: -24px; right: -16px; width: 56%; height: 122px; }
   .settings-heading { padding-block: 2px 14px; }
@@ -53,13 +80,15 @@
   .settings-navigation, .settings-group h2 > span { display: none; }
   .settings-group { padding: 0 16px; border-radius: 18px; }
   .settings-group + .settings-group { margin-top: 8px; }
-  .settings-group h2 button { display: flex; width: 100%; min-height: 46px; padding: 0; font: 550 16px var(--font-body); }
-  .is-expanded h2 { border-bottom: 1px solid var(--color-border); }
-  .is-expanded h2 button { min-height: 50px; font: 650 19px var(--font-display); }
-  .settings-chevron { margin-left: auto; transition: transform var(--motion-panel); }
+  .settings-group h2 { border-bottom: 1px solid transparent; transition: border-color var(--motion-press); }
+  .settings-group h2 button { display: flex; width: 100%; padding: 0; font: 550 16px var(--font-body); transition: color var(--motion-press); }
+  .is-expanded h2 { border-color: var(--color-border); }
+  .is-expanded h2 button { color: var(--color-accent); font: 650 19px var(--font-display); }
+  .settings-chevron { margin-left: auto; transition: transform var(--motion-spring); }
   .is-expanded .settings-chevron { transform: rotate(180deg); }
-  .settings-body { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--motion-panel), opacity var(--motion-press), visibility var(--motion-panel); }
-  .is-expanded .settings-body { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+  .settings-body { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--motion-panel), opacity var(--motion-exit), visibility var(--motion-exit); }
+  .settings-group:not(.is-expanded) .settings-body { pointer-events: none; interactivity: inert; }
+  .is-expanded .settings-body { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows var(--motion-panel), opacity var(--motion-content); }
   .settings-fields { min-height: 0; overflow: clip; }
   .settings-fields > * { margin: 12px 2px 16px; }
   #settings-music .settings-fields > * { margin-top: 4px; }

@@ -6,3 +6,7 @@
 .listening-actions button:not(:disabled):active { opacity: .55; }
 .listening-controls .listening-play { color: var(--color-accent); font-weight: 550; }
 .listening-play svg:not(.lucide-rotate-ccw) { fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .listening-actions button { transition: scale var(--motion-spring), opacity var(--motion-press); }
+  .listening-actions button:not(:disabled):active { scale: .97; transition-duration: 100ms; }
+}

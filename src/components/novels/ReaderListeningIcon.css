@@ -1,0 +1,2 @@
+.reader-listening-icon { position: relative; display: inline-flex; }
+.reader-listening-icon .playing-indicator { position: absolute; left: 34%; top: 28%; width: 32%; height: 28%; }

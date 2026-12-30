@@ -7,11 +7,11 @@
   padding: 0;
   color: var(--color-text);
   border-radius: 50%;
-  transition: scale var(--motion-press), background-color var(--motion-press);
+  transition: scale var(--motion-spring), background-color var(--motion-press);
 }
 .icon-button:not(.glass-surface) { border: 0; background: transparent; }
 @media (hover: hover) {
   .icon-button:not(:disabled):hover { background-color: var(--color-accent-soft); }
 }
-.icon-button:not(:disabled):active { scale: .93; }
+.icon-button:not(:disabled):active { scale: .93; transition-duration: 100ms; }
 .icon-button:disabled { opacity: .45; }

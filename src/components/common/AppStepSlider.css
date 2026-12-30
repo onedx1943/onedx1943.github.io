@@ -2,7 +2,7 @@
 .step-caption { margin: 2px 0 16px; color: var(--color-muted); font-size: 13px; text-align: center; }
 .step-rail { container-type: inline-size; padding: 0 calc(var(--step-height) / 2); background: color-mix(in srgb, var(--color-text) 8%, transparent); border-radius: 999px; --slider-thumb-size: calc(var(--step-height) - 8px); --slider-color: var(--color-surface); -webkit-tap-highlight-color: transparent; }
 /* 首尾刻度与滑块中心对齐，两侧留白仍能点到最小值和最大值。 */
-.step-rail .app-slider { height: var(--step-height); }
+.step-rail .app-slider { --thumb-press-scale: 1.04; height: var(--step-height); }
 .step-rail .app-slider::before { content: ''; position: absolute; inset: 0 calc(var(--step-height) / -2); }
 .step-ticks { position: absolute; inset: 0; pointer-events: none; }
 .step-ticks > span { position: absolute; top: 50%; transform: translate(-50%, -50%); color: var(--color-muted); font-size: 14px; }

@@ -8,6 +8,4 @@
 .token-visibility { flex: 0 0 44px; min-height: 44px; padding-inline: 0; border-radius: 50%; }
 .token-description { margin: 10px 0 0; color: var(--color-muted); font-size: 13px; line-height: 1.7; }
 .token-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
-.token-feedback { margin-top: 10px; color: var(--color-accent); font-size: 13px; text-align: right; }
-.token-feedback:empty { display: none; }
-.token-feedback-error { color: var(--color-danger); }
+.token-feedback { margin-top: 10px; color: var(--color-danger); font-size: 13px; text-align: right; }

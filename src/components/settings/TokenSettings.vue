@@ -3,58 +3,60 @@ import { onMounted, ref } from 'vue'
 import { Eye, EyeOff } from '@lucide/vue'
 import { clearGithubToken, loadGithubToken, saveGithubToken } from '../../services/tokenStorage'
 import AppInput from '../common/AppInput.vue'
+import AppToast from '../common/AppToast.vue'
 
 const tokenInput = ref('')
 const showToken = ref(false)
 const tokenStatus = ref<'unknown' | 'set' | 'empty'>('unknown')
-const feedback = ref('')
-const isError = ref(false)
+const error = ref('')
+const toast = ref<InstanceType<typeof AppToast>>()
+const saveButton = ref<HTMLButtonElement>()
 
 onMounted(() => {
   const result = loadGithubToken()
   if (result.ok) {
     tokenStatus.value = result.value ? 'set' : 'empty'
   } else {
-    feedback.value = result.error
-    isError.value = true
+    error.value = result.error
   }
 })
 
 function saveToken() {
   const value = tokenInput.value.trim()
   if (!value) {
-    feedback.value = '请输入 GitHub Token。'
-    isError.value = true
+    toast.value?.hide()
+    error.value = '请输入 GitHub Token。'
     return
   }
 
   const result = saveGithubToken(value)
   if (!result.ok) {
-    feedback.value = result.error
-    isError.value = true
+    toast.value?.hide()
+    error.value = result.error
     return
   }
 
   tokenStatus.value = 'set'
   tokenInput.value = ''
   showToken.value = false
-  feedback.value = 'Token 已保存在当前浏览器。'
-  isError.value = false
+  error.value = ''
+  toast.value?.show('Token 已保存在当前浏览器。')
 }
 
-function clearToken() {
+function clearToken(event: MouseEvent) {
   const result = clearGithubToken()
   if (!result.ok) {
-    feedback.value = result.error
-    isError.value = true
+    toast.value?.hide()
+    error.value = result.error
     return
   }
 
   tokenStatus.value = 'empty'
+  if (document.activeElement === event.currentTarget) saveButton.value?.focus({ preventScroll: true })
   tokenInput.value = ''
   showToken.value = false
-  feedback.value = '已清除本机 Token。'
-  isError.value = false
+  error.value = ''
+  toast.value?.show('已清除本机 Token。')
 }
 </script>
 
@@ -76,10 +78,10 @@ function clearToken() {
         autocomplete="off"
         autocapitalize="none"
         :spellcheck="false"
-        aria-describedby="token-description"
+        :aria-describedby="error ? 'token-description token-error' : 'token-description'"
       />
       <button
-        class="button token-visibility"
+        class="button token-visibility icon-swap"
         type="button"
         :aria-label="showToken ? '隐藏输入的 Token' : '显示输入的 Token'"
         :aria-pressed="showToken"
@@ -101,11 +103,10 @@ function clearToken() {
       >
         清除 Token
       </button>
-      <button class="button button-primary" type="submit">{{ tokenStatus === 'set' ? '替换 Token' : '保存 Token' }}</button>
+      <button ref="saveButton" class="button button-primary" type="submit">{{ tokenStatus === 'set' ? '替换 Token' : '保存 Token' }}</button>
     </div>
-    <p class="token-feedback" :class="{ 'token-feedback-error': isError }" role="status" aria-live="polite">
-      {{ feedback }}
-    </p>
+    <p v-if="error" id="token-error" class="token-feedback" role="alert">{{ error }}</p>
+    <AppToast ref="toast" success />
   </form>
 </template>
 

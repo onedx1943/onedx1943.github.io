@@ -7,7 +7,6 @@
 .music-mode-row, .music-settings-source { display: grid; gap: 8px; margin-top: 12px; }
 .music-settings .music-settings-source .settings-description { margin: 0; overflow-wrap: anywhere; }
 .music-settings .music-settings-source [role='alert'] { color: var(--color-danger); }
-.music-settings-toast:popover-open { display: flex; gap: 8px; align-items: center; }
 @container music-settings (min-width: 480px) {
   .music-volume-row, .music-mode-row, .music-rate-slider { border-bottom: 1px solid var(--color-border); margin: 0; }
   .music-volume-row { min-height: 62px; }

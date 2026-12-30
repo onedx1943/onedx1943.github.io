@@ -7,8 +7,7 @@ defineProps<{
   hash?: string
   compact?: boolean
   disabled?: boolean
-  feedback: string
-  error: boolean
+  error: string
 }>()
 const emit = defineEmits<{ save: []; cancel: [] }>()
 </script>
@@ -28,7 +27,7 @@ const emit = defineEmits<{ save: []; cancel: [] }>()
         <button v-if="compact" class="button" type="button" @click="emit('cancel')">取消</button>
         <button class="button button-primary" type="submit" :disabled="disabled">{{ compact ? '保存设置' : '保存' + label }}</button>
       </div>
-      <p v-if="feedback" class="settings-feedback" :class="{ 'is-error': error }" role="status">{{ feedback }}</p>
+      <p v-if="error" class="settings-feedback" role="alert">{{ error }}</p>
     </div>
   </form>
 </template>

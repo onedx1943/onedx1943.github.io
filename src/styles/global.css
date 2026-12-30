@@ -165,8 +165,35 @@ svg {
   border: 1px solid var(--glass-border);
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* 仅在播放器开合时配对当前封面，书籍过渡使用独立的快照。 */
+.switching-album::view-transition { pointer-events: none; }
+.switching-album .music-player:not(.is-expanded) .music-player-art,
+.switching-album .now-playing-cover:not([inert] *) {
+  view-transition-name: album-cover;
+}
+:root.switching-album .now-playing-enter-active {
+  transition: none;
+  transform: none;
+  opacity: 1;
+}
+.switching-album::view-transition-group(album-cover) {
+  animation-duration: var(--motion-panel-duration);
+  animation-timing-function: var(--motion-panel-easing);
+  z-index: 1;
+  overflow: clip;
+}
+.switching-album::view-transition-old(root),
+.switching-album::view-transition-new(root) {
+  animation-duration: calc(var(--motion-content-ms) * 1ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon-swap > svg { animation: icon-swap var(--motion-content); }
+  @keyframes icon-swap { from { opacity: .45; scale: .8; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,11 +203,12 @@ svg {
     scroll-behavior: auto !important;
     transition: none !important;
   }
+  :is(button, a):active { scale: none !important; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); }
+  :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); --glass-filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); --glass-blur: 0px; }
+  :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); --glass-filter: none; --glass-blur: 0px; }
 }

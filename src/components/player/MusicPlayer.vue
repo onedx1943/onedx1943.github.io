@@ -66,10 +66,10 @@ function closePlayer() {
 <template>
   <footer v-if="track" class="music-player" :class="{ 'is-expanded': expanded, 'glass-surface': !expanded }" aria-label="音乐播放器">
     <div class="music-player-track">
-      <button class="music-player-art-button" type="button" aria-label="展开播放器" @click="expandPlayer"><MusicArtwork :src="track.artwork" class="music-player-art" aria-hidden="true" /></button>
+      <button class="music-player-art-button" type="button" aria-label="展开播放器" @click="expandPlayer"><MusicArtwork :key="track.id" :src="track.artwork" class="music-player-art" aria-hidden="true" /></button>
       <div class="music-player-copy">
-        <RouterLink :to="{ name: 'music' }" :title="trackInfo.title">{{ trackInfo.title }}</RouterLink>
-        <p v-if="trackInfo.artist && !statusMessage" :title="trackInfo.artist">{{ trackInfo.artist }}</p>
+        <RouterLink :to="{ name: 'music' }" :title="trackInfo.title"><span :key="track.id">{{ trackInfo.title }}</span></RouterLink>
+        <p v-if="trackInfo.artist && !statusMessage" :key="track.id" :title="trackInfo.artist">{{ trackInfo.artist }}</p>
         <p v-if="statusMessage" class="music-player-status" :class="{ 'music-player-error': error || controlError || cacheError }" :title="statusMessage" role="status">
           <button v-if="error" type="button" class="music-player-retry" @click="toggle"><span>播放失败，</span>点按重试</button>
           <template v-else>{{ statusMessage }}</template>
@@ -81,7 +81,7 @@ function closePlayer() {
       <p v-if="expanded && statusMessage" class="music-player-message" :class="{ 'music-player-error': error || controlError || cacheError }" :title="statusMessage" role="status">{{ statusMessage }}</p>
       <p class="music-player-current-line" :title="currentLine">{{ currentLine }}</p>
       <div class="music-player-controls" aria-label="音乐播放控制" title="空格播放或暂停，上下键调音量，左右键调整进度">
-        <button class="music-player-control music-player-mode" type="button" :aria-label="modeLabel" :title="modeLabel"
+        <button class="music-player-control music-player-mode icon-swap" type="button" :aria-label="modeLabel" :title="modeLabel"
           :aria-expanded="modeOpen" :aria-controls="modeId" :popovertarget="modeId">
           <component :is="musicModes[settings.mode].icon" :size="20" aria-hidden="true" />
         </button>
@@ -89,7 +89,7 @@ function closePlayer() {
           <MusicModePicker autofocus :model-value="settings.mode" @update:model-value="savePlayback({ mode: $event })" />
         </div>
         <button class="music-player-control music-player-previous" type="button" aria-label="上一首" title="上一首" @click="previous"><SkipBack :size="20" aria-hidden="true" /></button>
-        <button class="music-player-control music-player-play" type="button" :aria-busy="state === 'loading'" :aria-label="playLabels[state]"
+        <button class="music-player-control music-player-play icon-swap" type="button" :aria-busy="state === 'loading'" :aria-label="playLabels[state]"
           :aria-description="error || undefined" :disabled="state === 'loading'" @click="toggle">
           <LoaderCircle v-if="state === 'loading'" class="music-player-loading" :size="22" aria-hidden="true" />
           <RotateCcw v-else-if="state === 'error'" :size="22" aria-hidden="true" />
@@ -104,7 +104,7 @@ function closePlayer() {
     </div>
     <div v-show="!expanded" class="music-player-secondary">
       <div class="music-player-volume">
-        <button class="music-player-mute" type="button" :aria-label="muted ? '取消静音' : '静音'" :title="muted ? '取消静音' : '静音'" :aria-pressed="muted" @click="toggleMuted"><VolumeX v-if="muted || settings.volume === 0" :size="19" aria-hidden="true" /><Volume2 v-else :size="19" aria-hidden="true" /></button>
+        <button class="music-player-mute icon-swap" type="button" :aria-label="muted ? '取消静音' : '静音'" :title="muted ? '取消静音' : '静音'" :aria-pressed="muted" @click="toggleMuted"><VolumeX v-if="muted || settings.volume === 0" :size="19" aria-hidden="true" /><Volume2 v-else :size="19" aria-hidden="true" /></button>
         <AppSlider class="music-player-volume-slider" :model-value="settings.volume" :min="0" :max="100" :step="1" aria-label="音乐音量" @update:model-value="savePlayback({ volume: $event })" />
       </div>
       <button type="button" class="music-player-rate" :aria-label="`播放倍速，当前 ${settings.rate} 倍`" title="播放倍速"
@@ -118,8 +118,8 @@ function closePlayer() {
       <button class="music-player-panel-toggle" type="button" aria-label="播放队列" title="播放队列" :aria-expanded="activePanel === 'queue'" aria-controls="player-panel" @click="togglePanel('queue')"><ListMusic :size="20" aria-hidden="true" /></button>
       <button class="music-player-panel-toggle" type="button" aria-label="打开音乐设置" title="音乐设置" :aria-expanded="activePanel === 'music-settings'" aria-controls="player-panel" @click="togglePanel('music-settings')"><Settings :size="20" aria-hidden="true" /></button>
     </div>
+    <MusicCollectDialog :open="collecting !== null" :track="collecting" @close="collecting = null" />
   </footer>
-  <MusicCollectDialog :open="collecting !== null" :track="collecting" @close="collecting = null" />
 </template>
 
 <style scoped src="./MusicPlayer.css"></style>

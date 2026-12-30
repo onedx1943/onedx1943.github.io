@@ -10,3 +10,7 @@
 h2 { font-size: 20px; font-family: var(--font-display); line-height: 1.5; }
 p { max-width: 360px; margin-top: 8px; color: var(--color-muted); font-size: 14px; line-height: 1.75; }
 .empty-state-actions { margin-top: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .empty-state-icon { animation: reveal-empty-icon var(--motion-content); }
+}
+@keyframes reveal-empty-icon { from { opacity: 0; transform: translateY(4px); } }

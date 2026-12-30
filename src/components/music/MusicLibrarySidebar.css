@@ -15,7 +15,10 @@
 .library-heading, .playlist-group-heading h2 { font: 650 16px/1.5 var(--font-reading); }
 .library-heading { margin: 0 0 12px 12px; }
 .playlist-group-heading { display: flex; align-items: center; justify-content: space-between; margin-left: 12px; }
-.playlist-group-heading button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }
+.playlist-group-heading button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }
+.playlist-group-heading button, .playlist-choice { transition: color var(--motion-press), background-color var(--motion-content), scale var(--motion-spring); }
+.playlist-group-heading button:active:not(:disabled) { scale: .92; }
+.playlist-choice:active { scale: .98; }
 .playlist-group-heading button:hover, .playlist-choice:hover { background: var(--color-hover); }
 .playlist-group-heading button:disabled { opacity: .4; }
 .playlist-choice { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-bottom: 3px; padding: 6px 12px; border: 0; border-radius: 12px; color: var(--color-text); background: transparent; text-align: left; }

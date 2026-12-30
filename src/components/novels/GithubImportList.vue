@@ -12,6 +12,10 @@ const labels = {
   skipped: '同名已跳过', downloadFailed: '下载失败', importFailed: '导入失败',
 }
 
+function percentageKnown(file: ImportItem) {
+  return file.stage === 'downloading' && file.size > 0 && file.received <= file.size
+}
+
 function progress(file: ImportItem) {
   if (file.stage === 'importing' || file.stage === 'saved' || (file.stage === 'importFailed' && file.received)) return 100
   if (!file.size || file.received > file.size) return 0
@@ -30,7 +34,7 @@ function remove(file: ImportItem, index: number) {
 <template>
   <ul ref="list" class="import-list" :class="{ review }" :aria-label="review ? '已选书籍' : '导入进度'">
     <li v-for="(file, index) in props.files" :key="file.apiUrl" :class="[file.stage, { failed: file.error }]">
-      <i v-if="!review" class="fill" :style="{ width: progress(file) + '%' }" aria-hidden="true"></i>
+      <i v-if="!review" class="fill" :style="{ transform: 'scaleX(' + progress(file) / 100 + ')' }" aria-hidden="true"></i>
       <div class="file-row">
         <FileText :size="22" :stroke-width="1.6" aria-hidden="true" />
         <div class="file-copy">
@@ -41,11 +45,13 @@ function remove(file: ImportItem, index: number) {
           </small>
           <small v-else>{{ fileSize(file.size) }}</small>
         </div>
-        <span v-if="!review || file.error" class="status" role="status">
+        <span v-if="!review || file.error" class="status" :role="file.stage === 'downloading' ? 'progressbar' : 'status'"
+          :aria-label="file.stage === 'downloading' ? '下载 ' + file.name : undefined"
+          :aria-valuenow="percentageKnown(file) ? progress(file) : undefined">
           <CircleAlert v-if="file.error" :size="16" aria-hidden="true" />
           <Check v-else-if="file.stage === 'saved'" class="success" :size="16" :stroke-width="3" aria-hidden="true" />
           <LoaderCircle v-else-if="file.stage === 'importing'" class="loader" :size="16" aria-hidden="true" />
-          <template v-if="file.stage === 'downloading' && file.size && file.received <= file.size">
+          <template v-if="percentageKnown(file)">
             <ArrowDownToLine :size="16" aria-hidden="true" /><b>{{ progress(file) }}%</b>
           </template>
           <template v-else>{{ labels[file.stage] }}</template>

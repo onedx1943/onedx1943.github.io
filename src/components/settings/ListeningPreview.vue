@@ -72,7 +72,7 @@ defineExpose({ stopPreview })
 </script>
 
 <template>
-  <button type="button" class="button listen-preview" :class="{ 'is-small': compact }"
+  <button type="button" class="button listen-preview icon-swap" :class="{ 'is-small': compact }"
     :aria-label="sample === 'loading' ? '取消试听' : sample === 'playing' ? '停止试听' : '试听'" @click="listen">
     <Volume2 v-if="sample === 'idle'" :size="compact ? 16 : 18" aria-hidden="true" />
     <Square v-else :size="14" aria-hidden="true" />

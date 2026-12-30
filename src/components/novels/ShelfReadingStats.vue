@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ChevronRight } from '@lucide/vue'
 import { useReadingTimes } from '../../composables/useReadingTimes'
 import type { NovelBook } from '../../types/novel'
+import AppAnimatedNumber from '../common/AppAnimatedNumber.vue'
 import AppDialog from '../common/AppDialog.vue'
 import ReadingHistory from './ReadingHistory.vue'
 import ReadingSeal from './ReadingSeal.vue'
@@ -29,15 +30,22 @@ function showHistory() {
         <ChevronRight :size="14" aria-hidden="true" />
       </span>
       <template v-if="calendar">
-        <span class="duration"><template v-if="calendar[key].hours > 0"><b>{{ calendar[key].hours }}</b>小时</template><b>{{ calendar[key].minutes }}</b>分钟</span>
+        <span class="duration">
+          <template v-if="calendar[key].hours > 0"><b><AppAnimatedNumber :value="calendar[key].hours" /></b>小时</template>
+          <b><AppAnimatedNumber :value="calendar[key].minutes" /></b>分钟
+        </span>
         <span v-if="key === 'monthly'" class="bars" aria-hidden="true">
-          <i v-for="(ms, i) in calendar.monthly.values" :key="i"><span v-if="ms" :style="{ height: ms / peak * 100 + '%' }"></span></i>
+          <i v-for="(ms, i) in calendar.monthly.values" :key="i">
+            <span :style="{ transform: 'scaleY(' + (ms ? Math.max(2 / 34, ms / peak) : 0) + ')' }"></span>
+          </i>
         </span>
         <span v-else class="week">
           <span v-for="(ms, i) in calendar.weekly.values" :key="i" :class="{ read: ms > 0 }"
             :aria-label="'星期' + weekdays[i] + (ms > 0 ? '已阅读' : '未阅读')">
-            <ReadingSeal v-if="ms > 0" kind="read" />
-            <i v-else aria-hidden="true"></i>
+            <Transition name="stamp">
+              <ReadingSeal v-if="ms > 0" kind="read" />
+              <i v-else aria-hidden="true"></i>
+            </Transition>
             {{ weekdays[i] }}
           </span>
         </span>

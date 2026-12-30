@@ -9,8 +9,15 @@ const dialog = ref<HTMLDialogElement | null>(null)
 const headingId = `dialog-${crypto.randomUUID()}`
 
 function syncDialog() {
-  if (props.open && !dialog.value?.open) dialog.value?.showModal()
-  if (!props.open && dialog.value?.open) dialog.value.close()
+  const element = dialog.value
+  if (!element) return
+  if (props.open && !element.open) {
+    element.inert = false
+    element.showModal()
+  } else if (!props.open && element.open) {
+    element.close()
+    element.inert = true
+  }
 }
 
 function requestClose() {

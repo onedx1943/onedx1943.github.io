@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppAnimatedNumber from '../common/AppAnimatedNumber.vue'
 import BookLink from './BookLink.vue'
 import { duration } from '../../composables/useReadingTimes'
 import type { ReadingTime } from '../../services/readingActivity'
@@ -43,8 +44,11 @@ const totals = computed(() => entries.value.reduce((sum, { time }) => ({
           <BookCover :title="title" :author="author" :book-id="book.id" :cover-url="book.coverUrl" />
           <div class="history-copy">
             <h3>{{ title }}</h3>
-            <p>{{ lastRead }} · {{ book.finished ? '已读完' : '在读' }}
-              <strong v-if="!book.finished && book.progress !== undefined">{{ book.progress }}%</strong>
+            <p class="history-state">
+              <span>{{ lastRead }} · {{ book.finished ? '已读完' : '在读' }}</span>
+              <strong v-if="!book.finished && book.progress !== undefined">
+                <AppAnimatedNumber :value="book.progress" :precision="Number.isInteger(book.progress) ? 0 : 1" />%
+              </strong>
             </p>
             <p v-if="time" class="history-times">阅读 {{ duration(time.reading) }} · 听书 {{ duration(time.listening) }}</p>
             <p v-else-if="loaded">暂无时长记录</p>

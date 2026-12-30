@@ -5,7 +5,8 @@
 :where(html:not([data-pointer-input])) .app-slider-thumb:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-accent-soft); }
 .app-slider[data-disabled] { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
-  .app-slider:not(.is-reading *) .app-slider-thumb { transition: transform .18s cubic-bezier(.22,.82,.36,1.25), box-shadow .18s; }
-  .app-slider:not(.is-reading *, [data-disabled]):active .app-slider-thumb { transform: scale(1.3); box-shadow: 0 0 0 5px color-mix(in srgb, var(--slider-color, var(--color-accent)) 14%, transparent); }
+  .app-slider-thumb { transition: scale var(--motion-spring), box-shadow var(--motion-press); }
+  .app-slider:not([data-disabled]):active .app-slider-thumb { scale: var(--thumb-press-scale, 1.2); transition-duration: 100ms; }
+  .app-slider:not(.step-rail *, [data-disabled]):active .app-slider-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--slider-color, var(--color-accent)) 14%, transparent); }
 }
 @media (pointer: coarse) { .app-slider { height: 32px; } }

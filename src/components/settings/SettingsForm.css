@@ -17,8 +17,7 @@
 .settings-form-footer { margin-top: 20px; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .settings-actions.has-preview { display: grid; grid-template-columns: 1fr 2fr; }
-.settings-feedback { margin-top: 10px; color: var(--color-accent); font-size: 13px; text-align: right; overflow-wrap: anywhere; }
-.settings-feedback.is-error { color: var(--color-danger); }
+.settings-feedback { margin-top: 10px; color: var(--color-danger); font-size: 13px; text-align: right; overflow-wrap: anywhere; }
 .settings-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 14px; color: var(--color-accent); }
 .settings-link:hover { text-decoration: underline; }
 .settings-form.is-compact { display: flex; flex-direction: column; min-height: 0; height: 100%; }

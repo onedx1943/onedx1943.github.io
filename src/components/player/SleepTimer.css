@@ -2,12 +2,13 @@
 .timer-chapter[aria-pressed="true"] { color: var(--color-accent); background: var(--color-accent-soft); }
 .timer-chapter:active { opacity: .65; }
 .timer-remaining { font-variant-numeric: tabular-nums; }
-.sleep-timer { display: flex; align-items: center; position: relative; justify-content: center; flex-shrink: 0; gap: 4px; min-height: 40px; min-width: 40px; padding-inline: 6px; color: var(--color-muted); font-size: 12px; }
+.sleep-timer { display: flex; align-items: center; position: relative; justify-content: center; flex-shrink: 0; gap: 4px; min-height: 44px; min-width: 44px; padding-inline: 6px; color: var(--color-muted); font-size: 12px; }
+.sleep-timer, .timer-chapter { transition: color var(--motion-press), background-color var(--motion-press); }
 .sleep-timer.is-set, .sleep-timer:hover { color: var(--color-accent); }
 .sleep-timer .app-select { position: absolute; inset: 0; }
 .sleep-timer :deep(.app-select-trigger) { height: 100%; background: transparent; }
 .sleep-timer :deep(.app-select-trigger > *) { opacity: 0; }
 @media (max-width: 700px) {
-  .sleep-timer { min-width: 36px; padding: 0; }
+  .sleep-timer { padding: 0; }
   .sleep-timer.is-set > svg { display: none; }
 }

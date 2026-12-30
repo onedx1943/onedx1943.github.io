@@ -21,7 +21,7 @@ const { press, move, cancelHold, endTouch, click, requestRemove } = useOptionPre
     @click="click" @pointerdown="press" @pointermove="move" @pointerleave="cancelHold" @pointerup="cancelHold"
     @pointercancel="cancelHold" @touchend="endTouch" @contextmenu="requestRemove" @keydown.delete="requestRemove">
     <template v-if="progress !== undefined">
-      <i :style="{ width: progress + '%' }" aria-hidden="true" />
+      <i :style="{ transform: `scaleX(${progress / 100})` }" aria-hidden="true" />
       <span role="progressbar" :aria-label="font.label" :aria-valuenow="progress">下载中 {{ progress }}%</span>
     </template>
     <template v-else-if="font.url">

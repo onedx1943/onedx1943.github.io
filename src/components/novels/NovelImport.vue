@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { ArrowLeftRight, ChevronLeft, ChevronRight, ChevronUp, FileText, Folder, X } from '@lucide/vue'
+import AppAnimatedNumber from '../common/AppAnimatedNumber.vue'
 import AppCheckbox from '../common/AppCheckbox.vue'
 import AppInput from '../common/AppInput.vue'
 import IconButton from '../common/IconButton.vue'
@@ -162,7 +163,7 @@ onMounted(() => { void load(address.value) })
     <footer v-else-if="pane === 'review' || (pane === 'directory' && (directory || selection.length))">
       <button v-if="pane === 'review'" class="quiet" @click="back"><ChevronLeft :size="17" aria-hidden="true" />返回目录</button>
       <button v-else ref="selectedButton" class="quiet" :disabled="!selection.length || loading" @click="show('review')">
-        已选 <b>{{ selection.length }}</b> 本 <ChevronUp :size="16" aria-hidden="true" />
+        已选 <b><AppAnimatedNumber :value="selection.length" /></b> 本 <ChevronUp :size="16" aria-hidden="true" />
       </button>
       <button class="button button-primary" :disabled="!selection.length || loading" @click="start">
         {{ pane === 'review' && selection.every(file => file.error) ? '重新导入' : '加入书架' }}

@@ -15,14 +15,14 @@
 .speech-player-controls { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .speech-player-controls button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); }
 .speech-player-controls button:disabled { opacity: .5; }
-.speech-player-controls .speech-player-close { width: 36px; height: 36px; color: var(--color-muted); background: var(--color-hover); }
+.speech-player-controls .speech-player-close { color: var(--color-muted); background: var(--color-hover); }
 .speech-player-controls .speech-player-toggle:not(:disabled):hover { background: var(--color-accent-hover); }
 .speech-player-controls .speech-player-close:not(:disabled):hover { color: var(--color-accent); background: var(--color-accent-soft); }
 .speech-player-tools { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
 .speech-player-progress { display: flex; align-items: center; gap: 5px; color: var(--color-muted); font-size: 11px; white-space: nowrap; }
 .speech-player-progress > i { flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--color-muted); }
 .speech-player-progress > i.is-playing { background: var(--color-accent); }
-.speech-player-settings { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
+.speech-player-settings { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
 .speech-player-settings[aria-expanded='true'] { color: var(--color-accent); }
 .speech-player-settings:hover { background: var(--color-hover); }
 @media (max-width: 900px) { .speech-player-progress { display: none; } }
@@ -33,9 +33,7 @@
   .speech-player-title { font-size: 13px; }
   .speech-player-detail { gap: 4px; font-size: 10px; }
   .speech-player-controls { gap: 4px; }
-  .speech-player-controls button { width: 40px; height: 40px; }
   .speech-player-tools { gap: 4px; }
-  .speech-player-settings { width: 34px; }
 }
 @media (max-width: 380px) { .speech-player-art { display: none; } }
 
@@ -56,6 +54,8 @@
   .speech-player:not(.is-reading *) .speech-player-copy:has(.speech-player-status) .speech-player-detail { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .speech-player:not(.is-reading *) button:not(:disabled):active { scale: .92; }
+  .speech-player button:not(:disabled):active { scale: .93; transition-duration: 100ms; }
+  .speech-player-toggle[aria-busy='true'] > svg { animation: speech-loading 1s linear infinite; }
+  @keyframes speech-loading { to { transform: rotate(360deg); } }
 }
 @media (prefers-reduced-transparency: reduce) { .speech-player { background: var(--color-surface); backdrop-filter: none; } }

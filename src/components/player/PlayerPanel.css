@@ -2,15 +2,17 @@
 .player-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-shrink: 0; margin-inline: 22px; padding: 18px 0 14px; border-bottom: 1px solid var(--color-border); }
 .player-panel-heading h2 { min-width: 0; font-size: 20px; font-weight: 750; letter-spacing: -.03em; }
 .player-panel-heading h2:focus { outline: none; }
-.is-reader-panel .player-panel-heading button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; }
+.is-reader-panel .player-panel-heading button { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px; padding: 0; border: 0; border-radius: 50%; color: var(--color-muted); background: transparent; transition: background-color var(--motion-press), scale var(--motion-spring); }
+.is-reader-panel .player-panel-heading button:active { scale: .93; }
 .is-reader-panel .player-panel-heading button:hover { color: var(--color-text); background: var(--color-hover); }
 .player-panel-content { flex: 1; min-height: 0; overflow: hidden; padding: 16px 22px 20px; }
 .player-panel-content > * { height: 100%; min-height: 0; }
-.player-panel.is-reader-panel { border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(190%); top: 94px; right: 30px; bottom: calc(var(--player-dock-height, 0px) + 34px); width: 348px; }
-.reader-panel-leave-active > * { pointer-events: none; }
+.player-panel.is-reader-panel { border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); top: 94px; right: 30px; bottom: calc(var(--player-dock-height, 0px) + 34px); width: 348px; }
+.reader-panel-leave-active { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .reader-panel-enter-active { transition: transform 220ms cubic-bezier(.22, .66, .3, 1), opacity 180ms ease; }
-  .reader-panel-leave-active { transition: transform 170ms ease-in, opacity 170ms ease-in; }
+  .reader-panel-enter-active { transition: transform var(--motion-panel), opacity var(--motion-content); }
+  .is-reader-panel.reader-panel-enter-active { transition: transform var(--menu-enter), opacity var(--motion-content); }
+  .reader-panel-leave-active { transition: transform var(--motion-exit), opacity var(--motion-exit); }
   .reader-panel-enter-from, .reader-panel-leave-to { transform: translateX(24px); opacity: 0; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
@@ -82,11 +84,6 @@ dialog.listening-sheet:focus { outline: none; }
   .player-panel.listening-sheet { top: max(10px, env(safe-area-inset-top)); }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-  .listening-sheet.reader-panel-enter-from, .listening-sheet.reader-panel-leave-to { transform: translateY(32px); }
+  .player-panel:is(.reader-panel-enter-from, .reader-panel-leave-to) { transform: translateY(32px); }
+  .queue-sheet:is(.reader-panel-enter-from, .reader-panel-leave-to) { transform: translateY(100%); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .player-panel:not(.is-reader-panel) { animation: reveal-panel var(--motion-panel); }
-  .player-panel.queue-sheet[open] { animation-name: reveal-queue; }
-}
-@keyframes reveal-panel { from { transform: translateX(18px); opacity: 0; } }
-@keyframes reveal-queue { from { transform: translateY(100%); } }

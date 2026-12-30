@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
+import { Check } from '@lucide/vue'
 
+defineProps<{ success?: boolean }>()
 const toast = ref<HTMLElement>()
 const message = ref('')
 let timer: number | undefined
@@ -22,7 +24,10 @@ defineExpose({ show, hide })
 </script>
 
 <template>
-  <div ref="toast" class="app-toast" popover="manual" role="status"><slot :message="message">{{ message }}</slot></div>
+  <div ref="toast" class="app-toast" :class="{ 'is-success': success }" popover="manual" role="status">
+    <Check v-if="success" :size="17" aria-hidden="true" />
+    <slot :message="message">{{ message }}</slot>
+  </div>
 </template>
 
 <style scoped src="./AppToast.css"></style>

@@ -9,7 +9,8 @@
   border-radius: 3% 5% 5% 3%;
   color: var(--cover-ink);
   background: var(--cover-wash);
-  box-shadow: 0 6px 10px -5px rgb(var(--color-shadow-rgb) / 32%), 0 1px 3px rgb(var(--color-shadow-rgb) / 18%);
+  box-shadow: 0 7px 12px -6px rgb(var(--color-shadow-rgb) / 35%), 0 1px 3px rgb(var(--color-shadow-rgb) / 16%);
+  transition: box-shadow var(--motion-press);
 }
 .book-cover[data-edition="1"] { background: var(--cover-pale); }
 .book-cover[data-edition="2"] { background: var(--cover-gray); }
