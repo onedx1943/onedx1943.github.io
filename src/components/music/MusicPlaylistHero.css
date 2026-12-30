@@ -17,7 +17,8 @@
   width: min(100%, 168px);
   background: var(--art-paper), var(--art-bamboo) right top / auto var(--music-art-height) no-repeat var(--art-base);
   background-blend-mode: var(--art-blend);
-  mask-image: linear-gradient(to left, #000, transparent);
+  mask-image: linear-gradient(to left, #000, transparent), linear-gradient(black, rgb(0 0 0 / 73%) 48%, transparent 99%);
+  mask-composite: intersect;
   opacity: .34;
   pointer-events: none;
   content: '';

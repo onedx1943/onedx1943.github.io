@@ -14,7 +14,7 @@
   margin-inline: auto;
   padding: 10px clamp(22px, 4cqw, 56px) 40px;
 }
-.music-content::before {
+.music-page-heading::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -65,5 +65,5 @@
   .music-search :deep(.app-input input) { font-size: 16px; }
 }
 @media (prefers-color-scheme: dark) {
-  .music-content::before { opacity: .42; }
+  .music-page-heading::before { opacity: .42; }
 }
