@@ -169,6 +169,39 @@ svg {
   backdrop-filter: var(--glass-filter);
 }
 
+/* 玻璃只画在按钮底层，保留完整的触控区域和图标对比度。 */
+.glass-action {
+  --action-fill: var(--glass-clear-tint);
+  position: relative;
+  isolation: isolate;
+}
+.glass-action::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--action-inset, 0px) 0;
+  pointer-events: none;
+  border: 1px solid var(--glass-border);
+  border-radius: inherit;
+  background: var(--glass-action-glint), var(--action-fill);
+  box-shadow: var(--glass-action-shadow);
+  -webkit-backdrop-filter: var(--glass-clear-filter);
+  backdrop-filter: var(--glass-clear-filter);
+  transition: background-color var(--motion-press), border-color var(--motion-press);
+}
+.glass-action:is(.icon-button, .action-menu-trigger)::before {
+  background-image: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--color-background) 62%, transparent) 14%, transparent 94%), var(--glass-action-glint);
+}
+@media (hover: hover) {
+  .glass-action:not(:disabled):hover::before {
+    background-color: color-mix(in srgb, var(--color-accent) 8%, var(--action-fill));
+  }
+}
+.glass-action:enabled:is([aria-pressed="true"], [aria-expanded="true"], :active)::before {
+  background-color: color-mix(in srgb, var(--color-accent) 16%, var(--action-fill));
+  border-color: var(--color-control-border);
+}
+
 /* 仅在播放器开合时配对当前封面，书籍过渡使用独立的快照。 */
 .switching-album::view-transition { pointer-events: none; }
 .switching-album .music-player:not(.is-expanded) .music-player-art,
@@ -208,7 +241,9 @@ svg {
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); --glass-filter: none; }
+  :root { --glass-clear-tint: var(--color-surface); --glass-clear-filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   :root, .app-shell.is-reading { --glass-surface: var(--color-surface); --glass-thick: var(--color-surface); --glass-filter: none; --glass-blur: 0px; }
+  :root { --glass-clear-tint: var(--color-surface); --glass-clear-filter: none; }
 }

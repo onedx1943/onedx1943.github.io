@@ -31,15 +31,14 @@ function leaveCard(element: Element) {
 <template>
   <TransitionGroup tag="div" name="shelf" class="novel-grid" @before-leave="leaveCard">
     <article v-for="{ book, title, author, status } in entries" :key="book.id" class="novel-card">
-      <BookLink v-if="!managing" :book-id="book.id" removable class="novel-open"
+      <!-- 只叠加移除操作，保留书封、标题和原有的滚动位置。 -->
+      <button v-if="managing" type="button" class="novel-open remove-book" :aria-label="`移除《${title}》`"
+        @click="requestRemoval(book, $event.currentTarget)" />
+      <BookLink :book-id="book.id" :removable="!managing" :inert="managing" class="novel-open"
         :aria-label="`阅读《${title}》，${status}`" @hold="requestRemoval(book, $event)">
         <BookCover :title="title" :author="author" :book-id="book.id" :cover-url="book.coverUrl" />
         <h2 :title="title">{{ title }}</h2>
       </BookLink>
-      <button v-else type="button" class="novel-open remove-book" :aria-label="`移除《${title}》`" @click="requestRemoval(book, $event.currentTarget)">
-        <BookCover :title="title" :author="author" :book-id="book.id" :cover-url="book.coverUrl" />
-        <span class="manage-title">{{ title }}</span>
-      </button>
       <Transition name="mark">
         <span v-if="managing" class="shelf-mark remove-icon" aria-hidden="true"><Minus :size="16" /></span>
         <span v-else-if="book.finished" class="shelf-mark seal" aria-hidden="true">阅毕</span>

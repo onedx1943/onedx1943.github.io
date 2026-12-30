@@ -17,6 +17,13 @@ const managing = ref(false)
 const removing = ref<ShelfBook | null>(null)
 const standalone = 'standalone' in navigator && navigator.standalone
 
+function toggleManaging(event: MouseEvent) {
+  // 吸顶后只把焦点留在操作按钮，避免浏览器滚向它在文档中的原始位置。
+  const button = event.currentTarget as HTMLButtonElement
+  button.focus({ preventScroll: true })
+  managing.value = !managing.value
+}
+
 function imported(book: NovelBook) {
   managing.value = false
   books.value.unshift({ ...book, contentSaved: true })
@@ -29,7 +36,7 @@ async function removed() {
   const card = document.activeElement?.closest('.novel-card')
   if (card) {
     const neighbor = card.nextElementSibling ?? card.previousElementSibling
-    const target = neighbor?.querySelector<HTMLElement>('.novel-open') ?? headerImport.value
+    const target = neighbor?.querySelector<HTMLElement>('.novel-open:not([inert])') ?? headerImport.value
     target?.focus({ preventScroll: true })
   }
   await refresh()
@@ -44,10 +51,10 @@ async function removed() {
     <ShelfReadingStats :books="books" />
     <header class="shelf-heading">
       <h1>我的书架</h1>
-      <button v-if="books.length" type="button" :aria-pressed="managing" @click="managing = !managing">
+      <button v-if="books.length" type="button" class="glass-action" :aria-pressed="managing" @mousedown.left.prevent @click="toggleManaging">
         <component :is="managing ? Check : ListChecks" :size="17" aria-hidden="true" />{{ managing ? '完成' : '管理' }}
       </button>
-      <button ref="headerImport" type="button" class="shelf-import" aria-label="导入书籍" aria-haspopup="dialog"
+      <button ref="headerImport" type="button" class="shelf-import glass-action" aria-label="导入书籍" aria-haspopup="dialog"
         :aria-expanded="!!headerImport && importer?.trigger === headerImport" @click="importer?.open($event)">
         <Plus :size="17" aria-hidden="true" />导入
       </button>

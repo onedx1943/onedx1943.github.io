@@ -45,7 +45,7 @@ onUnmounted(() => {
         </div>
       </Transition>
       <RouterLink v-if="kind === 'cache'" :to="{ name: 'settings', hash: '#settings-cache' }">管理缓存</RouterLink>
-      <AppActionMenu v-else class="playlist-menu glass-surface" label="更多歌单操作">
+      <AppActionMenu v-else glass class="playlist-menu" label="更多歌单操作">
         <template v-if="kind === 'github'">
           <button v-if="syncing" type="button" @click="$emit('cancelSync')"><X :size="17" aria-hidden="true" />取消同步</button>
           <button v-else type="button" :disabled="syncDisabled" @click="$emit('sync')"><RefreshCw :size="17" aria-hidden="true" />同步歌单</button>

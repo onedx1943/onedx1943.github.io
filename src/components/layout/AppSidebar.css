@@ -4,21 +4,15 @@
   justify-content: space-between;
   align-items: center;
   padding-inline: max(40px, (100% - 1280px) / 2);
+  background: var(--color-background);
 }
-.app-header::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: '';
+.app-header.nav-only {
   background: linear-gradient(color-mix(in srgb, var(--color-background) 74%, transparent), color-mix(in srgb, var(--color-background) 46%, transparent));
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
 }
-@media (prefers-reduced-transparency: reduce) {
-  .app-header::before { background: var(--color-background); }
-}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .app-header::before { background: var(--color-background); }
+  .app-header.nav-only { background: var(--color-background); }
 }
 .app-header:not(.nav-only)::after {
   content: '';
@@ -73,33 +67,23 @@
   }
   .navigation-link { flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.2; }
   .navigation-link:not(.is-active) { color: var(--color-text); font-weight: 550; }
-}
-/* 只让玻璃底层向边缘变薄，文字、图标和选中轮廓保持清晰。 */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  @media (max-width: 700px) and (not (prefers-reduced-transparency: reduce)) {
+  /* 保留书脊和水墨的轮廓，只在图标和文字下方加深底色。 */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .navigation {
-      background: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
+      --glass-surface: linear-gradient(145deg, rgb(var(--color-highlight-rgb) / 16%), transparent 30% 70%, rgb(var(--color-highlight-rgb) / 7%)), var(--glass-clear-tint);
+      --glass-filter: var(--glass-clear-filter);
       box-shadow: inset 0 0 1px 1px rgb(var(--color-highlight-rgb) / 18%), inset 0 -3px 4px -3px rgb(var(--color-highlight-rgb) / 44%), var(--glass-shadow);
     }
-    .navigation::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(145deg, rgb(var(--color-highlight-rgb) / 16%), transparent 30% 70%, rgb(var(--color-highlight-rgb) / 7%)), var(--glass-nav-tint);
-      -webkit-backdrop-filter: var(--glass-filter);
-      backdrop-filter: var(--glass-filter);
-      mask-image: linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 90%) 20%, rgb(0 0 0 / 96%) 81%, rgb(0 0 0 / 46%));
-    }
     .navigation-link {
-      background-image: radial-gradient(ellipse 44% 72%, color-mix(in srgb, var(--color-background) 31%, transparent) 20%, transparent);
-      text-shadow: 0 0 4px var(--color-background);
+      background-image: radial-gradient(ellipse 32px 37px, color-mix(in srgb, var(--color-background) 74%, transparent) 28%, transparent);
+      text-shadow: 0 0 3px var(--color-background), 0 1px 3px var(--color-background);
     }
+    .nav-icon { filter: drop-shadow(0 0 2px var(--color-background)); }
   }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-header.nav-only { background: var(--color-background); }
+  .navigation { --glass-surface: inherit; --glass-filter: inherit; }
 }
 @media (prefers-color-scheme: dark) {
   .brand img { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); }

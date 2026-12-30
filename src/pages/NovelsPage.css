@@ -1,17 +1,22 @@
 .shelf-heading {
+  /* 吸顶背景铺到工作区边缘，标题和按钮仍与书架两端对齐。 */
+  --heading-left: calc(50cqw - 50% + env(safe-area-inset-left));
+  --heading-right: calc(50cqw - 50% + env(safe-area-inset-right));
   display: flex;
   align-items: center;
   gap: var(--gap-regular);
   position: sticky;
   top: var(--app-header-height);
   z-index: 2;
-  padding: 14px 0 var(--gap-small);
+  margin-inline: calc(-1 * var(--heading-left)) calc(-1 * var(--heading-right));
+  padding-inline: var(--heading-left) var(--heading-right);
+  padding-block: 14px var(--gap-small);
   margin-bottom: var(--gap-regular);
   background: var(--color-background);
 }
 .shelf-heading h1 { margin-right: auto; font: 650 clamp(24px,2.2vw,32px)/1.3 var(--font-display); }
 .shelf-heading button {
-  position: relative;
+  --action-inset: 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -26,20 +31,11 @@
   font-weight: 550;
   transition: scale var(--motion-spring);
 }
-.shelf-heading button::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 3px 0;
-  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
-  border: 1px solid var(--color-border);
-  border-radius: inherit;
-  transition: border-color var(--motion-press), background-color var(--motion-press);
+.shelf-heading .shelf-import {
+  --action-fill: color-mix(in srgb, var(--color-accent) 82%, var(--glass-clear-tint));
+  --glass-border: rgb(var(--color-highlight-rgb) / 30%);
+  color: var(--color-on-accent);
 }
-.shelf-heading button[aria-pressed="true"]::before { background: var(--color-accent-soft); border-color: transparent; }
-.shelf-heading .shelf-import { color: var(--color-on-accent); }
-.shelf-heading .shelf-import::before { background: var(--color-accent); }
-.shelf-heading button:hover::before { border-color: var(--color-control-border); }
 .shelf-heading button:active { scale: .94; transition-duration: 100ms; }
 .shelf-loading, .shelf-error { text-align: center; padding-block: 80px; color: var(--color-muted); }
 .shelf-error { color: var(--color-danger); }
@@ -60,9 +56,8 @@
   .shelf-empty::before { opacity: .7; }
 }
 @media (max-width: 700px) {
-  .shelf-heading { padding: 13px 0 0; margin-bottom: 12px; gap: 9px; }
+  .shelf-heading { padding-block: 6px 7px; margin-bottom: 12px; gap: 9px; }
   .shelf-heading h1 { font-size: 22px; }
-  .shelf-heading button { font-size: 13.5px; padding: 0 13px; }
-  .shelf-heading button::before { inset: 5px 0; }
+  .shelf-heading button { --action-inset: 4px; font-size: 13.5px; padding: 0 13px; }
   .shelf-empty::before { background-size: auto 55%; background-position: 94% bottom; mask-image: linear-gradient(transparent 45%, black 79%, black 94%, transparent); }
 }

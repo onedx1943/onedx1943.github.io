@@ -135,10 +135,10 @@ async function confirmRemove() {
       <header v-if="!cacheView && !selectedPlaylist" class="music-page-heading">
         <h1>音乐</h1>
         <div class="music-page-actions">
-          <IconButton plain label="音乐设置" :aria-expanded="activePanel === 'music-settings'" aria-controls="player-panel" @click="togglePanel('music-settings')">
+          <IconButton label="音乐设置" :aria-expanded="activePanel === 'music-settings'" aria-controls="player-panel" @click="togglePanel('music-settings')">
             <Settings :size="23" aria-hidden="true" />
           </IconButton>
-          <AppActionMenu class="music-create glass-surface" label="添加歌单" :disabled="busy || loading">
+          <AppActionMenu glass class="music-create" label="添加歌单" :disabled="busy || loading">
             <template #trigger><Plus :size="23" aria-hidden="true" /></template>
             <button type="button" @click="creating = 'local'"><ListMusic :size="18" aria-hidden="true" />创建歌单</button>
             <button type="button" @click="creating = 'github'"><Star :size="18" aria-hidden="true" />收藏 GitHub 歌单</button>

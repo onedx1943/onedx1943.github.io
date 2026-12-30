@@ -26,8 +26,6 @@
 .playlist-compact { gap: 10px; min-width: 0; font: 700 20px/1.4 var(--font-reading); }
 .playlist-compact img { flex: none; width: 34px; }
 .playlist-compact span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.playlist-menu { border-radius: 50%; }
-.playlist-menu :deep(.action-menu-trigger) { color: var(--color-text); }
 .playlist-menu .playlist-remove { color: var(--color-danger); }
 .playlist-summary { gap: clamp(16px, 3cqw, 28px); margin-top: 12px; }
 .playlist-cover { flex: none; width: 146px; aspect-ratio: 1; border-radius: 16px; box-shadow: 0 8px 18px -7px rgb(var(--color-shadow-rgb) / 42%); }

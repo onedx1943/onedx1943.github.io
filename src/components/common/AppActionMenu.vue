@@ -2,7 +2,7 @@
 import { nextTick, onUnmounted, ref, useId } from 'vue'
 import { Ellipsis } from '@lucide/vue'
 
-defineProps<{ label: string; disabled?: boolean }>()
+defineProps<{ label: string; disabled?: boolean; glass?: boolean }>()
 const menuId = useId()
 const trigger = ref<HTMLButtonElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
@@ -60,7 +60,7 @@ function navigate(event: KeyboardEvent) {
 
 <template>
   <div class="app-action-menu">
-    <button ref="trigger" type="button" class="action-menu-trigger" :disabled="disabled" :aria-label="label" :title="label" :aria-expanded="open" :aria-controls="menuId" :popovertarget="menuId" @keydown.down.prevent="openWithKeyboard">
+    <button ref="trigger" type="button" class="action-menu-trigger" :class="{ 'glass-action': glass }" :disabled="disabled" :aria-label="label" :title="label" :aria-expanded="open" :aria-controls="menuId" :popovertarget="menuId" @keydown.down.prevent="openWithKeyboard">
       <slot name="trigger"><Ellipsis :size="20" aria-hidden="true" /></slot>
     </button>
     <div :id="menuId" ref="menu" class="action-menu-content glass-surface" popover="auto" role="group" :aria-label="label" :style="position" :inert="!open" @toggle="syncOpen" @click.capture="select" @keydown="navigate"><slot /></div>
