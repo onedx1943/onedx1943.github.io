@@ -30,7 +30,9 @@ function selectSection(id: string, toggle = false) {
 }
 
 watch(() => route.hash, hash => {
-  selectSection(sections.find(section => '#' + section.id === hash)?.id ?? sections[0].id)
+  const target = sections.find(section => '#' + section.id === hash)
+  activeSection.value = target?.id ?? sections[0].id
+  collapsed.value = !target
 }, { immediate: true })
 watch(activeSection, () => { switched.value = true })
 </script>

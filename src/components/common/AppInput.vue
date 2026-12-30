@@ -49,6 +49,7 @@ defineExpose({ focus: (options?: FocusOptions) => input.value?.focus(options) })
       autocapitalize="none" spellcheck="false" :value="modelValue" :disabled="disabled" @input="update" @keydown.enter="submitUrl"></textarea>
     <input v-else ref="input" v-bind="inputAttrs()" :type="type" :value="modelValue" :disabled="disabled" @input="update" />
     <button v-if="type === 'search' && modelValue && !disabled" type="button" class="input-clear" aria-label="清空搜索" title="清空搜索" @click="clear"><X :size="15" aria-hidden="true" /></button>
+    <slot name="suffix" />
   </div>
 </template>
 

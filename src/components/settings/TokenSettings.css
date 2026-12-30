@@ -1,11 +1,11 @@
-.token-form { min-width: 0; }
-.token-heading-row, .token-input-row, .token-actions { display: flex; align-items: center; gap: 8px; }
-.token-heading-row { justify-content: space-between; margin-bottom: 10px; }
-.token-form .field-label { margin: 0; font-size: 15px; }
-.token-status { color: var(--color-muted); font-size: 13px; }
-.token-status-set { color: var(--color-accent); }
-.token-input { flex: 1; min-width: 0; }
-.token-visibility { flex: 0 0 44px; min-height: 44px; padding-inline: 0; border-radius: 50%; }
-.token-description { margin: 10px 0 0; color: var(--color-muted); font-size: 13px; line-height: 1.7; }
-.token-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
-.token-feedback { margin-top: 10px; color: var(--color-danger); font-size: 13px; text-align: right; }
+.token-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.token-summary strong { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.token-summary p, .token-description { margin-top: 3px; color: var(--color-muted); font-size: 13px; line-height: 1.65; }
+.token-actions { display: flex; gap: 8px; margin-left: auto; }
+.token-actions .button { padding-inline: 14px; border-radius: var(--radius-control); }
+.token-actions .token-clear { padding-inline: 10px; color: var(--color-danger); border-color: transparent; background: transparent; }
+dialog.token-dialog { width: min(440px, 100% - 32px); }
+.token-input .token-visibility { margin-right: -10px; color: var(--color-muted); outline-offset: -5px; }
+.token-input :deep(input::-ms-reveal) { display: none; }
+.token-description, .token-dialog .token-feedback { margin-top: 8px; }
+.token-feedback { flex-basis: 100%; color: var(--color-danger); font-size: 13px; }

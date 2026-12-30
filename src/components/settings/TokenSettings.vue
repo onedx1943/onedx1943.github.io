@@ -1,113 +1,112 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { Eye, EyeOff } from '@lucide/vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { CircleCheck, Eye, EyeOff } from '@lucide/vue'
 import { clearGithubToken, loadGithubToken, saveGithubToken } from '../../services/tokenStorage'
+import AppDialog from '../common/AppDialog.vue'
 import AppInput from '../common/AppInput.vue'
 import AppToast from '../common/AppToast.vue'
+import IconButton from '../common/IconButton.vue'
 
+type TokenAction = 'edit' | 'clear'
+const hasToken = ref(false)
+const loadError = ref('')
+const action = ref<TokenAction | null>(null)
 const tokenInput = ref('')
 const showToken = ref(false)
-const tokenStatus = ref<'unknown' | 'set' | 'empty'>('unknown')
 const error = ref('')
 const toast = ref<InstanceType<typeof AppToast>>()
-const saveButton = ref<HTMLButtonElement>()
+const editButton = ref<HTMLButtonElement>()
+const editLabel = computed(() => hasToken.value ? '替换 Token' : '导入 Token')
 
 onMounted(() => {
   const result = loadGithubToken()
-  if (result.ok) {
-    tokenStatus.value = result.value ? 'set' : 'empty'
-  } else {
-    error.value = result.error
-  }
+  if (result.ok) hasToken.value = !!result.value
+  else loadError.value = result.error
 })
 
-function saveToken() {
+function openDialog(event: MouseEvent, type: TokenAction) {
+  toast.value?.hide()
+  if (event.currentTarget instanceof HTMLButtonElement) event.currentTarget.focus({ preventScroll: true })
+  action.value = type
+}
+
+function closeDialog() {
+  action.value = null
+  tokenInput.value = ''
+  showToken.value = false
+  error.value = ''
+}
+
+async function submit() {
+  const clearing = action.value === 'clear'
   const value = tokenInput.value.trim()
-  if (!value) {
-    toast.value?.hide()
+  if (!clearing && !value) {
     error.value = '请输入 GitHub Token。'
     return
   }
 
-  const result = saveGithubToken(value)
+  const result = clearing ? clearGithubToken() : saveGithubToken(value)
   if (!result.ok) {
-    toast.value?.hide()
     error.value = result.error
     return
   }
 
-  tokenStatus.value = 'set'
-  tokenInput.value = ''
-  showToken.value = false
-  error.value = ''
-  toast.value?.show('Token 已保存在当前浏览器。')
-}
-
-function clearToken(event: MouseEvent) {
-  const result = clearGithubToken()
-  if (!result.ok) {
-    toast.value?.hide()
-    error.value = result.error
-    return
-  }
-
-  tokenStatus.value = 'empty'
-  if (document.activeElement === event.currentTarget) saveButton.value?.focus({ preventScroll: true })
-  tokenInput.value = ''
-  showToken.value = false
-  error.value = ''
-  toast.value?.show('已清除本机 Token。')
+  hasToken.value = !clearing
+  loadError.value = ''
+  closeDialog()
+  await nextTick()
+  if (clearing) editButton.value?.focus({ preventScroll: true })
+  toast.value?.show(clearing ? 'Token 已清除' : 'Token 已保存')
 }
 </script>
 
 <template>
-  <form class="token-form" @submit.prevent="saveToken">
-    <div class="token-heading-row">
-      <label class="field-label" for="github-token-input">访问令牌</label>
-      <span class="token-status" :class="{ 'token-status-set': tokenStatus === 'set' }">
-        {{ tokenStatus === 'set' ? '已设置' : tokenStatus === 'empty' ? '未设置' : '状态未知' }}
-      </span>
+  <div class="token-settings">
+    <div class="token-summary" role="status">
+      <strong>
+        <CircleCheck v-if="hasToken" :size="16" aria-hidden="true" />
+        {{ loadError ? '状态未知' : hasToken ? '已设置' : '未设置' }}
+      </strong>
+      <p v-if="!loadError">{{ hasToken ? '仅保存在当前浏览器' : '公开仓库可直接访问' }}</p>
     </div>
-    <div class="token-input-row">
-      <AppInput
-        id="github-token-input"
-        v-model="tokenInput"
-        class="token-input"
-        :type="showToken ? 'text' : 'password'"
-        :placeholder="tokenStatus === 'set' ? '输入新的 Token' : '输入 GitHub Token'"
-        autocomplete="off"
-        autocapitalize="none"
-        :spellcheck="false"
-        :aria-describedby="error ? 'token-description token-error' : 'token-description'"
-      />
-      <button
-        class="button token-visibility icon-swap"
-        type="button"
-        :aria-label="showToken ? '隐藏输入的 Token' : '显示输入的 Token'"
-        :aria-pressed="showToken"
-        @click="showToken = !showToken"
-      >
-        <EyeOff v-if="showToken" :size="18" aria-hidden="true" />
-        <Eye v-else :size="18" aria-hidden="true" />
-      </button>
-    </div>
-    <p id="token-description" class="token-description">
-      Token 仅保存在当前浏览器。保存后，访问 GitHub 仓库、书籍、封面、歌单、音频和歌词都会使用此令牌。
-    </p>
     <div class="token-actions">
-      <button
-        class="button"
-        type="button"
-        :disabled="tokenStatus === 'empty'"
-        @click="clearToken"
-      >
-        清除 Token
+      <button v-if="hasToken || loadError" class="button token-clear" type="button" aria-label="清除 Token"
+        aria-haspopup="dialog" @click="openDialog($event, 'clear')">清除</button>
+      <button ref="editButton" class="button button-primary" type="button" :aria-label="editLabel"
+        aria-haspopup="dialog" @click="openDialog($event, 'edit')">
+        {{ hasToken ? '替换' : '导入 Token' }}
       </button>
-      <button ref="saveButton" class="button button-primary" type="submit">{{ tokenStatus === 'set' ? '替换 Token' : '保存 Token' }}</button>
     </div>
-    <p v-if="error" id="token-error" class="token-feedback" role="alert">{{ error }}</p>
+    <p v-if="loadError" class="token-feedback" role="alert">{{ loadError }}</p>
+    <AppDialog class="token-dialog" :open="!!action" :title="action === 'clear' ? '清除 Token？' : editLabel" @close="closeDialog">
+      <form @submit.prevent="submit">
+        <p v-if="action === 'clear'">清除后仍可访问 GitHub 公开仓库。</p>
+        <template v-else>
+          <AppInput id="github-token-input" v-model="tokenInput" class="token-input" aria-label="GitHub Token"
+            :type="showToken ? 'text' : 'password'" :placeholder="hasToken ? '粘贴新的 Token' : '粘贴 GitHub Token'"
+            autocomplete="off" autocapitalize="none" :spellcheck="false" :invalid="!!error && !tokenInput.trim()"
+            :aria-describedby="error ? 'token-description token-error' : 'token-description'" @update:model-value="error = ''">
+            <template #suffix>
+              <IconButton plain class="token-visibility icon-swap" :label="showToken ? '隐藏输入的 Token' : '显示输入的 Token'"
+                :aria-pressed="showToken" @pointerdown.prevent @click="showToken = !showToken">
+                <EyeOff v-if="showToken" :size="18" aria-hidden="true" />
+                <Eye v-else :size="18" aria-hidden="true" />
+              </IconButton>
+            </template>
+          </AppInput>
+          <p id="token-description" class="token-description">仅保存在当前浏览器，用于访问 GitHub。</p>
+        </template>
+        <p v-if="error" id="token-error" class="token-feedback" role="alert">{{ error }}</p>
+        <div class="dialog-actions">
+          <button class="button" type="button" @click="closeDialog">取消</button>
+          <button class="button" :class="action === 'clear' ? 'button-danger' : 'button-primary'" type="submit">
+            {{ action === 'clear' ? '清除' : hasToken ? '替换' : '保存' }}
+          </button>
+        </div>
+      </form>
+    </AppDialog>
     <AppToast ref="toast" success />
-  </form>
+  </div>
 </template>
 
 <style scoped src="./TokenSettings.css"></style>
